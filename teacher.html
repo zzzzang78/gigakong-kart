@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>기가콩 카트 정비소 · 선생님</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#3b2416;--line:#4a2c1a;--paper:#fffaf0;--yel:#ffd23f;--red:#ff5a4e;--grn:#2fb36d;--blu:#3d7be0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:#8fd3ff;color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif}
+h1,h2,h3,.jua{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;margin:0;line-height:1.15}
+button{font:inherit;font-weight:700;cursor:pointer;border:3px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);padding:8px 14px;box-shadow:0 3px 0 var(--line)}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}button:disabled{opacity:.45;cursor:not-allowed}
+button.big{font-family:Jua;font-weight:400;font-size:24px;padding:10px 22px;background:var(--yel)}
+button.on{background:var(--yel)}button.red{background:#ffd2cc}button.pend{background:var(--red);color:#fff}
+input,select{font:inherit;font-size:17px;padding:8px 10px;border:3px solid var(--line);border-radius:10px;background:#fff}
+.card{background:var(--paper);border:4px solid var(--line);border-radius:20px;box-shadow:0 6px 0 var(--line)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hide{display:none!important}
+#login{min-height:100vh;display:grid;place-items:center}
+#login .card{padding:28px 32px;width:min(440px,92vw);display:grid;gap:12px}
+#app{padding:14px;display:grid;gap:14px;max-width:1500px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px}
+header h1{font-size:26px}
+main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.panel{padding:16px 18px}
+#codeBig{font-family:Jua;font-size:76px;letter-spacing:8px;line-height:1;color:var(--line)}
+.phase{display:inline-block;padding:4px 14px;border-radius:99px;border:3px solid var(--line);font-weight:900;background:#fff}
+.phase.countdown{background:var(--yel)}.phase.race{background:#c8f2d8}.phase.done{background:#ffd2cc}
+#timer{font-family:Jua;font-size:64px;line-height:1}
+.stat{font-family:Jua;font-size:28px}
+#plist{display:grid;gap:6px;max-height:62vh;overflow:auto}
+.pl{display:grid;grid-template-columns:28px 1fr auto auto;gap:8px;align-items:center;padding:6px 10px;border:2px solid var(--line);border-radius:12px;background:#fff}
+.pl .dot{width:12px;height:12px;border-radius:50%;background:#bbb}.pl .dot.on{background:var(--grn)}
+.pl .rd{font-weight:900;font-size:13px;padding:2px 8px;border-radius:99px;background:#eee}.pl .rd.y{background:#c8f2d8}
+.pl button{padding:3px 8px;font-size:12px;box-shadow:0 2px 0 var(--line)}
+#rank{display:grid;gap:4px;font-size:18px;align-content:start;max-height:60vh;overflow:auto}
+#rank .r{display:grid;grid-template-columns:48px 1fr auto auto;gap:10px;align-items:center;padding:6px 12px;border-radius:12px;background:#fff;border:2px solid var(--line)}
+#rank .r b{font-family:Jua;font-weight:400;font-size:24px}
+#rank .r.top1{background:#ffe88a}#rank .r.top2{background:#eef1f6}#rank .r.top3{background:#f6d6b8}
+#map{width:100%;aspect-ratio:1.3;background:#bfe7a6;border:3px solid var(--line);border-radius:16px}
+.small{font-size:13px;color:#6b4a35}
+#msg{font-weight:900;color:#d23a2e;margin:-6px 0;min-height:1.3em}
+</style>
+</head>
+<body>
+<section id="login"><div class="card">
+  <h1 style="font-size:30px">👩‍🏫 선생님 화면</h1>
+  <p class="small" style="margin:0">기가콩 카트 정비소 · 실시간 레이스 관리</p>
+  <input id="pw" type="password" placeholder="선생님 비밀번호" autocomplete="current-password">
+  <button class="big" id="loginBtn">들어가기</button>
+  <p id="loginMsg" style="color:#d23a2e;font-weight:700;margin:0;min-height:1.2em"></p>
+  <a href="./" class="small">← 학생 게임 화면으로</a>
+</div></section>
+
+<section id="app" class="hide">
+  <header class="card">
+    <h1>🏁 기가콩 카트 정비소 · 선생님</h1>
+    <div class="row">
+      <select id="roomSel"></select>
+      <select id="newBan"></select><button id="newRoom">＋ 새 방 만들기</button>
+      <button id="pwChange">🔑 비밀번호 변경</button>
+    </div>
+  </header>
+  <p id="msg"></p>
+  <main>
+    <div style="display:grid;gap:14px;align-content:start">
+      <div class="card panel">
+        <div class="row" style="justify-content:space-between;align-items:flex-start">
+          <div><div class="small">학생들에게 알려 줄 방 코드</div><div id="codeBig">------</div><div class="small" id="roomInfo"></div></div>
+          <div style="text-align:right"><span class="phase" id="phase">대기실</span><div id="timer" style="margin-top:8px"></div></div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <span class="stat" id="cntOnline">접속 0명</span><span class="stat" style="color:#1d8a50" id="cntReady"></span>
+        </div>
+        <!-- 시작 설정 -->
+        <div id="ctlLobby" style="margin-top:12px">
+          <div class="small" style="font-weight:900">🗺️ 이번 판 서킷</div>
+          <div class="row" id="circBtns" style="margin:6px 0 4px"></div>
+          <div class="small" id="circTip" style="margin-bottom:10px"></div>
+          <div class="small" style="font-weight:900">레이스 시작까지 준비 시간</div>
+          <div class="row" id="cdBtns" style="margin:6px 0 10px"></div>
+          <div class="row"><input id="cdCustom" type="number" min="10" max="600" placeholder="직접 입력(초)" style="width:160px"><button class="big" id="startBtn">🏁 게임 시작</button></div>
+          <p class="small" style="margin:8px 0 0">게임 시작을 누르면 학생 화면에 "○분 뒤 레이싱이 시작됩니다! [준비 완료]를 누르세요"가 떠요. 시간이 끝났을 때 준비 완료한 학생만 출발해요.</p>
+        </div>
+        <div id="ctlCd" class="row hide" style="margin-top:12px"><button class="big" id="goNow">🚦 지금 바로 출발 (5초 뒤)</button><button id="plus30">＋30초</button><button class="red" id="cancelCd">취소</button></div>
+        <div id="ctlRace" class="row hide" style="margin-top:12px"><button class="big red" id="endRace">🏁 레이스 끝내기</button><span class="small">모두 골인하면 자동으로 끝나요.</span></div>
+        <div id="ctlDone" class="row hide" style="margin-top:12px"><button class="big" id="nextRace">🔁 다음 판 준비 (대기실로)</button></div>
+      </div>
+      <div class="card panel" id="racePanel">
+        <h2 style="font-size:24px;margin-bottom:8px" id="rankTitle">🏆 순위</h2>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px">
+          <div id="rank"><p class="small">레이스가 시작되면 실시간 순위가 보여요.</p></div>
+          <canvas id="map" width="520" height="400"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="card panel">
+      <div class="row" style="justify-content:space-between"><h2 style="font-size:24px">🚪 대기실</h2><span class="small">🟢 접속 중 · ✅ 이번 판 준비 완료</span></div>
+      <div id="plist" style="margin-top:10px"></div>
+    </div>
+  </main>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script>
+{
+// gigakong-kart (rltnftndjq0708 계정) — 웹 앱 설정값 (공개되어도 되는 값)
+const FB_CONFIG = {
+  apiKey: "AIzaSyDIMANu6UdH2d_NudAhb6If95GA_hODy1Y",
+  authDomain: "gigakong-kart.firebaseapp.com",
+  databaseURL: "https://gigakong-kart-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "gigakong-kart",
+  storageBucket: "gigakong-kart.firebasestorage.app",
+  messagingSenderId: "12704194966",
+  appId: "1:12704194966:web:568acf9ec5083453233db7",
+};
+
+// 서킷 5개 (학생 게임·교사 화면 공통)
+// secs: 구간 (u = 출발선부터 한 바퀴 중 위치 0~1), orig:true면 예전 기준(원래 점 순서)으로 적힌 값
+const CIRCUITS = [
+  { name: '기가콩 서킷', tip: '비포장·오르막·급커브가 골고루 있어요', good: '고르게 좋은 부품', theme: 'day', start: [0, 40], orig: true,
+    cp: [[0, -40], [0, 70], [18, 130], [70, 150], [118, 118], [112, 60], [72, 30], [70, -20], [110, -55], [175, -50], [228, -8], [262, 50], [300, 70], [338, 40], [330, -40], [292, -100], [240, -150], [180, -190], [110, -215], [45, -215], [8, -185], [0, -140]],
+    secs: [{ t: 'dirt', a: 0.375, b: 0.5 }, { t: 'hill', a: 0.62, b: 0.79, h: 13 }] },
+  { name: '바위산 오프로드', tip: '울퉁불퉁 비포장 길이 아주 많아요', good: '현가 장치(스프링·출렁임 잡이)', theme: 'canyon', start: [0, 60],
+    cp: [[0, 40], [0, 140], [40, 210], [120, 235], [200, 205], [250, 140], [225, 75], [265, 5], [250, -80], [190, -130], [120, -150], [60, -205], [5, -190], [-20, -120], [0, -60]],
+    secs: [{ t: 'dirt', a: 0.12, b: 0.3 }, { t: 'dirt', a: 0.42, b: 0.6 }, { t: 'hill', a: 0.64, b: 0.72, h: 7 }, { t: 'dirt', a: 0.72, b: 0.84 }] },
+  { name: '구름 고개', tip: '아주 높은 오르막과 내리막이 두 번 있어요', good: '동력 전달 장치(힘센 기어)·디젤 엔진', theme: 'highland', start: [0, 60],
+    cp: [[0, 40], [0, 170], [40, 240], [130, 262], [220, 232], [272, 160], [282, 60], [262, -40], [200, -112], [110, -142], [30, -122], [0, -60]],
+    secs: [{ t: 'hill', a: 0.14, b: 0.42, h: 26 }, { t: 'hill', a: 0.55, b: 0.8, h: 18 }] },
+  { name: '꼬불꼬불 해안길', tip: '급커브가 끝없이 이어져요', good: '조향 장치(정밀 운전대)·제동 장치', theme: 'beach', start: [0, 60],
+    cp: [[0, 40], [0, 120], [28, 165], [80, 158], [102, 112], [142, 92], [182, 122], [202, 172], [252, 184], [292, 144], [282, 82], [242, 52], [262, 2], [302, -32], [292, -92], [242, -114], [192, -84], [152, -112], [112, -152], [62, -142], [30, -100], [0, -60]],
+    secs: [{ t: 'hill', a: 0.47, b: 0.55, h: 5 }] },
+  { name: '미래 도시 고속도로', tip: '밤의 고속도로! 긴 직선과 ⚡충전 구역', good: '최고 속도·전기·수소 동력', theme: 'night', start: [0, 60],
+    cp: [[0, 40], [0, 262], [30, 302], [100, 312], [300, 302], [340, 262], [340, 120], [300, 80], [300, 0], [340, -40], [340, -142], [300, -182], [100, -192], [30, -182], [0, -142], [0, -60]],
+    secs: [{ t: 'charge', a: 0.1, b: 0.19 }, { t: 'charge', a: 0.58, b: 0.66 }, { t: 'hill', a: 0.36, b: 0.46, h: 9 }] },
+];
+function trackPoints(N, ci = 0) {
+  const C = CIRCUITS[ci] || CIRCUITS[0], sc = 0.72;
+  const curve = new THREE.CatmullRomCurve3(C.cp.map(([x, z]) => new THREE.Vector3(x * sc, 0, z * sc)), true, 'centripetal');
+  const pts0 = curve.getSpacedPoints(N).slice(0, N);
+  // 출발선: 긴 직선 끝쪽 → 뒤쪽 직선에 출발 대열
+  const sx = C.start[0] * (C.orig ? 1 : sc), sz = C.start[1] * (C.orig ? 1 : sc);
+  let k0 = 0, bd = Infinity; pts0.forEach((p, i) => { const d = Math.hypot(p.x - sx, p.z - sz); if (d < bd) { bd = d; k0 = i; } });
+  return { pts: pts0.slice(k0).concat(pts0.slice(0, k0)), k0 };
+}
+
+const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const DEFAULT_HASH = '861aa66d510466882357c2e99f96856354245c67d4f4a3b797ad825343d401f5';
+const CHAR_IC = ['🐵', '🐰', '🐻', '🐱'];
+const st = { circ: 0, uid: null, db: null, code: null, room: null, refs: [], state: { phase: 'lobby' }, players: {}, pos: {}, fin: {}, off: 0, cd: 60, hash: null };
+const store = { get(k, d) { try { const v = localStorage.getItem('gkKartT_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('gkKartT_' + k, JSON.stringify(v)); } catch (e) {} } };
+const now = () => Date.now() + st.off;
+const TS = () => firebase.database.ServerValue.TIMESTAMP;
+async function sha(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+const say = (t, ok) => { $('#msg').textContent = t; $('#msg').style.color = ok ? '#1d8a50' : '#d23a2e'; if (t) setTimeout(() => { if ($('#msg').textContent === t) $('#msg').textContent = ''; }, 5000); };
+const fmtS = s => s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : `${s}초`;
+
+// ---------- 로그인 ----------
+async function boot() {
+  if (!firebase.apps.length) firebase.initializeApp(FB_CONFIG);
+  const u = firebase.auth().currentUser || (await firebase.auth().signInAnonymously()).user;
+  st.uid = u.uid; st.db = firebase.database();
+  st.db.ref('.info/serverTimeOffset').on('value', s => { st.off = s.val() || 0; });
+  const cfg = (await st.db.ref('config').get()).val();
+  if (!cfg || !cfg.hash) { await st.db.ref('config').set({ hash: DEFAULT_HASH, prev: null }); st.hash = DEFAULT_HASH; } else st.hash = cfg.hash;
+}
+$('#loginBtn').onclick = async () => {
+  const m = t => $('#loginMsg').textContent = t;
+  if (typeof firebase === 'undefined') return m('인터넷 연결을 확인해 주세요.');
+  m('확인 중…');
+  try {
+    await boot();
+    if (await sha($('#pw').value) !== st.hash) return m('비밀번호가 달라요.');
+    sessionStorage.setItem('gkKartT', '1'); m(''); enter();
+  } catch (e) { console.error(e); m('접속에 실패했어요: ' + e.message); }
+};
+$('#pw').addEventListener('keydown', e => { if (e.key === 'Enter') $('#loginBtn').click(); });
+
+function enter() {
+  $('#login').classList.add('hide'); $('#app').classList.remove('hide');
+  $('#newBan').innerHTML = Array.from({ length: 8 }, (_, i) => `<option value="${i + 1}">${i + 1}반</option>`).join('');
+  $('#cdBtns').innerHTML = [30, 60, 120, 180].map(s => `<button data-s="${s}" class="${s === st.cd ? 'on' : ''}">${s < 60 ? s + '초' : s / 60 + '분'}</button>`).join('');
+  renderCircBtns();
+  renderRooms();
+  const rooms = store.get('rooms', []); if (rooms.length) openRoom(rooms[0].code);
+}
+function renderCircBtns() {
+  $('#circBtns').innerHTML = CIRCUITS.map((c, i) => `<button data-c="${i}" class="${i === st.circ ? 'on' : ''}">${i + 1}. ${esc(c.name)}</button>`).join('') + `<button data-c="r">🎲 랜덤</button>`;
+  const C = CIRCUITS[st.circ]; $('#circTip').textContent = `${C.tip} → 유리한 부품: ${C.good}`;
+}
+$('#circBtns').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.circ = b.dataset.c === 'r' ? Math.floor(Math.random() * CIRCUITS.length) : +b.dataset.c; renderCircBtns(); if (st.state.phase === 'lobby') { setTR(st.circ); drawMap(); } };
+$('#cdBtns').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.cd = +b.dataset.s; $('#cdCustom').value = ''; [...$('#cdBtns').children].forEach(x => x.classList.toggle('on', x === b)); };
+
+// ---------- 방 ----------
+function renderRooms() {
+  const rooms = store.get('rooms', []);
+  $('#roomSel').innerHTML = rooms.length ? rooms.map(r => `<option value="${r.code}" ${r.code === st.code ? 'selected' : ''}>${r.ban}반 방 · ${r.code}</option>`).join('') : '<option value="">방을 먼저 만들어 주세요</option>';
+}
+$('#roomSel').onchange = e => { if (e.target.value) openRoom(e.target.value); };
+$('#newRoom').onclick = async () => {
+  const ban = +$('#newBan').value;
+  for (let t = 0; t < 8; t++) {
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    const ref = st.db.ref('rooms/' + code);
+    if ((await ref.child('info').get()).exists()) continue;
+    await ref.set({ owner: st.uid, info: { ban, created: TS() }, state: { phase: 'lobby' } });
+    const rooms = store.get('rooms', []).filter(r => r.code !== code); rooms.unshift({ code, ban }); store.set('rooms', rooms.slice(0, 12));
+    renderRooms(); openRoom(code); say(`${ban}반 방을 만들었어요. 방 코드: ${code}`, 1); return;
+  }
+  say('방 만들기에 실패했어요. 다시 눌러 주세요.');
+};
+function openRoom(code) {
+  for (const [r, ev, fn] of st.refs) r.off(ev, fn); st.refs = [];
+  st.code = code; st.room = st.db.ref('rooms/' + code); renderRooms();
+  $('#codeBig').textContent = code;
+  const on = (r, ev, fn) => { r.on(ev, fn); st.refs.push([r, ev, fn]); };
+  on(st.room.child('info'), 'value', s => { const v = s.val() || {}; $('#roomInfo').textContent = v.ban ? `${v.ban}반 방 · 학생 주소: ${location.href.replace(/teacher\.html.*$/, '')}` : ''; });
+  on(st.room.child('owner'), 'value', s => { if (s.val() && s.val() !== st.uid) say('이 방은 다른 컴퓨터(브라우저)에서 만든 방이라 조작할 수 없어요. 새 방을 만들어 주세요.'); });
+  on(st.room.child('state'), 'value', s => { st.state = s.val() || { phase: 'lobby' }; render(); });
+  on(st.room.child('players'), 'value', s => { st.players = s.val() || {}; render(); });
+  on(st.room.child('pos'), 'value', s => { st.pos = s.val() || {}; });
+  on(st.room.child('finish'), 'value', s => { st.fin = s.val() || {}; render(); });
+}
+
+// ---------- 조작 ----------
+const setState = v => st.room.child('state').set(v).catch(e => say('저장 실패: ' + e.message));
+$('#startBtn').onclick = () => {
+  const sec = +$('#cdCustom').value || st.cd;
+  if (sec < 5 || sec > 900) return say('준비 시간은 5초~15분 사이로 정해 주세요.');
+  setState({ phase: 'countdown', startAt: now() + sec * 1000, raceId: 'r' + Date.now().toString(36), circuit: st.circ });
+};
+$('#goNow').onclick = () => setState({ ...st.state, startAt: now() + 5000 });
+$('#plus30').onclick = () => setState({ ...st.state, startAt: Math.max(st.state.startAt, now()) + 30000 });
+$('#cancelCd').onclick = () => setState({ phase: 'lobby', raceId: st.state.raceId });
+$('#endRace').onclick = () => setState({ ...st.state, phase: 'done', endAt: now() });
+$('#nextRace').onclick = async () => { await st.room.child('pos').remove().catch(() => {}); await st.room.child('fx').remove().catch(() => {}); setState({ phase: 'lobby', raceId: st.state.raceId }); };
+let kickPend = null;
+$('#plist').onclick = e => {
+  const b = e.target.closest('button[data-kick]'); if (!b) return;
+  const uid = b.dataset.kick;
+  if (kickPend !== uid) { kickPend = uid; b.textContent = '한 번 더'; b.classList.add('pend'); setTimeout(() => { if (kickPend === uid) { kickPend = null; render(); } }, 3000); return; }
+  kickPend = null; st.room.child('players/' + uid).remove(); st.room.child('pos/' + uid).remove();
+};
+$('#pwChange').onclick = async () => {
+  const box = $('#msg'); box.innerHTML = '';
+  const wrap = document.createElement('span'); wrap.className = 'row';
+  wrap.innerHTML = '<input id="pwOld" type="password" placeholder="지금 비밀번호"><input id="pwNew" type="password" placeholder="새 비밀번호(4자 이상)"><button id="pwSave">바꾸기</button><button id="pwX">닫기</button>';
+  box.appendChild(wrap);
+  $('#pwX').onclick = () => { box.innerHTML = ''; };
+  $('#pwSave').onclick = async () => {
+    const o = await sha($('#pwOld').value), n = $('#pwNew').value;
+    if (o !== st.hash) return say('지금 비밀번호가 달라요.');
+    if (n.length < 4) return say('새 비밀번호는 4자 이상으로 해 주세요.');
+    const h = await sha(n);
+    try { await st.db.ref('config').set({ hash: h, prev: st.hash }); st.hash = h; say('비밀번호를 바꿨어요.', 1); } catch (e) { say('바꾸지 못했어요: ' + e.message); }
+  };
+};
+
+// ---------- 화면 ----------
+function standings() {
+  const rid = st.state.raceId, out = [];
+  for (const [uid, p] of Object.entries(st.players)) {
+    if (p.ready !== rid) continue;
+    const f = st.fin[uid] && st.fin[uid].r === rid ? st.fin[uid] : null, a = st.pos[uid];
+    const prog = a ? (a[4] - 1) * TR.L + TR.C[a[5]] : -1e9;
+    out.push({ uid, p, f, a, prog });
+  }
+  out.sort((x, y) => (!!y.f - !!x.f) || (x.f ? x.f.t - y.f.t : y.prog - x.prog));
+  return out;
+}
+function render() {
+  if (!st.room) return;
+  setTR(st.state.phase === 'lobby' ? st.circ : (st.state.circuit || 0)); drawMap();
+  const S = st.state, ph = S.phase || 'lobby', ps = Object.entries(st.players);
+  const onlineN = ps.filter(([, p]) => p.online !== false).length, readyN = ps.filter(([, p]) => S.raceId && p.ready === S.raceId).length;
+  $('#phase').textContent = { lobby: '대기실', countdown: '출발 준비 중', race: '레이스 중', done: '레이스 끝' }[ph]; $('#phase').className = 'phase ' + ph;
+  $('#cntOnline').textContent = `접속 ${onlineN}명`;
+  $('#cntReady').textContent = ph === 'lobby' ? '' : `· 준비 완료 ${readyN}명`;
+  $('#ctlLobby').classList.toggle('hide', ph !== 'lobby');
+  $('#ctlCd').classList.toggle('hide', ph !== 'countdown');
+  $('#ctlRace').classList.toggle('hide', ph !== 'race');
+  $('#ctlDone').classList.toggle('hide', ph !== 'done');
+  $('#plist').innerHTML = ps.length ? ps.sort((a, b) => (b[1].online !== false) - (a[1].online !== false) || String(a[1].nick).localeCompare(String(b[1].nick))).map(([uid, p]) => {
+    const rd = S.raceId && p.ready === S.raceId;
+    return `<div class="pl"><span class="dot ${p.online !== false ? 'on' : ''}"></span><span>${CHAR_IC[p.char] || '🙂'} <b>${esc(p.nick)}</b> <span class="small">${p.ban || ''}반</span></span><span class="rd ${rd ? 'y' : ''}">${rd ? '✅ 준비' : ph === 'lobby' ? '대기' : '—'}</span><button data-kick="${uid}" title="방에서 내보내기">내보내기</button></div>`;
+  }).join('') : '<p class="small">아직 들어온 학생이 없어요. 방 코드를 알려 주세요.</p>';
+  renderRank();
+}
+function renderRank() {
+  const ph = st.state.phase;
+  if (ph === 'lobby' || ph === 'countdown') { $('#rankTitle').textContent = '🏆 순위'; if (ph === 'lobby') $('#rank').innerHTML = '<p class="small">레이스가 시작되면 실시간 순위가 보여요.</p>'; return; }
+  const list = standings();
+  $('#rankTitle').textContent = (ph === 'done' ? '🏆 최종 순위' : '🏁 실시간 순위') + ' · ' + CIRCUITS[st.state.circuit || 0].name;
+  $('#rank').innerHTML = list.map((r, i) => `<div class="r ${i < 3 ? 'top' + (i + 1) : ''}"><b>${i + 1}</b><span>${CHAR_IC[r.p.char] || ''} ${esc(r.p.nick)}</span><span class="small">${r.f ? `정답 ${r.f.qOk}/${r.f.qAll}` : ''}</span><span>${r.f ? `🏁 ${r.f.t.toFixed(1)}초` : r.a ? `${Math.min(3, Math.max(1, r.a[4]))}바퀴` : '…'}</span></div>`).join('') || '<p class="small">참가한 학생이 없어요.</p>';
+}
+
+// ---------- 시간 흐름 (교사 브라우저가 진행) ----------
+const TR = { N: 760, ci: -1 };
+function setTR(ci) { if (TR.ci === ci) return; TR.ci = ci; const { pts } = trackPoints(TR.N, ci); TR.P = pts.map(p => ({ x: p.x, z: p.z })); TR.C = []; let L = 0; for (let i = 0; i < TR.N; i++) { TR.C.push(L); const b = TR.P[(i + 1) % TR.N]; L += Math.hypot(b.x - TR.P[i].x, b.z - TR.P[i].z); } TR.L = L; }
+setTR(0);
+const map = $('#map'), mx = map.getContext('2d');
+function drawMap() {
+  const W = map.width, H = map.height; mx.clearRect(0, 0, W, H);
+  let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity; for (const p of TR.P) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }
+  const sc = Math.min((W - 40) / (x1 - x0), (H - 40) / (z1 - z0)), ox = (W - (x1 - x0) * sc) / 2, oz = (H - (z1 - z0) * sc) / 2;
+  const X = x => ox + (x - x0) * sc, Z = z => H - (oz + (z - z0) * sc);
+  mx.lineJoin = 'round'; mx.lineWidth = 16; mx.strokeStyle = '#4a2c1a'; mx.beginPath(); TR.P.forEach((p, i) => i ? mx.lineTo(X(p.x), Z(p.z)) : mx.moveTo(X(p.x), Z(p.z))); mx.closePath(); mx.stroke();
+  mx.lineWidth = 11; mx.strokeStyle = '#9aa0a8'; mx.stroke();
+  const rid = st.state.raceId;
+  for (const [uid, a] of Object.entries(st.pos)) {
+    const p = st.players[uid]; if (!p || p.ready !== rid || !Array.isArray(a)) continue;
+    mx.font = '20px sans-serif'; mx.textAlign = 'center'; mx.textBaseline = 'middle'; mx.fillText(CHAR_IC[p.char] || '●', X(a[0]), Z(a[1]));
+    mx.font = 'bold 11px "Noto Sans KR"'; mx.fillStyle = '#3b2416'; mx.fillText(p.nick, X(a[0]), Z(a[1]) + 15);
+  }
+}
+setInterval(() => {
+  if (!st.room) return;
+  const S = st.state, t = now();
+  if (S.phase === 'countdown' || (S.phase === 'race' && t < S.startAt)) $('#timer').textContent = '⏰ ' + fmtS(Math.max(0, Math.ceil((S.startAt - t) / 1000)));
+  else if (S.phase === 'race') $('#timer').textContent = '🏁 ' + fmtS(Math.floor((t - S.startAt) / 1000));
+  else $('#timer').textContent = '';
+  if (S.phase === 'countdown' && t >= S.startAt) {
+    const readyN = Object.values(st.players).filter(p => p.ready === S.raceId).length;
+    if (!readyN) { setState({ phase: 'lobby', raceId: S.raceId }); say('준비 완료한 학생이 없어서 대기실로 돌아왔어요.'); }
+    else setState({ ...S, phase: 'race' });
+  }
+  if (S.phase === 'race' && t > S.startAt + 3000) {
+    const list = standings();
+    if ((list.length && list.every(r => r.f)) || t > S.startAt + 6 * 60 * 1000) setState({ ...S, phase: 'done', endAt: t });
+  }
+  if (S.phase === 'race' || S.phase === 'done') { renderRank(); drawMap(); }
+}, 500);
+drawMap();
+if (sessionStorage.getItem('gkKartT') && typeof firebase !== 'undefined') boot().then(enter).catch(e => console.error(e));
+}
+</script>
+</body>
+</html>
