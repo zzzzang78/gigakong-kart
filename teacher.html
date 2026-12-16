@@ -88,6 +88,8 @@ main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px}
           <div class="small" id="circTip" style="margin-bottom:10px"></div>
           <div class="small" style="font-weight:900">레이스 시작까지 준비 시간</div>
           <div class="row" id="cdBtns" style="margin:6px 0 10px"></div>
+          <div class="small" style="font-weight:900">레이스 중 문제</div>
+          <div class="row" id="qSameBtns" style="margin:6px 0 10px"><button data-q="1" class="on">🟰 모두 같은 문제 (같은 순서)</button><button data-q="0">🔀 각자 다른 문제</button></div>
           <div class="row"><input id="cdCustom" type="number" min="10" max="600" placeholder="직접 입력(초)" style="width:160px"><button class="big" id="startBtn">🏁 게임 시작</button></div>
           <p class="small" style="margin:8px 0 0">게임 시작을 누르면 학생 화면에 "○분 뒤 레이싱이 시작됩니다! [준비 완료]를 누르세요"가 떠요. 시간이 끝났을 때 준비 완료한 학생만 출발해요.</p>
         </div>
@@ -241,6 +243,7 @@ function renderCircBtns() {
   const C = CIRCUITS[st.circ]; $('#circTip').textContent = `${C.tip} → 유리한 부품: ${C.good}`;
 }
 $('#circBtns').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.circ = b.dataset.c === 'r' ? Math.floor(Math.random() * CIRCUITS.length) : +b.dataset.c; renderCircBtns(); if (st.state.phase === 'lobby') { setTR(st.circ); drawMap(); } };
+$('#qSameBtns').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.qSame = b.dataset.q === '1'; [...$('#qSameBtns').children].forEach(x => x.classList.toggle('on', x === b)); };
 $('#cdBtns').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.cd = +b.dataset.s; $('#cdCustom').value = ''; [...$('#cdBtns').children].forEach(x => x.classList.toggle('on', x === b)); };
 
 // ---------- 방 ----------
@@ -279,7 +282,7 @@ const setState = v => st.room.child('state').set(v).catch(e => say('저장 실�
 $('#startBtn').onclick = () => {
   const sec = +$('#cdCustom').value || st.cd;
   if (sec < 5 || sec > 900) return say('준비 시간은 5초~15분 사이로 정해 주세요.');
-  setState({ phase: 'countdown', startAt: now() + sec * 1000, raceId: 'r' + Date.now().toString(36), circuit: st.circ });
+  setState({ phase: 'countdown', startAt: now() + sec * 1000, raceId: 'r' + Date.now().toString(36), circuit: st.circ, qSame: st.qSame !== false });
 };
 $('#goNow').onclick = () => setState({ ...st.state, startAt: now() + 5000 });
 $('#plus30').onclick = () => setState({ ...st.state, startAt: Math.max(st.state.startAt, now()) + 30000 });
@@ -389,7 +392,7 @@ if (typeof firebase !== 'undefined') { fbInit(); const un = firebase.auth().onAu
 <script>
 // 새 버전 알림: version.json 번호가 이 화면 번호와 다르면 새로고침 안내 (레이스 중에는 끝난 뒤에 보여요)
 (function () {
-  var KEY = 'teacher', V = '270ac77068', shown = false;
+  var KEY = 'teacher', V = '0b372b469c', shown = false;
   function busy() { var g = window.__G; return !!(g && /^(race|paused|spectate)$/.test(g.state)); }
   function check() {
     if (shown || !/^https?:/.test(location.protocol)) return;
