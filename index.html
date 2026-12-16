@@ -61,6 +61,7 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
       <div class="chars" id="chars"></div>
       <div class="row" style="margin-bottom:10px"><label for="code">방 코드</label><input id="code" inputmode="numeric" maxlength="6" placeholder="선생님이 알려 준 6자리" style="width:230px;letter-spacing:3px"></div>
       <div class="row"><button class="big" id="goOnline">🏁 우리 반 레이스 참가</button><button id="goGarage">🎮 혼자 연습하기</button></div>
+      <label class="small2" style="display:flex;gap:6px;align-items:center;margin-top:6px;cursor:pointer"><input type="checkbox" id="liteChk" style="width:auto;padding:0"> 🐢 가볍게 모드 (렉이 심한 노트북용 · 나무·구름을 빼고 화질을 낮춰요)</label>
       <p id="joinMsg" style="color:#d23a2e;font-weight:700;margin:6px 0 0;min-height:1.2em"></p>
       <p class="howto">운전 <kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> 또는 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · 드리프트 <kbd>Shift</kbd> · 부스터 <kbd>Space</kbd> · 아이템 <kbd>E</kbd> · 문제 <kbd>1</kbd>~<kbd>4</kbd></p>
     </div>
@@ -809,7 +810,7 @@ function makeKart(color, img, tag, look = {}, lite = false) {
 }
 // ---------- 성능: 움직이지 않는 카트 부품을 재질별로 한 덩어리로 합치기 (그리기 횟수 줄이기) ----------
 function matKey(m) {
-  if (!m || m.map || m.isShaderMaterial) return null;
+  if (!m || Array.isArray(m) || m.map || m.isShaderMaterial || m.vertexColors) return null;
   return [m.type, m.color && m.color.getHex(), m.emissive ? m.emissive.getHex() : '', m.transparent, m.opacity, m.side, m.depthWrite].join('|');
 }
 function mergeGeos(list) {
@@ -827,7 +828,7 @@ function bakeKart(g) {
   for (const node of nodes) {
     const groups = new Map();
     for (const c of node.children) {
-      if (!c.isMesh || c.children.length || keep.has(c) || !c.visible) continue;
+      if (!c.isMesh || c.isInstancedMesh || c.isSkinnedMesh || c.children.length || keep.has(c) || !c.visible || c.userData.noBake) continue;
       const k = matKey(c.material); if (k == null) continue;
       if (!groups.has(k)) groups.set(k, []); groups.get(k).push(c);
     }
@@ -1041,7 +1042,7 @@ function buildTrack(ci = 0) {
   // 주변 꾸미기
   const far = (x, z, m) => { for (let i = 0; i < N; i += 6) if (Math.hypot(P[i].x - x, P[i].z - z) < W + SH + m) return false; return true; };
   const spots = (n, m) => { const out = []; let g = 0; while (out.length < n && g++ < n * 25) { const x = rnd(x0 - 120, x1 + 120), z = rnd(z0 - 120, z1 + 120); if (far(x, z, m)) out.push([x, z, rnd(0.8, 1.6)]); } return out; };
-  const inst = (geo, m, list, f) => { const im = new THREE.InstancedMesh(geo, m, Math.max(1, list.length)); const d = new THREE.Object3D(); list.forEach((p, j) => { f(d, p); d.updateMatrix(); im.setMatrixAt(j, d.matrix); }); im.count = list.length; s.add(im); };
+  const inst = (geo, m, list, f) => { const im = new THREE.InstancedMesh(geo, m, Math.max(1, list.length)); const d = new THREE.Object3D(); list.forEach((p, j) => { f(d, p); d.updateMatrix(); im.setMatrixAt(j, d.matrix); }); im.count = list.length; im.userData.deco = true; s.add(im); };
   if (TH.deco === 'tree' || TH.deco === 'pine' || TH.deco === 'palm') {
     const L2 = spots(TH.deco === 'palm' ? 120 : 240, 30);
     inst(new THREE.CylinderGeometry(0.35, 0.45, TH.deco === 'palm' ? 6 : 2.2, 6), mat(0x8a5a3a), L2, (d, [x, z, sc]) => { d.position.set(x, (TH.deco === 'palm' ? 3 : 1.1) * sc, z); d.scale.setScalar(sc); d.rotation.set(0, 0, TH.deco === 'palm' ? 0.12 : 0); });
@@ -1064,8 +1065,9 @@ function buildTrack(ci = 0) {
     const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(st, 3)); s.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, fog: false })));
   } else {
     const cloudM = new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x666666 });
-    for (let i = 0; i < 12; i++) { const cg = new THREE.Group(); for (let j = 0; j < 4; j++) { const b = new THREE.Mesh(new THREE.SphereGeometry(rnd(5, 9), 10, 8), cloudM); b.position.set(j * 7, rnd(-2, 2), rnd(-3, 3)); cg.add(b); } cg.position.set(rnd(x0 - 100, x1 + 100), rnd(70, 110), rnd(z0 - 100, z1 + 100)); s.add(cg); }
+    for (let i = 0; i < 12; i++) { const cg = new THREE.Group(); for (let j = 0; j < 4; j++) { const b = new THREE.Mesh(new THREE.SphereGeometry(rnd(5, 9), 10, 8), cloudM); b.position.set(j * 7, rnd(-2, 2), rnd(-3, 3)); cg.add(b); } cg.position.set(rnd(x0 - 100, x1 + 100), rnd(70, 110), rnd(z0 - 100, z1 + 100)); cg.userData.deco = true; s.add(cg); }
   }
+  bakeKart(s); applyLite();
   if (typeof rebuildTrackCoins === 'function') rebuildTrackCoins();
 }
 
@@ -1267,26 +1269,33 @@ function spinGears(m, w) { const gr = m.userData.gears; if (gr) { gr[0].rotation
 // ---------- 트랙 위 코인 ----------
 const TCOINS = [];
 function rebuildTrackCoins() {
-  for (const c of TCOINS) trackGroup.remove(c.mesh); TCOINS.length = 0;
-  const geo = new THREE.CylinderGeometry(0.75, 0.75, 0.16, 18), m = new THREE.MeshLambertMaterial({ color: 0xffc400, emissive: 0x7a5200 });
+  if (TCOINS.im) { trackGroup.remove(TCOINS.im); } TCOINS.length = 0;
+  const geo = new THREE.CylinderGeometry(0.75, 0.75, 0.16, 18).rotateX(Math.PI / 2), m = new THREE.MeshLambertMaterial({ color: 0xffc400, emissive: 0x7a5200 });
+  const im = TCOINS.im = new THREE.InstancedMesh(geo, m, 36); trackGroup.add(im);
   for (let gi = 0; gi < 12; gi++) {
     const i0 = Math.floor((0.05 + gi * 0.075) * TRACK.N), lane = [-6, 0, 6][gi % 3];
     for (let j = 0; j < 3; j++) {
       const i = (i0 + j * 4) % TRACK.N, p = TRACK.P[i], n = TRACK.NR[i];
-      const c = new THREE.Mesh(geo, m); c.rotation.x = Math.PI / 2;
-      const x = p.x + n.x * lane, z = p.z + n.z * lane; c.position.set(x, TRACK.H[i] + 1.1, z);
-      trackGroup.add(c); TCOINS.push({ x, z, mesh: c, cd: 0 });
+      const x = p.x + n.x * lane, z = p.z + n.z * lane; TCOINS.push({ x, z, y: TRACK.H[i] + 1.1, cd: 0 });
     }
   }
+  im.count = TCOINS.length; drawTrackCoins(0);
 }
-function placeTrackCoins() { for (const c of TCOINS) { c.cd = 0; c.mesh.visible = true; } }
+const COIN_D = new THREE.Object3D();
+function drawTrackCoins(rot) {
+  const im = TCOINS.im; if (!im) return;
+  TCOINS.forEach((c, j) => { COIN_D.position.set(c.x, c.y, c.z); COIN_D.rotation.set(0, rot, 0); COIN_D.scale.setScalar(c.cd > 0 ? 0.0001 : 1); COIN_D.updateMatrix(); im.setMatrixAt(j, COIN_D.matrix); });
+  im.instanceMatrix.needsUpdate = true;
+}
+function placeTrackCoins() { for (const c of TCOINS) c.cd = 0; drawTrackCoins(0); }
+let coinRot = 0;
 function updateTrackCoins(dt) {
   const me = R.me;
   for (const c of TCOINS) {
-    if (c.cd > 0) { c.cd -= dt; if (c.cd <= 0) c.mesh.visible = true; continue; }
-    c.mesh.rotation.z += dt * 3;
-    if (!me.finished && Math.hypot(me.x - c.x, me.z - c.z) < 2.2) { c.cd = 12; c.mesh.visible = false; R.stat.coinPick += 1; R.stat.picks = (R.stat.picks || 0) + 1; beep(1320, .05, 'square', .03); }
+    if (c.cd > 0) { c.cd -= dt; continue; }
+    if (!me.finished && Math.hypot(me.x - c.x, me.z - c.z) < 2.2) { c.cd = 12; R.stat.coinPick += 1; R.stat.picks = (R.stat.picks || 0) + 1; beep(1320, .05, 'square', .03); }
   }
+  coinRot += dt * 3; drawTrackCoins(coinRot);
 }
 function finishKart(k) {
   k.finished = true; k.finishT = R.t;
@@ -1916,12 +1925,24 @@ function resize() {
 }
 addEventListener('resize', resize);
 let last = performance.now();
+function applyLite() {
+  if (!trackGroup) return;
+  trackGroup.traverse(o => { if (o.userData.deco) o.visible = !PERF.lite; });
+  race.cam.far = PERF.lite ? 380 : 600; race.cam.updateProjectionMatrix();
+}
+function setLite(on, auto) {
+  PERF.lite = on; try { localStorage.setItem('gkLite', on ? '1' : ''); } catch (e) {}
+  if (on) { PERF.pr = 0.7; renderer.setPixelRatio(PERF.pr); resize(); }
+  applyLite(); const cb = $('#liteChk'); if (cb) cb.checked = on;
+  if (auto && on && typeof toast === 'function' && G.state === 'race') toast('🐢 렉이 있어서 가볍게 모드로 바꿨어요', '#e8f4ff');
+}
 const PERF = { pr: Math.min(window.devicePixelRatio || 1, LOW_PC ? 1 : 1.25), acc: 0, n: 0 };
 function perfTick(dt) {
   PERF.acc += dt; PERF.n++;
   if (PERF.acc < 2.5) return;
   const fps = PERF.n / PERF.acc; PERF.acc = 0; PERF.n = 0;
   if (fps < 40 && PERF.pr > 0.7) { PERF.pr = Math.max(0.7, PERF.pr - 0.2); renderer.setPixelRatio(PERF.pr); resize(); }
+  else if (fps < 30 && !PERF.lite) setLite(true, true);
 }
 function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
@@ -2190,6 +2211,8 @@ function updateSpectate(dt) {
 
 // ---------- 시작 ----------
 buildTrack(G.circuit || 0);
+try { if (localStorage.getItem('gkLite')) setLite(true); } catch (e) {}
+$('#liteChk').onchange = e => { setLite(e.target.checked); if (!e.target.checked) { PERF.pr = Math.min(window.devicePixelRatio || 1, LOW_PC ? 1 : 1.25); renderer.setPixelRatio(PERF.pr); resize(); } };
 openTitle(); resize(); requestAnimationFrame(loop);
 
 }
@@ -2197,7 +2220,7 @@ openTitle(); resize(); requestAnimationFrame(loop);
 <script>
 // 새 버전 알림: version.json 번호가 이 화면 번호와 다르면 새로고침 안내 (레이스 중에는 끝난 뒤에 보여요)
 (function () {
-  var KEY = 'index', V = '4ac442583c', shown = false;
+  var KEY = 'index', V = '4a76b6e08d', shown = false;
   function busy() { var g = window.__G; return !!(g && /^(race|paused|spectate)$/.test(g.state)); }
   function check() {
     if (shown || !/^https?:/.test(location.protocol)) return;
