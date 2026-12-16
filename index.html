@@ -779,6 +779,39 @@ function makeKart(color, img, tag, look = {}, lite = false) {
   }
   return g;
 }
+// ---------- 성능: 움직이지 않는 카트 부품을 재질별로 한 덩어리로 합치기 (그리기 횟수 줄이기) ----------
+function matKey(m) {
+  if (!m || m.map || m.isShaderMaterial) return null;
+  return [m.type, m.color && m.color.getHex(), m.emissive ? m.emissive.getHex() : '', m.transparent, m.opacity, m.side, m.depthWrite].join('|');
+}
+function mergeGeos(list) {
+  let n = 0; const parts = [];
+  for (const o of list) { o.updateMatrix(); let g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); g.applyMatrix4(o.matrix); if (!g.attributes.normal) g.computeVertexNormals(); parts.push(g); n += g.attributes.position.count; }
+  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3); let off = 0;
+  for (const g of parts) { pos.set(g.attributes.position.array, off * 3); nor.set(g.attributes.normal.array, off * 3); off += g.attributes.position.count; g.dispose(); }
+  const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); out.computeBoundingSphere();
+  return out;
+}
+function bakeKart(g) {
+  const keep = new Set([...(g.userData.wheels || []), g.userData.shield, g.userData.tag]);
+  const body = g.userData.body; if (body && body.children[0]) { keep.add(body.children[0]); g.userData.color = body.children[0].material.color.getHexString(); }
+  const nodes = []; g.traverse(o => { if (!o.isMesh && o.children.length) nodes.push(o); });
+  for (const node of nodes) {
+    const groups = new Map();
+    for (const c of node.children) {
+      if (!c.isMesh || c.children.length || keep.has(c) || !c.visible) continue;
+      const k = matKey(c.material); if (k == null) continue;
+      if (!groups.has(k)) groups.set(k, []); groups.get(k).push(c);
+    }
+    for (const list of groups.values()) {
+      if (list.length < 2) continue;
+      const m = new THREE.Mesh(mergeGeos(list), list[0].material);
+      for (const o of list) node.remove(o);
+      node.add(m);
+    }
+  }
+  return g;
+}
 function setKartParts(g, parts, up = {}) {
   const fx = g.userData.fx; while (fx.children.length) fx.remove(fx.children[0]);
   const add = (geo, m, x, y, z, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); fx.add(o); return o; };
@@ -1059,7 +1092,7 @@ function rollItem(rank, n) {
 
 function newKart(cfg) {
   const k = Object.assign({ x: 0, z: 0, y: 0, h: 0, v: 0, idx: 0, c: 0, half: true, boostT: 0, shieldT: 0, stunT: 0, spinT: 0, items: [], driftG: 0, boosts: 0, finished: false, finishT: 0, wallCD: 0, lane: rnd(-6, 6), laneT: rnd(2, 5), qT: rnd(9, 14), useT: 0, drifting: false, prog: 0 }, cfg);
-  k.mesh = makeKart(cfg.color, cfg.img, cfg.isBot ? cfg.name : null, cfg.look || {}); setKartParts(k.mesh, cfg.parts, cfg.up || {});
+  k.mesh = makeKart(cfg.color, cfg.img, cfg.isBot ? cfg.name : null, cfg.look || {}); setKartParts(k.mesh, cfg.parts, cfg.up || {}); bakeKart(k.mesh);
   race.scene.add(k.mesh); return k;
 }
 function startRace() {
@@ -1324,10 +1357,15 @@ function drawMini() {
     const sc = 160 / Math.max(x1 - x0, z1 - z0); miniBase = { x0, z0, sc, ox: (190 - (x1 - x0) * sc) / 2, oz: (190 - (z1 - z0) * sc) / 2 };
   }
   const b = miniBase, mx = x => b.ox + (x - b.x0) * b.sc, mz = z => 190 - (b.oz + (z - b.z0) * b.sc);
-  mini.clearRect(0, 0, 190, 190); mini.lineCap = 'round'; mini.lineJoin = 'round';
+  if (!miniBase.cv || miniBase.track !== TRACK) {
+    const cv = miniBase.cv = document.createElement('canvas'); cv.width = cv.height = 190; miniBase.track = TRACK;
+    const mini = cv.getContext('2d');
+    mini.lineCap = 'round'; mini.lineJoin = 'round';
   mini.lineWidth = 10; mini.strokeStyle = '#4a2c1a'; mini.beginPath(); P.forEach((p, i) => i ? mini.lineTo(mx(p.x), mz(p.z)) : mini.moveTo(mx(p.x), mz(p.z))); mini.closePath(); mini.stroke();
   mini.lineWidth = 6; for (let i = 0; i < N; i++) { const a = P[i], c = P[(i + 1) % N]; mini.strokeStyle = SURF[i] === 'dirt' ? '#c48a50' : SURF[i] === 'hill' ? '#7fd37a' : '#9aa0a8'; mini.beginPath(); mini.moveTo(mx(a.x), mz(a.z)); mini.lineTo(mx(c.x), mz(c.z)); mini.stroke(); }
-  for (const k of R.karts) { if (k === R.me) continue; mini.fillStyle = '#' + k.mesh.userData.body.children[0].material.color.getHexString(); mini.beginPath(); mini.arc(mx(k.x), mz(k.z), 4.5, 0, 7); mini.fill(); mini.lineWidth = 1.5; mini.strokeStyle = '#4a2c1a'; mini.stroke(); }
+  }
+  mini.clearRect(0, 0, 190, 190); mini.drawImage(miniBase.cv, 0, 0);
+  for (const k of R.karts) { if (k === R.me) continue; mini.fillStyle = '#' + (k.mesh.userData.color || k.mesh.userData.body.children[0].material.color.getHexString()); mini.beginPath(); mini.arc(mx(k.x), mz(k.z), 4.5, 0, 7); mini.fill(); mini.lineWidth = 1.5; mini.strokeStyle = '#4a2c1a'; mini.stroke(); }
   const me = R.me; if (me) { mini.fillStyle = '#ff3b30'; mini.strokeStyle = '#fff'; mini.lineWidth = 3; mini.beginPath(); mini.arc(mx(me.x), mz(me.z), 6.5, 0, 7); mini.fill(); mini.stroke(); }
 }
 
@@ -1391,7 +1429,7 @@ function updateRace(dt) {
   $('#gauge i').style.width = (me.driftG * 100) + '%';
   $('#boosts').textContent = '🔥'.repeat(me.boosts) || ' ';
   $('#coinHud').textContent = `🪙 ${G.coins + R.stat.coinQ + R.stat.coinPick}`;
-  drawMini();
+  if ((R.miniT = (R.miniT || 0) + 1) % 3 === 0) drawMini();
   // 카메라
   const fx = Math.sin(me.h), fz = Math.cos(me.h);
   const want = new THREE.Vector3(me.x - fx * 8.5, me.y + 4.3, me.z - fz * 8.5);
@@ -1403,7 +1441,7 @@ function updateRace(dt) {
   // 끝
   if (me.finished && !R.done) {
     const allDone = R.karts.every(k => k.finished);
-    if (G.online ? netRaceOver() : (allDone || R.t - R.endT > 9)) { R.done = true; setTimeout(showResult, 600); }
+    if (G.online ? (R.t - R.endT > 2.5 || netRaceOver()) : (allDone || R.t - R.endT > 9)) { R.done = true; setTimeout(showResult, 600); }
   }
 }
 
@@ -1582,6 +1620,23 @@ function openShop(tab) {
 function toastShop(t) { const p = $('#mbox .small2'); if (p) { p.textContent = '⚠ ' + t; p.style.color = '#d23a2e'; } sfx.no(); }
 
 // ---------- 결과 ----------
+function rankTableHTML(ranked = rankOf()) {
+  const me = R.me, fmt = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
+  return `<table class="rk"><tbody>${ranked.map(k => `<tr class="${k === me ? 'me' : ''}"><td>${k.finished ? k.rank : '-'}</td><td><img src="${k.img}" alt="">${esc(k.name)}</td><td style="text-align:right">${k.finished ? fmt(k.finishT) : '달리는 중'}</td></tr>`).join('')}</tbody></table>`;
+}
+let resultLiveT = 0;
+function resultLive() {
+  clearInterval(resultLiveT);
+  if (!G.online) return;
+  const tick = () => {
+    if (G.state !== 'result' || !G.online) { clearInterval(resultLiveT); return; }
+    applyFinishes();
+    const box = $('#rkBox'); if (box) box.innerHTML = rankTableHTML();
+    const ph = NET.state.phase, left = R.karts.filter(k => !k.finished).length;
+    const t = $('#rkTitle'); if (t) t.textContent = ph === 'done' || !left ? '🏆 우리 반 최종 순위' : `🏁 실시간 순위 · 아직 ${left}명 달리는 중`;
+  };
+  tick(); resultLiveT = setInterval(tick, 1000);
+}
 function showResult() {
   const ranked = rankOf(), me = R.me, S = R.stat, st = me.stats;
   const fmt = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
@@ -1600,11 +1655,12 @@ function showResult() {
   const lockedN = lockedTotal();
   G.lastRace = { rank: me.rank, tipHTML: tips.filter(t => !t.good)[0] ? `지난 판 ${me.rank}등! ${tips.filter(t => !t.good)[0].b} 쪽을 손보면 더 빨라질 거야. ${lockedN ? `아직 잠긴 부품이 ${lockedN}개 있어! 코인으로 문제에 도전해 봐.` : ''}` : `지난 판 ${me.rank}등! 정비가 아주 훌륭했어. 부품 조합을 바꿔 실험해 봐!` };
   G.round++;
-  const rankCoin = RANK_COIN[me.rank - 1] || 20, earned = S.coinQ + S.coinPick + rankCoin; addCoins(earned);
+  const rankCoin = me.finished ? (RANK_COIN[me.rank - 1] || 20) : 10, earned = S.coinQ + S.coinPick + rankCoin; addCoins(earned);
   $('#resBox').innerHTML = `
     <div>
-      <h2>${me.rank === 1 ? '🏆 우승!' : `🏁 ${me.rank}등으로 골인!`}</h2>
-      <table class="rk"><tbody>${ranked.map(k => `<tr class="${k === me ? 'me' : ''}"><td>${k.rank}</td><td><img src="${k.img}" alt="">${esc(k.name)}</td><td style="text-align:right">${k.finished ? fmt(k.finishT) : '달리는 중'}</td></tr>`).join('')}</tbody></table>
+      <h2>${!me.finished ? '⏱ 레이스 끝!' : me.rank === 1 ? '🏆 우승!' : `🏁 ${me.rank}등으로 골인!`}</h2>
+      ${G.online ? '<div id="rkTitle" class="jua" style="font-size:18px;margin:2px 0 6px"></div>' : ''}
+      <div id="rkBox">${rankTableHTML(ranked)}</div>
     </div>
     <div>
       <div class="nums">
@@ -1616,10 +1672,10 @@ function showResult() {
       <h3 style="font-size:22px;margin:4px 0 8px">🔧 고슴도치 사장님의 정비 분석</h3>
       ${tips.map(t => `<div class="tip ${t.good ? 'good' : ''}"><span class="i">${t.i}</span><span><b>${t.b}</b><br>${t.t}</span></div>`).join('')}
       ${S.wrong.length ? `<details class="wrong"><summary>❌ 틀린 문제 다시 보기 (${S.wrong.length}개)</summary><ul>${S.wrong.map(q => `<li>${gl(q.q)}<br>→ <b>${esc(q.a)}</b> · ${gl(q.ex)}</li>`).join('')}</ul></details>` : ''}
-      <div class="row" style="margin-top:14px;justify-content:flex-end"><button id="again2">처음 화면</button><button class="big" id="again">🔧 다시 정비하러 가기</button></div>
+      ${G.online ? `<div class="row" style="margin-top:14px;justify-content:flex-end"><span class="jua" style="font-size:18px;padding:10px 16px;background:#fff7d6;border:3px solid var(--line);border-radius:14px">⏳ 순위를 확인해요! 선생님이 신호하면 다 같이 정비소로 가요</span></div>` : `<div class="row" style="margin-top:14px;justify-content:flex-end"><button id="again2">처음 화면</button><button class="big" id="again">🔧 다시 정비하러 가기</button></div>`}
     </div>`;
-  $('#again').onclick = openGarage; $('#again2').onclick = openTitle;
-  setState('result');
+  if ($('#again')) { $('#again').onclick = openGarage; $('#again2').onclick = openTitle; }
+  setState('result'); resultLive();
 }
 
 // ================= 루프 =================
@@ -1632,8 +1688,16 @@ function resize() {
 }
 addEventListener('resize', resize);
 let last = performance.now();
+const PERF = { pr: Math.min(window.devicePixelRatio || 1, 1.25), acc: 0, n: 0 };
+function perfTick(dt) {
+  PERF.acc += dt; PERF.n++;
+  if (PERF.acc < 2.5) return;
+  const fps = PERF.n / PERF.acc; PERF.acc = 0; PERF.n = 0;
+  if (fps < 40 && PERF.pr > 0.7) { PERF.pr = Math.max(0.7, PERF.pr - 0.2); renderer.setPixelRatio(PERF.pr); resize(); }
+}
 function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (G.state === 'race' || G.state === 'spectate') perfTick(Math.min(0.2, (now - (PERF.last || now)) / 1000)); PERF.last = now;
   if (G.state === 'race') { for (let i = 0; i < (window.__steps || 1); i++) if (G.state === 'race') updateRace(dt); flipSprites(race.cam); renderer.render(race.scene, race.cam); }
   else if (G.state === 'spectate') { updateSpectate(dt); flipSprites(race.cam); renderer.render(race.scene, race.cam); }
   else if (G.state === 'paused' || G.state === 'result') renderer.render(race.scene, race.cam);
@@ -1720,6 +1784,8 @@ function onState(st) {
   if (st.phase === 'lobby' || st.phase === 'done') {
     if (G.state === 'spectate') openGarage();
     if (mine && !R.started && G.state === 'race') { toast('선생님이 출발을 취소했어요', '#ffe08a'); openGarage(); }
+    else if (mine && R.started && !R.done && G.state === 'race') { R.done = true; R.q.phase = 'off'; $('#qbox').classList.remove('on'); center('레이스 끝!', 1200); setTimeout(showResult, 900); }
+    if (st.phase === 'lobby' && G.state === 'result' && R.online) { openGarage(); toast('🔧 다 같이 정비소로! 다음 판을 준비해요', '#c8f2d8'); }
   }
   if (st.phase === 'race' && !mine && !isReady(st) && G.state === 'garage' && NET.specSkip !== st.raceId && serverNow() >= st.startAt - 500) startSpectate();
   netGarageUI(); if (G.state === 'garage') renderCirc();
@@ -1790,7 +1856,7 @@ function syncRemotes() {
     if (uid === NET.uid || p.ready !== rid || R.remote[uid]) continue;
     const ch = CHARS[p.char] || CHARS[0], look = p.look || {};
     const k = { isRemote: true, uid, name: p.nick || '친구', img: ch.img, x: 0, z: 0, y: 0, h: 0, v: 0, idx: 0, c: 0, prog: -1e9, finished: false, finishT: 0, snaps: [], spinT: 0, shieldT: 0, items: [], stats: calcStats({ power: 'gas', trans: 'same', steer: 'basic', brake: 'drum', susp: 'leaf' }) };
-    k.mesh = makeKart(lookVal(look.color) || ch.color, ch.img, k.name, look, true); race.scene.add(k.mesh);
+    k.mesh = bakeKart(makeKart(lookVal(look.color) || ch.color, ch.img, k.name, look, true)); race.scene.add(k.mesh);
     placeKart(k, gridSlotOf(uid)); k.mesh.position.set(k.x, 0, k.z); k.mesh.rotation.y = k.h;
     R.remote[uid] = k; R.karts.push(k);
   }
