@@ -174,6 +174,8 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
 #qlock{position:absolute;left:50%;top:14px;transform:translateX(-50%);font:900 15px "Noto Sans KR";background:rgba(255,250,240,.9);border:3px solid var(--line);border-radius:99px;padding:4px 14px;display:none}
 #center{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-family:Jua;font-size:110px;color:#fff;text-shadow:0 6px 0 var(--line),0 0 12px var(--line);text-align:center;white-space:nowrap}
 #toast{position:absolute;left:50%;top:74%;transform:translateX(-50%);font:900 22px "Noto Sans KR";padding:8px 20px;border-radius:99px;border:3px solid var(--line);background:#fff;display:none;white-space:nowrap}
+#wrongWay{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);display:none;text-align:center;font:400 64px Jua,sans-serif;color:#fff;background:rgba(210,58,46,.88);border:5px solid var(--line);border-radius:22px;padding:10px 34px 12px;box-shadow:0 7px 0 var(--line);animation:blink .4s infinite alternate;pointer-events:none;z-index:5}
+#wrongWay small{display:block;font:700 18px "Noto Sans KR",sans-serif}
 #warn{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);font:900 22px "Noto Sans KR";padding:8px 20px;border-radius:14px;border:3px solid var(--line);background:var(--red);color:#fff;display:none;animation:blink .35s infinite alternate}
 @keyframes blink{to{opacity:.55}}
 #pauseBtn{position:absolute;right:16px;top:104px;pointer-events:auto;font-size:14px;padding:5px 12px;box-shadow:0 3px 0 var(--line)}
@@ -190,7 +192,7 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
   <button id="pauseBtn">⏸ 멈춤 (Esc)</button>
   <canvas id="mini" width="190" height="190"></canvas>
   <div class="br"><div id="spd">0<small> km/h</small></div><div id="partsHud"></div></div>
-  <div id="center"></div><div id="toast"></div><div id="warn"></div>
+  <div id="center"></div><div id="toast"></div><div id="warn"></div><div id="wrongWay">⛔ 역주행!<small>반대로 달리고 있어요 · 돌아서 가세요</small></div>
 </section>
 
 <!-- ===== 온라인 상태 띠 / 관전 ===== -->
@@ -1443,6 +1445,11 @@ function updateRace(dt) {
     if (gone) { race.scene.remove(r.mesh); R.rockets.splice(i, 1); }
   }
   $('#warn').style.display = warnMe ? 'block' : 'none'; if (warnMe) $('#warn').textContent = '🧨 폭죽이 날아와요! 방패를 쓰세요!';
+  // 역주행 알림: 달리는 방향이 트랙 진행 방향과 반대로 0.8초 넘게 이어지면
+  { const T = TRACK.T[me.idx], sg = Math.sign(me.v) || 1, dot = sg * (Math.sin(me.h) * T.x + Math.cos(me.h) * T.z) / (Math.hypot(T.x, T.z) || 1);
+    const bad = R.started && !me.finished && !(me.stunT > 0) && Math.abs(me.v) > 3 && dot < -0.35;
+    R.wrongT = bad ? (R.wrongT || 0) + dt : Math.max(0, (R.wrongT || 0) - dt * 3);
+    const on = R.wrongT > 0.8; if (on !== !!R.wrongOn) { R.wrongOn = on; $('#wrongWay').style.display = on ? 'block' : 'none'; if (on) sfx.no(); } }
   updateRaceQ(dt); updateTrackCoins(dt); if (G.online) netTick(dt);
   // HUD
   $('#rank').innerHTML = `${me.rank}<small>/${n}</small>`;
@@ -1478,7 +1485,7 @@ function setState(s) {
   $('#spec').classList.toggle('on', s === 'spectate'); $('#netbar').style.display = G.online && s !== 'title' && s !== 'result' ? 'block' : 'none'; $('#pauseBtn').style.display = G.online ? 'none' : '';
   $('#pause').style.display = s === 'paused' ? 'grid' : 'none';
   $('#helpT').style.display = s === 'race' || s === 'paused' || s === 'spectate' ? 'none' : '';
-  if (s !== 'race' && s !== 'paused') { $('#qbox').classList.remove('on'); $('#warn').style.display = 'none'; }
+  if (s !== 'race' && s !== 'paused') { $('#qbox').classList.remove('on'); $('#warn').style.display = 'none'; $('#wrongWay').style.display = 'none'; R.wrongOn = false; R.wrongT = 0; }
   resize();
 }
 function togglePause() {
