@@ -61,6 +61,7 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
       <div class="chars" id="chars"></div>
       <div class="row" style="margin-bottom:10px"><label for="code">방 코드</label><input id="code" inputmode="numeric" maxlength="6" placeholder="선생님이 알려 준 6자리" style="width:230px;letter-spacing:3px"></div>
       <div class="row"><button class="big" id="goOnline">🏁 우리 반 레이스 참가</button><button id="goGarage">🎮 혼자 연습하기</button></div>
+      <label class="small2" style="display:flex;gap:6px;align-items:center;margin-top:6px;cursor:pointer"><input type="checkbox" id="liteChk" style="width:auto;padding:0"> 🐢 가볍게 모드 (렉이 심한 노트북용 · 나무·구름을 빼고 화질을 낮춰요)</label>
       <p id="joinMsg" style="color:#d23a2e;font-weight:700;margin:6px 0 0;min-height:1.2em"></p>
       <p class="howto">운전 <kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> 또는 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · 드리프트 <kbd>Shift</kbd> · 부스터 <kbd>Space</kbd> · 아이템 <kbd>E</kbd> · 문제 <kbd>1</kbd>~<kbd>4</kbd></p>
     </div>
@@ -202,7 +203,7 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
   <button id="pauseBtn">⏸ 멈춤 (Esc)</button>
   <canvas id="mini" width="190" height="190"></canvas>
   <div class="br"><div id="spd">0<small> km/h</small></div><div id="partsHud"></div></div>
-  <div id="center"></div><div id="toast"></div><div id="warn"></div><div id="wrongWay">⛔ 역주행!<small>반대로 달리고 있어요 · 돌아서 가세요</small></div>
+  <div id="center"></div><button id="lineStudy" class="stBtn" style="position:absolute;left:50%;top:64%;transform:translateX(-50%);pointer-events:auto;display:none;font:400 22px Jua,sans-serif;padding:10px 22px">📒 출발 기다리는 동안 개념 공부</button><div id="toast"></div><div id="warn"></div><div id="wrongWay">⛔ 역주행!<small>반대로 달리고 있어요 · 돌아서 가세요</small></div>
 </section>
 
 <!-- ===== 온라인 상태 띠 / 관전 ===== -->
@@ -674,8 +675,9 @@ function addCoins(n) { G.coins += n; saveProfile(); }
 
 // ================= Three.js 기본 =================
 const canvas = $('#gl');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+const LOW_PC = (navigator.hardwareConcurrency || 4) <= 4 || (navigator.deviceMemory || 8) <= 4;
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !LOW_PC, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, LOW_PC ? 1 : 1.25));
 const texLoader = new THREE.TextureLoader();
 const texCache = {};
 function tex(src) { if (!texCache[src]) { const t = texLoader.load(src); texCache[src] = t; } return texCache[src]; }
@@ -808,7 +810,7 @@ function makeKart(color, img, tag, look = {}, lite = false) {
 }
 // ---------- 성능: 움직이지 않는 카트 부품을 재질별로 한 덩어리로 합치기 (그리기 횟수 줄이기) ----------
 function matKey(m) {
-  if (!m || m.map || m.isShaderMaterial) return null;
+  if (!m || Array.isArray(m) || m.map || m.isShaderMaterial || m.vertexColors) return null;
   return [m.type, m.color && m.color.getHex(), m.emissive ? m.emissive.getHex() : '', m.transparent, m.opacity, m.side, m.depthWrite].join('|');
 }
 function mergeGeos(list) {
@@ -826,7 +828,7 @@ function bakeKart(g) {
   for (const node of nodes) {
     const groups = new Map();
     for (const c of node.children) {
-      if (!c.isMesh || c.children.length || keep.has(c) || !c.visible) continue;
+      if (!c.isMesh || c.isInstancedMesh || c.isSkinnedMesh || c.children.length || keep.has(c) || !c.visible || c.userData.noBake) continue;
       const k = matKey(c.material); if (k == null) continue;
       if (!groups.has(k)) groups.set(k, []); groups.get(k).push(c);
     }
@@ -913,7 +915,7 @@ function refreshGarageKart() {
 // ================= 트랙 =================
 const TRACK = { N: 900, W: 11, SH: 6 };
 const LAPS = 4;
-const race = { scene: new THREE.Scene(), cam: new THREE.PerspectiveCamera(70, 1, 0.1, 900) };
+const race = { scene: new THREE.Scene(), cam: new THREE.PerspectiveCamera(70, 1, 0.5, 600) };
 const THEMES = {
   snow: { sky: 0xcfe6ff, fog: [160, 520], ground: 0xeef4fa, sh: 0xdfe9f2, slope: 0xe6eef6, curb: [0x3d7be0, 0xffffff], wall: [0x9ad0ff, 0xffffff], road: [0x5a5d66, 0x60636c], deco: 'pine', hemi: 1.0, sun: 0.75 },
   autumn: { sky: 0xffe0b8, fog: [160, 520], ground: 0xc8b25e, sh: 0xd6c070, slope: 0xc2aa58, curb: [0xff7a2e, 0xffffff], wall: [0xb5532a, 0xffe0b0], road: [0x5b5550, 0x625b55], deco: 'tree', leaf: 0xe8742a, hemi: 0.95, sun: 0.8 },
@@ -1040,7 +1042,7 @@ function buildTrack(ci = 0) {
   // 주변 꾸미기
   const far = (x, z, m) => { for (let i = 0; i < N; i += 6) if (Math.hypot(P[i].x - x, P[i].z - z) < W + SH + m) return false; return true; };
   const spots = (n, m) => { const out = []; let g = 0; while (out.length < n && g++ < n * 25) { const x = rnd(x0 - 120, x1 + 120), z = rnd(z0 - 120, z1 + 120); if (far(x, z, m)) out.push([x, z, rnd(0.8, 1.6)]); } return out; };
-  const inst = (geo, m, list, f) => { const im = new THREE.InstancedMesh(geo, m, Math.max(1, list.length)); const d = new THREE.Object3D(); list.forEach((p, j) => { f(d, p); d.updateMatrix(); im.setMatrixAt(j, d.matrix); }); im.count = list.length; s.add(im); };
+  const inst = (geo, m, list, f) => { const im = new THREE.InstancedMesh(geo, m, Math.max(1, list.length)); const d = new THREE.Object3D(); list.forEach((p, j) => { f(d, p); d.updateMatrix(); im.setMatrixAt(j, d.matrix); }); im.count = list.length; im.userData.deco = true; s.add(im); };
   if (TH.deco === 'tree' || TH.deco === 'pine' || TH.deco === 'palm') {
     const L2 = spots(TH.deco === 'palm' ? 120 : 240, 30);
     inst(new THREE.CylinderGeometry(0.35, 0.45, TH.deco === 'palm' ? 6 : 2.2, 6), mat(0x8a5a3a), L2, (d, [x, z, sc]) => { d.position.set(x, (TH.deco === 'palm' ? 3 : 1.1) * sc, z); d.scale.setScalar(sc); d.rotation.set(0, 0, TH.deco === 'palm' ? 0.12 : 0); });
@@ -1063,8 +1065,9 @@ function buildTrack(ci = 0) {
     const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(st, 3)); s.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, fog: false })));
   } else {
     const cloudM = new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x666666 });
-    for (let i = 0; i < 12; i++) { const cg = new THREE.Group(); for (let j = 0; j < 4; j++) { const b = new THREE.Mesh(new THREE.SphereGeometry(rnd(5, 9), 10, 8), cloudM); b.position.set(j * 7, rnd(-2, 2), rnd(-3, 3)); cg.add(b); } cg.position.set(rnd(x0 - 100, x1 + 100), rnd(70, 110), rnd(z0 - 100, z1 + 100)); s.add(cg); }
+    for (let i = 0; i < 12; i++) { const cg = new THREE.Group(); for (let j = 0; j < 4; j++) { const b = new THREE.Mesh(new THREE.SphereGeometry(rnd(5, 9), 10, 8), cloudM); b.position.set(j * 7, rnd(-2, 2), rnd(-3, 3)); cg.add(b); } cg.position.set(rnd(x0 - 100, x1 + 100), rnd(70, 110), rnd(z0 - 100, z1 + 100)); cg.userData.deco = true; s.add(cg); }
   }
+  bakeKart(s); applyLite();
   if (typeof rebuildTrackCoins === 'function') rebuildTrackCoins();
 }
 
@@ -1173,6 +1176,10 @@ function renderLB(ranked, me) {
   }
   const el = $('#lb'); if (el.innerHTML !== html) el.innerHTML = html;
 }
+// 성능: 화면 글자는 바뀔 때만 다시 써요 (매 프레임 쓰면 노트북이 느려져요)
+const HUDC = {}, HUDE = {};
+function hudSet(id, html) { if (HUDC[id] === html) return; HUDC[id] = html; (HUDE[id] = HUDE[id] || document.getElementById(id)).innerHTML = html; }
+function hudStyle(sel, prop, val) { const k = sel + '|' + prop; if (HUDC[k] === val) return; HUDC[k] = val; (HUDE[sel] = HUDE[sel] || $(sel)).style[prop] = val; }
 function rankOf() {
   const arr = R.karts.slice().sort((a, b) => (b.finished - a.finished) || (a.finished ? a.finishT - b.finishT : b.prog - a.prog));
   arr.forEach((k, i) => k.rank = i + 1); return arr;
@@ -1262,26 +1269,33 @@ function spinGears(m, w) { const gr = m.userData.gears; if (gr) { gr[0].rotation
 // ---------- 트랙 위 코인 ----------
 const TCOINS = [];
 function rebuildTrackCoins() {
-  for (const c of TCOINS) trackGroup.remove(c.mesh); TCOINS.length = 0;
-  const geo = new THREE.CylinderGeometry(0.75, 0.75, 0.16, 18), m = new THREE.MeshLambertMaterial({ color: 0xffc400, emissive: 0x7a5200 });
+  if (TCOINS.im) { trackGroup.remove(TCOINS.im); } TCOINS.length = 0;
+  const geo = new THREE.CylinderGeometry(0.75, 0.75, 0.16, 18).rotateX(Math.PI / 2), m = new THREE.MeshLambertMaterial({ color: 0xffc400, emissive: 0x7a5200 });
+  const im = TCOINS.im = new THREE.InstancedMesh(geo, m, 36); trackGroup.add(im);
   for (let gi = 0; gi < 12; gi++) {
     const i0 = Math.floor((0.05 + gi * 0.075) * TRACK.N), lane = [-6, 0, 6][gi % 3];
     for (let j = 0; j < 3; j++) {
       const i = (i0 + j * 4) % TRACK.N, p = TRACK.P[i], n = TRACK.NR[i];
-      const c = new THREE.Mesh(geo, m); c.rotation.x = Math.PI / 2;
-      const x = p.x + n.x * lane, z = p.z + n.z * lane; c.position.set(x, TRACK.H[i] + 1.1, z);
-      trackGroup.add(c); TCOINS.push({ x, z, mesh: c, cd: 0 });
+      const x = p.x + n.x * lane, z = p.z + n.z * lane; TCOINS.push({ x, z, y: TRACK.H[i] + 1.1, cd: 0 });
     }
   }
+  im.count = TCOINS.length; drawTrackCoins(0);
 }
-function placeTrackCoins() { for (const c of TCOINS) { c.cd = 0; c.mesh.visible = true; } }
+const COIN_D = new THREE.Object3D();
+function drawTrackCoins(rot) {
+  const im = TCOINS.im; if (!im) return;
+  TCOINS.forEach((c, j) => { COIN_D.position.set(c.x, c.y, c.z); COIN_D.rotation.set(0, rot, 0); COIN_D.scale.setScalar(c.cd > 0 ? 0.0001 : 1); COIN_D.updateMatrix(); im.setMatrixAt(j, COIN_D.matrix); });
+  im.instanceMatrix.needsUpdate = true;
+}
+function placeTrackCoins() { for (const c of TCOINS) c.cd = 0; drawTrackCoins(0); }
+let coinRot = 0;
 function updateTrackCoins(dt) {
   const me = R.me;
   for (const c of TCOINS) {
-    if (c.cd > 0) { c.cd -= dt; if (c.cd <= 0) c.mesh.visible = true; continue; }
-    c.mesh.rotation.z += dt * 3;
-    if (!me.finished && Math.hypot(me.x - c.x, me.z - c.z) < 2.2) { c.cd = 12; c.mesh.visible = false; R.stat.coinPick += 1; R.stat.picks = (R.stat.picks || 0) + 1; beep(1320, .05, 'square', .03); }
+    if (c.cd > 0) { c.cd -= dt; continue; }
+    if (!me.finished && Math.hypot(me.x - c.x, me.z - c.z) < 2.2) { c.cd = 12; R.stat.coinPick += 1; R.stat.picks = (R.stat.picks || 0) + 1; beep(1320, .05, 'square', .03); }
   }
+  coinRot += dt * 3; drawTrackCoins(coinRot);
 }
 function finishKart(k) {
   k.finished = true; k.finishT = R.t;
@@ -1342,8 +1356,17 @@ function resetToTrack(k) {
 
 // ---------- 레이스 중 문제 ----------
 let raceQPool = [];
+function seedRng(str) { let h = 1779033703 ^ str.length; for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; } let a = h >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function shuffleR(arr, rnd) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function allRaceQ() { const seen = new Set(); return RACE_Q.concat(RACE_Q2, RACE_Q3, ...Object.values(SHOP_Q), ...Object.values(PART_Q)).filter(q => !seen.has(q.q) && seen.add(q.q)); }
 function nextRaceQ() {
-  if (!raceQPool.length) { const seen = new Set(); raceQPool = shuffle(RACE_Q.concat(RACE_Q2, RACE_Q3, ...Object.values(SHOP_Q), ...Object.values(PART_Q)).filter(q => !seen.has(q.q) && seen.add(q.q))); }
+  // 반 레이스에서 선생님이 "모두 같은 문제"를 고르면(기본) 같은 판의 모든 학생에게 같은 문제가 같은 순서·같은 보기 순서로 나와요
+  if (R.online && R.raceId && !(NET.state && NET.state.qSame === false)) {
+    if (R.qSeed !== R.raceId) { R.qSeed = R.raceId; R.qRng = seedRng('q|' + R.raceId); R.qPool = shuffleR(allRaceQ(), R.qRng); }
+    if (!R.qPool.length) R.qPool = shuffleR(allRaceQ(), R.qRng);
+    const q = R.qPool.pop(); return { ...q, ch: shuffleR([q.a, ...q.w], R.qRng) };
+  }
+  if (!raceQPool.length) raceQPool = shuffle(allRaceQ());
   const q = raceQPool.pop(); return { ...q, ch: shuffle([q.a, ...q.w]) };
 }
 function showRaceQ() {
@@ -1378,7 +1401,7 @@ function updateRaceQ(dt) {
   Q.t -= dt;
   if (Q.phase === 'wait') { $('#qlock').style.display = 'block'; $('#qlock').textContent = `🔒 다음 문제까지 ${Math.ceil(Q.t)}초` + (R.streak ? ` · 🔥 ${R.streak}연속 중` : ''); if (Q.t <= 0) showRaceQ(); }
   else if (Q.phase === 'ask') {
-    $('#qtime i').style.width = (Q.t / (Q.lim || 20) * 100) + '%'; $('#qtime i').style.background = Q.t < 4 ? 'var(--red)' : 'var(--grn)';
+    hudStyle('#qtime i', 'width', Math.round(Q.t / (Q.lim || 20) * 200) / 2 + '%'); hudStyle('#qtime i', 'background', Q.t < 4 ? 'var(--red)' : 'var(--grn)');
     if (Q.t <= 0) { R.stat.qAll++; R.q.answered = true; const btns = $('#qc').children; for (let j = 0; j < btns.length; j++) if (Q.cur.ch[j] === Q.cur.a) btns[j].classList.add('ok'); wrongRace(Q.cur); toast('시간 초과! 엔진 정지 ⛔', '#ffd2cc'); Q.phase = 'show'; Q.t = 2.2; }
   } else if (Q.phase === 'show' && Q.t <= 0) { $('#qbox').classList.remove('on'); Q.phase = 'wait'; Q.t = 15; }
 }
@@ -1418,10 +1441,12 @@ function updateRace(dt) {
   R.t += dt;
   if (!R.started) {
     if (G.online) R.countdown = netCountdown(); else R.countdown -= dt;
+    { const wait = G.online && R.countdown > 7; const lb = $('#lineStudy'); if (lb.style.display !== (wait ? 'block' : 'none')) lb.style.display = wait ? 'block' : 'none';
+      if (!wait && $('#study').classList.contains('on')) { closeStudy(); toast('🚦 곧 출발해요! 공부 창을 닫았어요', '#ffe08a'); } }
     const n = Math.ceil(R.countdown);
     if (n > 5) { if ($('#center').textContent) $('#center').textContent = ''; }
     else if (n > 0 && $('#center').textContent !== String(n)) { $('#center').textContent = String(n); sfx.tick(); }
-    if (R.countdown <= 0) { R.started = true; R.t = 0; center('출발!', 900); sfx.go(); }
+    if (R.countdown <= 0) { $('#lineStudy').style.display = 'none'; R.started = true; R.t = 0; center('출발!', 900); sfx.go(); }
   }
   const ranked = rankOf(), n = R.karts.length, me = R.me;
   for (const k of R.karts) {
@@ -1472,13 +1497,13 @@ function updateRace(dt) {
     const on = R.wrongT > 0.8; if (on !== !!R.wrongOn) { R.wrongOn = on; $('#wrongWay').style.display = on ? 'block' : 'none'; if (on) sfx.no(); } }
   updateRaceQ(dt); updateTrackCoins(dt); if (G.online) netTick(dt);
   // HUD
-  $('#rank').innerHTML = `${me.rank}<small>/${n}</small>`;
+  hudSet('rank', `${me.rank}<small>/${n}</small>`);
   if ((R.lbT = (R.lbT || 0) - dt) <= 0) { R.lbT = 0.3; renderLB(ranked, me); }
-  $('#lap').textContent = me.finished ? '골인!' : `바퀴 ${clamp(me.c, 1, LAPS)}/${LAPS}`;
-  $('#spd').innerHTML = `${Math.round(Math.abs(me.v) * 4)}<small> km/h</small>`;
-  $('#gauge i').style.width = (me.driftG * 100) + '%';
-  $('#boosts').textContent = '🔥'.repeat(me.boosts) || ' ';
-  $('#coinHud').textContent = `🪙 ${G.coins + R.stat.coinQ + R.stat.coinPick}`;
+  hudSet('lap', me.finished ? '골인!' : `바퀴 ${clamp(me.c, 1, LAPS)}/${LAPS}`);
+  if ((R.spdT = (R.spdT || 0) - dt) <= 0) { R.spdT = 0.1; hudSet('spd', `${Math.round(Math.abs(me.v) * 4)}<small> km/h</small>`); }
+  hudStyle('#gauge i', 'width', Math.round(me.driftG * 50) * 2 + '%');
+  hudSet('boosts', '🔥'.repeat(me.boosts) || ' ');
+  hudSet('coinHud', `🪙 ${G.coins + R.stat.coinQ + R.stat.coinPick}`);
   if ((R.miniT = (R.miniT || 0) + 1) % 3 === 0) drawMini();
   // 카메라
   const fx = Math.sin(me.h), fz = Math.cos(me.h);
@@ -1497,7 +1522,7 @@ function updateRace(dt) {
 
 // ================= 화면 전환 =================
 function setState(s) {
-  G.state = s; if (s === 'race') closeStudy();
+  G.state = s; if (s === 'race') closeStudy(); if (s !== 'race') $('#lineStudy').style.display = 'none';
   $('#title').classList.toggle('on', s === 'title');
   $('#garage').classList.toggle('on', s === 'garage' || (s === 'modal' && G.modalFrom === 'garage'));
   $('#hud').classList.toggle('on', s === 'race' || s === 'paused');
@@ -1900,12 +1925,24 @@ function resize() {
 }
 addEventListener('resize', resize);
 let last = performance.now();
-const PERF = { pr: Math.min(window.devicePixelRatio || 1, 1.25), acc: 0, n: 0 };
+function applyLite() {
+  if (!trackGroup) return;
+  trackGroup.traverse(o => { if (o.userData.deco) o.visible = !PERF.lite; });
+  race.cam.far = PERF.lite ? 380 : 600; race.cam.updateProjectionMatrix();
+}
+function setLite(on, auto) {
+  PERF.lite = on; try { localStorage.setItem('gkLite', on ? '1' : ''); } catch (e) {}
+  if (on) { PERF.pr = 0.7; renderer.setPixelRatio(PERF.pr); resize(); }
+  applyLite(); const cb = $('#liteChk'); if (cb) cb.checked = on;
+  if (auto && on && typeof toast === 'function' && G.state === 'race') toast('🐢 렉이 있어서 가볍게 모드로 바꿨어요', '#e8f4ff');
+}
+const PERF = { pr: Math.min(window.devicePixelRatio || 1, LOW_PC ? 1 : 1.25), acc: 0, n: 0 };
 function perfTick(dt) {
   PERF.acc += dt; PERF.n++;
   if (PERF.acc < 2.5) return;
   const fps = PERF.n / PERF.acc; PERF.acc = 0; PERF.n = 0;
   if (fps < 40 && PERF.pr > 0.7) { PERF.pr = Math.max(0.7, PERF.pr - 0.2); renderer.setPixelRatio(PERF.pr); resize(); }
+  else if (fps < 30 && !PERF.lite) setLite(true, true);
 }
 function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
@@ -2174,6 +2211,8 @@ function updateSpectate(dt) {
 
 // ---------- 시작 ----------
 buildTrack(G.circuit || 0);
+try { if (localStorage.getItem('gkLite')) setLite(true); } catch (e) {}
+$('#liteChk').onchange = e => { setLite(e.target.checked); if (!e.target.checked) { PERF.pr = Math.min(window.devicePixelRatio || 1, LOW_PC ? 1 : 1.25); renderer.setPixelRatio(PERF.pr); resize(); } };
 openTitle(); resize(); requestAnimationFrame(loop);
 
 }
@@ -2181,7 +2220,7 @@ openTitle(); resize(); requestAnimationFrame(loop);
 <script>
 // 새 버전 알림: version.json 번호가 이 화면 번호와 다르면 새로고침 안내 (레이스 중에는 끝난 뒤에 보여요)
 (function () {
-  var KEY = 'index', V = '4d4f8ad361', shown = false;
+  var KEY = 'index', V = '4a76b6e08d', shown = false;
   function busy() { var g = window.__G; return !!(g && /^(race|paused|spectate)$/.test(g.state)); }
   function check() {
     if (shown || !/^https?:/.test(location.protocol)) return;
