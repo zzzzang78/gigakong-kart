@@ -102,7 +102,7 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
 <section id="garage" class="scr">
   <div class="top"><img id="hedgeImg" alt="고슴도치 사장님"><div class="bub card"><b>고슴도치 정비소 사장님</b><span id="bossSay"></span></div></div>
   <div class="panel card">
-    <div class="row" style="justify-content:space-between"><h2>🔧 내 카트 정비</h2><span class="coin" id="coinTxt">🪙 0</span></div><span class="round" id="roundTxt" style="margin-top:-6px"></span>
+    <div class="row" style="justify-content:space-between"><h2>🔧 내 카트 정비</h2><span class="coin" id="coinTxt">🪙 0</span></div><span class="round" id="roundTxt" style="margin-top:-6px"></span><span class="round" id="missionTxt" style="margin-top:-4px;color:#b06a00"></span>
     <div id="circRow" class="circ"></div>
     <div id="slots" style="display:grid;gap:9px"></div>
     <div class="go row" style="flex-wrap:nowrap"><button class="big" id="goShop" style="width:auto;background:#fff">🛒 상점</button><button class="big" id="goRace">🏁 레이스 출발!</button></div>
@@ -131,6 +131,9 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
 .opt .fx .p{color:#1d8a50}.opt .fx .m2{color:#d23a2e}
 .opt[aria-pressed=true]{background:var(--yel)}
 .opt.locked{background:#f1ece4}.opt.locked .on2,.opt.locked .d,.opt.locked .fx{opacity:.7}
+.usteps{display:grid;gap:6px;margin:6px 0}.ust{display:grid;grid-template-columns:150px 1fr;gap:8px;padding:8px 12px;border:3px solid var(--line);border-radius:12px;background:#fff;opacity:.6}.ust.now{background:#fff3c4;opacity:1}.ust.done{background:#d8f5e2;opacity:1}
+.umsg{margin:8px 0;font-size:16px}.blank{display:inline-block;min-width:60px;border-bottom:3px solid var(--line);text-align:center;font-weight:900;color:#b06a00}
+.choices button.sel{background:#fff3c4}
 .unl{margin-top:4px;font-weight:900;font-size:13px;padding:4px 8px;border-radius:99px;border:2px solid var(--line);background:#fff3c4;text-align:center}.unl.pend{background:var(--red);color:#fff}
 .opt:disabled{background:#eee}
 .concept{background:#eef6ff;border:3px solid var(--line);border-radius:14px;padding:9px 13px;font-size:15px;display:grid;gap:2px;margin:6px 0 4px}.concept .ct{font-family:Jua;font-weight:400;font-size:18px}.concept b{color:#1f55b8}
@@ -144,6 +147,14 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
 #hud .tl{position:absolute;left:16px;top:12px;font-family:Jua;color:#fff;text-shadow:0 3px 0 var(--line),0 0 6px var(--line)}
 #rank{font-size:64px;line-height:1}#rank small{font-size:28px}
 #lap{font-size:26px}
+#lb{margin-top:8px;width:178px;background:rgba(255,250,240,.86);border:3px solid var(--line);border-radius:14px;padding:4px 6px;font:700 14px "Noto Sans KR",sans-serif;color:var(--ink);text-shadow:none}
+#lb:empty{display:none}
+#lb div{display:grid;grid-template-columns:24px 1fr auto;gap:4px;align-items:center;padding:1px 4px;border-radius:8px;white-space:nowrap}
+#lb div span:nth-child(2){overflow:hidden;text-overflow:ellipsis}
+#lb div b{font-family:Jua;font-weight:400;font-size:16px;text-align:center}
+#lb .me{background:#ffe08a;outline:2px solid var(--line)}
+#lb .gap{display:block;text-align:center;line-height:.8;color:#8a6a4a;padding:0}
+@media (max-height:620px){#lb{font-size:12px;width:150px}}
 #hud .tr{position:absolute;right:16px;top:12px;display:flex;gap:10px;align-items:flex-start}
 .itm{width:74px;height:74px;display:grid;place-items:center;font-size:40px;background:rgba(255,250,240,.92);border:4px solid var(--line);border-radius:18px;position:relative}
 .itm.s2{width:56px;height:56px;font-size:28px;opacity:.85}
@@ -166,12 +177,14 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
 #qlock{position:absolute;left:50%;top:14px;transform:translateX(-50%);font:900 15px "Noto Sans KR";background:rgba(255,250,240,.9);border:3px solid var(--line);border-radius:99px;padding:4px 14px;display:none}
 #center{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-family:Jua;font-size:110px;color:#fff;text-shadow:0 6px 0 var(--line),0 0 12px var(--line);text-align:center;white-space:nowrap}
 #toast{position:absolute;left:50%;top:74%;transform:translateX(-50%);font:900 22px "Noto Sans KR";padding:8px 20px;border-radius:99px;border:3px solid var(--line);background:#fff;display:none;white-space:nowrap}
+#wrongWay{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);display:none;text-align:center;font:400 64px Jua,sans-serif;color:#fff;background:rgba(210,58,46,.88);border:5px solid var(--line);border-radius:22px;padding:10px 34px 12px;box-shadow:0 7px 0 var(--line);animation:blink .4s infinite alternate;pointer-events:none;z-index:5}
+#wrongWay small{display:block;font:700 18px "Noto Sans KR",sans-serif}
 #warn{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);font:900 22px "Noto Sans KR";padding:8px 20px;border-radius:14px;border:3px solid var(--line);background:var(--red);color:#fff;display:none;animation:blink .35s infinite alternate}
 @keyframes blink{to{opacity:.55}}
 #pauseBtn{position:absolute;right:16px;top:104px;pointer-events:auto;font-size:14px;padding:5px 12px;box-shadow:0 3px 0 var(--line)}
 </style>
 <section id="hud" class="scr">
-  <div class="tl"><div id="rank">1<small>/8</small></div><div id="lap">바퀴 1/3</div><div id="coinHud" style="font-size:24px"></div></div>
+  <div class="tl"><div id="rank">1<small>/8</small></div><div id="lap">바퀴 1/3</div><div id="coinHud" style="font-size:24px"></div><div id="lb"></div></div>
   <div id="qlock"></div>
   <div id="qbox" class="card"><div class="qq" id="qq"></div><div class="choices" id="qc"></div><div id="qtime"><i></i></div></div>
   <div class="tr">
@@ -182,7 +195,7 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
   <button id="pauseBtn">⏸ 멈춤 (Esc)</button>
   <canvas id="mini" width="190" height="190"></canvas>
   <div class="br"><div id="spd">0<small> km/h</small></div><div id="partsHud"></div></div>
-  <div id="center"></div><div id="toast"></div><div id="warn"></div>
+  <div id="center"></div><div id="toast"></div><div id="warn"></div><div id="wrongWay">⛔ 역주행!<small>반대로 달리고 있어요 · 돌아서 가세요</small></div>
 </section>
 
 <!-- ===== 온라인 상태 띠 / 관전 ===== -->
@@ -625,24 +638,24 @@ const UP_PRICE = [120, 240];
 const UP_INFO = {
   power: '가속 ▲ · 최고 속도 ▲', trans: '언덕 ▲ · 가속 ▲', steer: '조향 ▲', brake: '제동 ▲', susp: '비포장 ▲',
 };
-const RANK_COIN = [100, 80, 65, 50, 40, 32, 26, 20];
+const RANK_COIN = [50, 40, 32, 25, 20, 16, 13, 10];
 const lookVal = id => (SHOP_ITEMS.find(i => i.id === id) || {}).val;
 
 // ---------- 게임 상태 ----------
 const G = {
   state: 'title', nick: store.get('nick', ''), ban: store.get('ban', 1), charIdx: store.get('char', 0),
   parts: { power: 'gas', trans: 'same', steer: 'basic', brake: 'drum', susp: 'leaf' },
-  unlocked: {}, tried: {}, round: 1, usedShopQ: {}, usedRaceQ: new Set(), lastRace: null,
+  unlocked: {}, prog: {}, raceN: 0, tried: {}, round: 1, usedShopQ: {}, usedRaceQ: new Set(), lastRace: null,
   coins: 0, owned: [], look: {}, up: {}, circuit: store.get('circuit', 0),
 };
 const profKey = () => `p_${G.ban}_${G.nick}`;
 function loadProfile() {
   const p = store.get(profKey(), null) || {};
-  G.coins = p.coins || 0; G.owned = p.owned || []; G.look = p.look || {}; G.up = p.up || {}; G.unlocked = p.unlockedParts || {}; G.freeTries = p.freeTries == null ? 3 : p.freeTries;
+  G.coins = p.coins || 0; G.owned = p.owned || []; G.look = p.look || {}; G.up = p.up || {}; G.unlocked = p.unlockedParts || {}; G.prog = p.prog || {}; G.raceN = p.raceN || 0; G.freeTries = p.freeTries == null ? 3 : p.freeTries;
   if (p.parts) G.parts = Object.assign({ power: 'gas', trans: 'same', steer: 'basic', brake: 'drum', susp: 'leaf' }, p.parts);
   for (const sl of SLOT_ORDER) if (!optOf(sl, G.parts[sl]) || !isOpen(sl, G.parts[sl])) G.parts[sl] = PARTS[sl].opts.find(o => o.basic).id;
 }
-function saveProfile() { if (G.nick) store.set(profKey(), { coins: G.coins, owned: G.owned, look: G.look, up: G.up, unlockedParts: G.unlocked, freeTries: G.freeTries, parts: G.parts }); }
+function saveProfile() { if (G.nick) store.set(profKey(), { coins: G.coins, owned: G.owned, look: G.look, up: G.up, unlockedParts: G.unlocked, prog: G.prog, raceN: G.raceN, freeTries: G.freeTries, parts: G.parts }); }
 function addCoins(n) { G.coins += n; saveProfile(); }
 
 // ================= Three.js 기본 =================
@@ -1129,6 +1142,20 @@ function startRace() {
   R.countdown = 3.99; $('#center').textContent = '3'; sfx.tick();
 }
 
+function renderLB(ranked, me) {
+  const show = new Set(), n = ranked.length;
+  for (let i = 0; i < Math.min(5, n); i++) show.add(i);
+  const mi = ranked.indexOf(me);
+  if (mi >= 0) for (const j of [mi - 1, mi, mi + 1]) if (j >= 0 && j < n) show.add(j);
+  let html = '', prev = -1;
+  for (const i of [...show].sort((a, b) => a - b)) {
+    if (prev >= 0 && i > prev + 1) html += '<div class="gap">⋯</div>';
+    const k = ranked[i];
+    html += `<div class="${k === me ? 'me' : ''}"><b>${i + 1}</b><span>${esc(k === me ? (k.name || '나') + ' (나)' : k.name)}</span><span>${k.finished ? '🏁' : ''}</span></div>`;
+    prev = i;
+  }
+  const el = $('#lb'); if (el.innerHTML !== html) el.innerHTML = html;
+}
 function rankOf() {
   const arr = R.karts.slice().sort((a, b) => (b.finished - a.finished) || (a.finished ? a.finishT - b.finishT : b.prog - a.prog));
   arr.forEach((k, i) => k.rank = i + 1); return arr;
@@ -1236,7 +1263,7 @@ function updateTrackCoins(dt) {
   for (const c of TCOINS) {
     if (c.cd > 0) { c.cd -= dt; if (c.cd <= 0) c.mesh.visible = true; continue; }
     c.mesh.rotation.z += dt * 3;
-    if (!me.finished && Math.hypot(me.x - c.x, me.z - c.z) < 2.2) { c.cd = 12; c.mesh.visible = false; R.stat.coinPick += 2; beep(1320, .05, 'square', .03); }
+    if (!me.finished && Math.hypot(me.x - c.x, me.z - c.z) < 2.2) { c.cd = 12; c.mesh.visible = false; R.stat.coinPick += 1; R.stat.picks = (R.stat.picks || 0) + 1; beep(1320, .05, 'square', .03); }
   }
 }
 function finishKart(k) {
@@ -1315,7 +1342,7 @@ function answerRace(i) {
   const btns = $('#qc').children; for (let j = 0; j < btns.length; j++) { if (q.ch[j] === q.a) btns[j].classList.add('ok'); else if (j === i) btns[j].classList.add('no'); }
   if (ok) {
     R.stat.qOk++; sfx.ok(); R.streak++; R.stat.bestStreak = Math.max(R.stat.bestStreak, R.streak);
-    const coin = 10 + 5 * Math.min(R.streak - 1, 3); R.stat.coinQ += coin;
+    const coin = 5 + 3 * Math.min(R.streak - 1, 3); R.stat.coinQ += coin;
     const me = R.me, got = [];
     if (R.streak >= 3) { me.items.unshift('super'); got.push('super'); }
     else { const want = R.streak === 2 ? 2 : 1; for (let j = 0; j < want && me.items.length < 2; j++) { const it = rollItem(me.rank || 8, R.karts.length); me.items.push(it); got.push(it); } }
@@ -1421,9 +1448,15 @@ function updateRace(dt) {
     if (gone) { race.scene.remove(r.mesh); R.rockets.splice(i, 1); }
   }
   $('#warn').style.display = warnMe ? 'block' : 'none'; if (warnMe) $('#warn').textContent = '🧨 폭죽이 날아와요! 방패를 쓰세요!';
+  // 역주행 알림: 달리는 방향이 트랙 진행 방향과 반대로 0.8초 넘게 이어지면
+  { const T = TRACK.T[me.idx], sg = Math.sign(me.v) || 1, dot = sg * (Math.sin(me.h) * T.x + Math.cos(me.h) * T.z) / (Math.hypot(T.x, T.z) || 1);
+    const bad = R.started && !me.finished && !(me.stunT > 0) && Math.abs(me.v) > 3 && dot < -0.35;
+    R.wrongT = bad ? Math.min(1.1, (R.wrongT || 0) + dt) : Math.max(0, (R.wrongT || 0) - dt * 3);
+    const on = R.wrongT > 0.8; if (on !== !!R.wrongOn) { R.wrongOn = on; $('#wrongWay').style.display = on ? 'block' : 'none'; if (on) sfx.no(); } }
   updateRaceQ(dt); updateTrackCoins(dt); if (G.online) netTick(dt);
   // HUD
   $('#rank').innerHTML = `${me.rank}<small>/${n}</small>`;
+  if ((R.lbT = (R.lbT || 0) - dt) <= 0) { R.lbT = 0.3; renderLB(ranked, me); }
   $('#lap').textContent = me.finished ? '골인!' : `바퀴 ${clamp(me.c, 1, 3)}/3`;
   $('#spd').innerHTML = `${Math.round(Math.abs(me.v) * 4)}<small> km/h</small>`;
   $('#gauge i').style.width = (me.driftG * 100) + '%';
@@ -1455,7 +1488,7 @@ function setState(s) {
   $('#spec').classList.toggle('on', s === 'spectate'); $('#netbar').style.display = G.online && s !== 'title' && s !== 'result' ? 'block' : 'none'; $('#pauseBtn').style.display = G.online ? 'none' : '';
   $('#pause').style.display = s === 'paused' ? 'grid' : 'none';
   $('#helpT').style.display = s === 'race' || s === 'paused' || s === 'spectate' ? 'none' : '';
-  if (s !== 'race' && s !== 'paused') { $('#qbox').classList.remove('on'); $('#warn').style.display = 'none'; }
+  if (s !== 'race' && s !== 'paused') { $('#qbox').classList.remove('on'); $('#warn').style.display = 'none'; $('#wrongWay').style.display = 'none'; R.wrongOn = false; R.wrongT = 0; }
   resize();
 }
 function togglePause() {
@@ -1496,6 +1529,7 @@ function renderGarage() {
   else if (G.lastRace && G.lastRace.tipHTML) bossSay(G.lastRace.tipHTML);
   else bossSay(BOSS_LINES[1]);
   $('#roundTxt').textContent = `${G.round}번째 정비 · 열린 부품 ${total - locked}/${total} · ${G.freeTries > 0 ? `무료 도전 ${G.freeTries}번 남음` : `도전 1번에 🪙${TRY_COST}`}`; $('#coinTxt').textContent = `🪙 ${G.coins}`; saveProfile();
+  $('#missionTxt').innerHTML = missionListHTML();
   $('#slots').innerHTML = SLOT_ORDER.map(s => {
     const P = PARTS[s], cur = optOf(s, G.parts[s]);
     const on = slotOpenN(s), all = P.opts.length;
@@ -1528,20 +1562,17 @@ function openPartQ(slot, id) {
   const key = slot + '.' + id, pool = PART_Q[key], o = optOf(slot, id); G.usedShopQ[key] = G.usedShopQ[key] || [];
   let left = pool.map((_, i) => i).filter(i => !G.usedShopQ[key].includes(i)); if (!left.length) { G.usedShopQ[key] = []; left = pool.map((_, i) => i); }
   const qi = pick(left); G.usedShopQ[key].push(qi);
-  if (G.freeTries > 0) G.freeTries--; else G.coins -= TRY_COST;
-  saveProfile();
   const q = pool[qi], ch = shuffle([q.a, ...q.w]);
-  openModal(`<h3>🔒 ${esc(o.name)} 열기 문제</h3><div class="q">${gl(q.q)}${q.h ? `<span class="hint">💡 힌트: ${esc(q.h)}</span>` : ''}</div>
+  openModal(`<h3>① ${esc(o.name)} · 개념 문제</h3><div class="q">${gl(q.q)}${q.h ? `<span class="hint">💡 힌트: ${esc(q.h)}</span>` : ''}</div>
     <div class="choices" id="sq">${ch.map((c, i) => `<button data-i="${i}"><span class="n">${i + 1}</span><span>${esc(c)}</span></button>`).join('')}</div><div id="sqr"></div>`);
   const box = $('#sq');
   const answer = i => {
     if (box.dataset.done) return; box.dataset.done = 1;
     const ok = ch[i] === q.a;
     [...box.children].forEach((b, j) => { if (ch[j] === q.a) b.classList.add('ok'); else if (j === i) b.classList.add('no'); b.disabled = true; });
-    if (ok) { G.unlocked[key] = true; G.parts[slot] = id; sfx.ok(); refreshGarageKart(); }
-    else sfx.no();
-    saveProfile();
-    $('#sqr').innerHTML = `<div class="ex"><b>${ok ? `⭕ 정답! <u>${esc(o.name)}</u>이(가) 열려서 카트에 달았어요.` : '❌ 아쉬워요! 다른 문제로 다시 도전할 수 있어요.'}</b><br>💡 ${gl(q.ex)}</div>
+    if (ok) sfx.ok(); else sfx.no();
+    const msg = stepDone(slot, id, ok); renderGarage();
+    $('#sqr').innerHTML = `<div class="ex"><b>${msg}</b><br>💡 ${gl(q.ex)}</div>
       <div class="mfoot"><button class="big" id="toPick">← ${esc(PARTS[slot].name)}로 돌아가기</button></div>`;
     $('#toPick').onclick = () => openPartPicker(slot); $('#toPick').focus();
   };
@@ -1549,23 +1580,130 @@ function openPartQ(slot, id) {
   G.modalKey = e => { const n = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3 }[e.code]; if (n != null) answer(n); };
 }
 addEventListener('keydown', e => { if (G.state === 'modal' && G.modalKey) G.modalKey(e); });
+// ================= 부품 열기 3단계: ① 개념 문제 → ② 원리 퍼즐/빈칸 → ③ 레이스 미션 (한 판에 한 단계) =================
+const UNLOCK = {
+  'power.diesel': { p: { t: 'order', q: '디젤 엔진이 힘을 만드는 4단계를 순서대로 눌러요.', items: ['공기 빨아들이기 (흡입)', '공기를 세게 누르기 (압축)', '연료 뿜기 → 저절로 폭발', '다 탄 가스 내보내기 (배기)'], ex: '디젤 엔진은 공기를 세게 눌러 뜨겁게 만든 뒤 연료를 뿜어 저절로 불이 붙게 해요(압축 착화). 흡입 → 압축 → 폭발 → 배기를 계속 되풀이해요.' },
+    m: { k: 'rank', max: 5, t: '힘차게 달려 5등 안에 골인하기' } },
+  'power.hybrid': { p: { t: 'blank', q: '하이브리드 자동차는 천천히 출발할 때 [____]로 달리고, 빨리 달릴 때 엔진을 함께 써요.', a: '전동기(모터)', w: ['돛', '페달', '증기 기관'], ex: '하이브리드는 엔진과 전동기(모터)를 함께 써요. 힘이 많이 드는 출발과 저속은 모터가 맡아 연료를 아껴요.' },
+    m: { k: 'picks', min: 6, t: '트랙 코인 6개 이상 줍기 (에너지를 아껴 모으듯!)' } },
+  'power.elec': { p: { t: 'order', q: '전기 자동차가 움직이는 에너지의 흐름을 순서대로 눌러요.', items: ['충전기에서 전기 받기', '배터리에 저장', '전동기(모터) 회전', '바퀴가 굴러감'], ex: '충전한 전기를 배터리에 모아 두었다가 전동기(모터)를 돌리고, 그 힘이 바퀴로 가요.' },
+    m: { k: 'qOk', min: 4, t: '레이스 문제 4개 이상 맞히기' } },
+  'power.h2': { p: { t: 'order', q: '수소 자동차가 움직이는 순서대로 눌러요.', items: ['수소 탱크의 수소', '연료 전지에서 산소와 만나 전기 만들기', '전동기(모터) 회전', '바퀴가 굴러감 (물만 배출)'], ex: '수소 자동차는 연료 전지에서 수소와 산소를 만나게 해 전기를 만들고, 그 전기로 모터를 돌려요. 나오는 건 물뿐이에요.' },
+    m: { k: 'grass', max: 4, t: '깨끗하게! 잔디밭에 4초 넘게 나가지 않기' } },
+  'trans.reduce': { p: { t: 'blank', q: '작은 기어가 큰 기어를 돌리면, 큰 기어는 [____] 돌지만 돌리는 힘(토크)은 세져요.', a: '천천히', w: ['더 빨리', '거꾸로만', '멈춘 채로'], ex: '작은 기어 → 큰 기어는 감속이에요. 속도는 느려지지만 힘이 세져서 오르막에 좋아요.' },
+    m: { k: 'hill', min: 40, t: '오르막에서 평균 40km/h 넘게 달리기' } },
+  'trans.over': { p: { t: 'blank', q: '큰 기어가 작은 기어를 돌리면, 작은 기어는 [____] 돌지만 힘은 약해져요.', a: '더 빨리', w: ['천천히', '거꾸로만', '멈춘 채로'], ex: '큰 기어 → 작은 기어는 증속이에요. 속도는 빨라지지만 힘이 약해서 오르막에는 불리해요.' },
+    m: { k: 'rank', max: 4, t: '빠르게! 4등 안에 골인하기' } },
+  'steer.rack': { p: { t: 'order', q: '운전대를 돌렸을 때 바퀴 방향이 바뀌는 순서대로 눌러요.', items: ['운전대 돌리기', '피니언(작은 톱니바퀴) 회전', '랙(톱니 막대)이 옆으로 이동', '바퀴 방향이 바뀜'], ex: '랙과 피니언식 조향 장치는 돌아가는 움직임(피니언)을 옆으로 미는 움직임(랙)으로 바꿔 바퀴 방향을 틀어요.' },
+    m: { k: 'walls', max: 3, t: '벽에 3번 넘게 부딪히지 않기' } },
+  'steer.power': { p: { t: 'blank', q: '동력 조향 장치는 [____]가 운전대 돌리는 힘을 도와줘서 운전대가 가볍게 돌아가요.', a: '모터', w: ['스프링', '배기관', '타이어'], ex: '요즘 자동차는 전기 모터(MDPS)가 운전대 돌리는 힘을 도와줘요. 그래서 손으로 가볍게 돌릴 수 있어요.' },
+    m: { k: 'streak', min: 2, t: '레이스 문제 2개 연속 맞히기' } },
+  'brake.disc': { p: { t: 'blank', q: '디스크 브레이크는 바퀴와 함께 도는 [____]을 양쪽에서 꽉 잡아 멈춰요.', a: '원판', w: ['스프링', '기어', '배터리'], ex: '디스크 브레이크는 원판(디스크)을 패드로 양쪽에서 잡아 마찰로 멈춰요. 열이 잘 빠져 오래 밟아도 잘 들어요.' },
+    m: { k: 'walls', max: 2, t: '커브 전에 속도를 줄여 벽에 2번 넘게 부딪히지 않기' } },
+  'brake.regen': { p: { t: 'order', q: '회생 제동으로 배터리가 충전되는 순서대로 눌러요.', items: ['속도 줄이기', '굴러가는 바퀴가 모터를 돌림', '모터가 발전기처럼 전기를 만듦', '배터리 충전'], ex: '회생 제동은 멈출 때 버려지던 움직임 에너지로 모터를 돌려 전기를 만들어요. 그래서 전기·하이브리드·수소차에서만 돼요.' },
+    m: { k: 'streak', min: 3, t: '레이스 문제 3개 연속 맞히기' } },
+  'susp.coil': { p: { t: 'blank', q: '코일 스프링은 눌렸다가 다시 돌아가려는 [____]으로 길의 충격을 흡수해요.', a: '탄성력', w: ['자기력', '부력', '마찰력'], ex: '스프링은 탄성력으로 충격을 받아 줘요. 하지만 스프링만 있으면 통통 계속 출렁거려요.' },
+    m: { k: 'dirt', min: 40, t: '비포장 길에서 평균 40km/h 넘게 달리기' } },
+  'susp.damper': { p: { t: 'blank', q: '쇼크 업소버(출렁임 잡이)는 스프링이 계속 [____] 것을 빨리 멈춰 줘요.', a: '출렁거리는', w: ['녹스는', '뜨거워지는', '헛도는'], ex: '쇼크 업소버는 스프링의 출렁임을 빨리 가라앉혀 차가 덜 흔들리고 바퀴가 땅에 잘 붙어 있게 해 줘요.' },
+    m: { k: 'dirt', min: 50, t: '비포장 길에서 평균 50km/h 넘게 달리기' } },
+};
+const STEP_NAME = ['① 개념 문제', '② 원리 퍼즐', '③ 레이스 미션'];
+const progOf = key => (G.prog[key] = G.prog[key] || { s: 0, r: -1 });
+function missionVal(m, S, me) {
+  const dirtAvg = S.dirtT ? S.dirtV / S.dirtT * 4 : 0, hillAvg = S.hillT ? S.hillV / S.hillT * 4 : 0;
+  return { rank: me.finished ? me.rank : 99, picks: S.picks || 0, qOk: S.qOk, grass: S.grassT, walls: S.walls, streak: S.bestStreak, hill: hillAvg, dirt: dirtAvg }[m.k];
+}
+const missionOK = (m, v) => m.min != null ? v >= m.min : v <= m.max;
+const missionFmt = (m, v) => m.k === 'rank' ? (v === 99 ? '완주 못 함' : v + '등') : m.k === 'grass' ? v.toFixed(1) + '초' : m.k === 'hill' || m.k === 'dirt' ? Math.round(v) + 'km/h' : m.k === 'walls' || m.k === 'picks' ? v + '번' : v + '개';
+function stepDots(p) { return [0, 1, 2].map(i => i < p.s ? '●' : '○').join(''); }
+function unlockLabel(slot, id) {
+  const key = slot + '.' + id, p = progOf(key);
+  if (p.s >= 2) return `🎯 ${stepDots(p)} 미션 중: 다음 레이스에서!`;
+  if (p.r === G.raceN) return `${stepDots(p)} 다음 판에 ${STEP_NAME[p.s]}`;
+  return `${stepDots(p)} ${STEP_NAME[p.s]} 도전 ${G.freeTries > 0 ? `(무료 ${G.freeTries}번)` : `🪙${TRY_COST}`}`;
+}
+function openUnlock(slot, id) {
+  G.modalKey = null;
+  const key = slot + '.' + id, p = progOf(key), o = optOf(slot, id), U = UNLOCK[key];
+  const rows = STEP_NAME.map((n, i) => `<div class="ust ${i < p.s ? 'done' : i === p.s ? 'now' : ''}"><b>${i < p.s ? '✅' : i === p.s ? '👉' : '🔒'} ${n}</b><span>${i === 0 ? `${esc(o.name)} 개념 문제 맞히기` : i === 1 ? (U.p.t === 'order' ? '원리 순서 맞추기' : '빈칸 채우기') : esc(U.m.t)}</span></div>`).join('');
+  let act = '', canTry = false;
+  if (p.s >= 2) act = `<p class="umsg">🎯 이제 레이스를 달리며 미션을 해내면 <b>${esc(o.name)}</b>이(가) 열려요!<br>미션: <b>${esc(U.m.t)}</b></p>`;
+  else if (p.r === G.raceN) act = `<p class="umsg">✋ 이 부품은 이번 판에 이미 도전했어요. <b>레이스를 한 판 달리고 와서</b> ${STEP_NAME[p.s]}에 도전해요. (한 판에 한 단계씩, 천천히 제대로 익히기!)</p>`;
+  else { canTry = true; act = `<p class="umsg">한 판에 한 단계씩 도전할 수 있어요. 틀리면 다음 판에 같은 단계를 다시 해요.</p>`; }
+  openModal(`<h3>🔒 ${esc(o.name)} 열기 · ${stepDots(p)}</h3><div class="usteps">${rows}</div>${act}
+    <div class="mfoot"><button id="ub">← ${esc(PARTS[slot].name)}로 돌아가기</button>${canTry ? `<button class="big" id="ugo">${STEP_NAME[p.s]} 시작 ${G.freeTries > 0 ? `(무료 ${G.freeTries}번)` : `🪙${TRY_COST}`}</button>` : ''}</div>`);
+  $('#ub').onclick = () => openPartPicker(slot);
+  if (canTry) $('#ugo').onclick = () => {
+    if (G.freeTries <= 0 && G.coins < TRY_COST) { $('.umsg').innerHTML = `⚠ 코인이 부족해요! 레이스를 달려서 코인을 모아요. (지금 🪙${G.coins})`; sfx.no(); return; }
+    if (G.freeTries > 0) G.freeTries--; else G.coins -= TRY_COST;
+    p.r = G.raceN; saveProfile();
+    if (p.s === 0) openPartQ(slot, id); else openPuzzle(slot, id);
+  };
+}
+function stepDone(slot, id, ok) {
+  const key = slot + '.' + id, p = progOf(key);
+  if (ok) p.s = Math.min(2, p.s + 1);
+  saveProfile();
+  return ok ? (p.s >= 2 ? `⭕ 성공! 마지막 단계 <b>레이스 미션</b>이 열렸어요: <b>${esc(UNLOCK[key].m.t)}</b>` : `⭕ 성공! 다음 판에 <b>${STEP_NAME[p.s]}</b>에 도전해요.`) : '❌ 아쉬워요! 다음 판에 같은 단계에 다시 도전해요.';
+}
+function openPuzzle(slot, id) {
+  const key = slot + '.' + id, P = UNLOCK[key].p, o = optOf(slot, id);
+  const finish = ok => { (ok ? sfx.ok : sfx.no)(); $('#sqr').innerHTML = `<div class="ex"><b>${stepDone(slot, id, ok)}</b><br>💡 ${gl(P.ex)}</div><div class="mfoot"><button class="big" id="toPick">← ${esc(PARTS[slot].name)}로 돌아가기</button></div>`; $('#toPick').onclick = () => openPartPicker(slot); renderGarage(); };
+  if (P.t === 'blank') {
+    const ch = shuffle([P.a, ...P.w]);
+    openModal(`<h3>🧩 ${esc(o.name)} · 빈칸 채우기</h3><div class="q">${gl(P.q).replace('[____]', '<span class="blank">　?　</span>')}</div>
+      <div class="choices" id="sq">${ch.map((c, i) => `<button data-i="${i}"><span class="n">${i + 1}</span><span>${esc(c)}</span></button>`).join('')}</div><div id="sqr"></div>`);
+    const box = $('#sq');
+    const answer = i => { if (box.dataset.done) return; box.dataset.done = 1; const ok = ch[i] === P.a;
+      [...box.children].forEach((b, j) => { if (ch[j] === P.a) b.classList.add('ok'); else if (j === i) b.classList.add('no'); b.disabled = true; });
+      $('.blank').textContent = ' ' + P.a + ' '; finish(ok); };
+    box.onclick = e => { const b = e.target.closest('button'); if (b) answer(+b.dataset.i); };
+    G.modalKey = e => { const n = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3 }[e.code]; if (n != null) answer(n); };
+  } else {
+    const order = shuffle(P.items.map((t, i) => i)), picked = [];
+    openModal(`<h3>🧩 ${esc(o.name)} · 원리 순서 맞추기</h3><div class="q">${gl(P.q)}<span class="hint">💡 첫 번째부터 차례로 눌러요. 잘못 눌렀으면 「다시 놓기」</span></div>
+      <div class="choices" id="sq">${order.map(i => `<button data-i="${i}"><span class="n">?</span><span>${gl(P.items[i])}</span></button>`).join('')}</div>
+      <div class="row" style="margin-top:8px;gap:8px"><button id="pzReset">↺ 다시 놓기</button><button class="big" id="pzOk" disabled>확인!</button></div><div id="sqr"></div>`);
+    const box = $('#sq'), draw = () => { [...box.children].forEach(b => { const k = picked.indexOf(+b.dataset.i); b.querySelector('.n').textContent = k < 0 ? '?' : k + 1; b.classList.toggle('sel', k >= 0); }); $('#pzOk').disabled = picked.length < P.items.length; };
+    box.onclick = e => { const b = e.target.closest('button'); if (!b || box.dataset.done) return; const i = +b.dataset.i; if (!picked.includes(i)) { picked.push(i); sfx.tick(); draw(); } };
+    $('#pzReset').onclick = () => { if (box.dataset.done) return; picked.length = 0; draw(); };
+    $('#pzOk').onclick = () => { if (box.dataset.done) return; box.dataset.done = 1; const ok = picked.every((v, k) => v === k);
+      [...box.children].forEach(b => { const i = +b.dataset.i; b.disabled = true; b.querySelector('.n').textContent = i + 1; b.classList.add(picked.indexOf(i) === i ? 'ok' : 'no'); });
+      $('#pzOk').disabled = true; $('#pzReset').disabled = true; finish(ok); };
+  }
+}
+// 레이스가 끝나면 진행 중인 미션 확인
+function checkMissions(S, me) {
+  const out = [];
+  for (const [key, p] of Object.entries(G.prog)) {
+    if (p.s !== 2 || G.unlocked[key]) continue;
+    const U = UNLOCK[key]; if (!U) continue;
+    const [slot, id] = key.split('.'), o = optOf(slot, id), v = missionVal(U.m, S, me), ok = missionOK(U.m, v);
+    if (ok) { p.s = 3; G.unlocked[key] = true; }
+    out.push({ good: ok, i: '🎯', b: ok ? `미션 성공! ${o.name} 열림` : `미션 실패: ${o.name}`, t: `${esc(U.m.t)} → 이번 판 <b>${missionFmt(U.m, v)}</b>${ok ? ' · 정비소에서 바로 달 수 있어요!' : ' · 다음 판에 다시 도전!'}` });
+  }
+  return out;
+}
+function missionListHTML() {
+  const list = Object.entries(G.prog).filter(([k, p]) => p.s === 2 && !G.unlocked[k] && UNLOCK[k]);
+  if (!list.length) return '';
+  return '🎯 진행 중인 미션: ' + list.map(([k]) => { const [s, id] = k.split('.'); return `<b>${esc(UNLOCK[k].m.t)}</b> (→ ${esc(optOf(s, id).name)})`; }).join(' · ');
+}
+
 function openPartPicker(slot) {
   G.modalKey = null;
   const P = PARTS[slot]; const sign = v => v.includes('+') ? `<span class="p">▲${v.length > 1 ? '▲' : ''}</span>` : v.includes('-') ? `<span class="m2">▼${v.length > 1 ? '▼' : ''}</span>` : '—';
   let sel = G.parts[slot];
   openModal(`<h3>${P.ic} ${P.name} 고르기</h3>${conceptHTML(slot)}<p style="margin:2px 0 6px">부품에 마우스를 올리면 왼쪽 아래 성능 막대에 미리 보여요.</p>
-    <div class="opts" id="opts">${P.opts.map(o => { const open = isOpen(slot, o.id); return `<button class="opt ${open ? '' : 'locked'}" data-id="${o.id}" aria-pressed="${o.id === sel}"><span class="on2">${open ? '' : '🔒 '}${o.name}${o.basic ? ' <small style="font-size:13px">(기본)</small>' : ''}</span><span class="d">${/</.test(o.d) ? o.d : gl(o.d)}</span><span class="fx">${o.fx.map(([n, v]) => `${n} ${sign(v)}`).join(' · ')}</span>${open ? '' : `<span class="unl">${G.freeTries > 0 ? `문제 풀고 열기 (무료 ${G.freeTries}번)` : `문제 풀고 열기 🪙${TRY_COST}`}</span>`}</button>`; }).join('')}</div>
-    <p class="small2" id="pickMsg" style="margin:8px 0 0">🔒 잠긴 부품을 누르면 그 부품에 관한 문제가 나와요. 맞히면 계속 쓸 수 있어요! · 🪙 ${G.coins}</p>
+    <div class="opts" id="opts">${P.opts.map(o => { const open = isOpen(slot, o.id); return `<button class="opt ${open ? '' : 'locked'}" data-id="${o.id}" aria-pressed="${o.id === sel}"><span class="on2">${open ? '' : '🔒 '}${o.name}${o.basic ? ' <small style="font-size:13px">(기본)</small>' : ''}</span><span class="d">${/</.test(o.d) ? o.d : gl(o.d)}</span><span class="fx">${o.fx.map(([n, v]) => `${n} ${sign(v)}`).join(' · ')}</span>${open ? '' : `<span class="unl">${unlockLabel(slot, o.id)}</span>`}</button>`; }).join('')}</div>
+    <p class="small2" id="pickMsg" style="margin:8px 0 0">🔒 잠긴 부품은 ① 개념 문제 → ② 원리 퍼즐 → ③ 레이스 미션을 해내면 열려요. 한 판에 한 단계씩! · 🪙 ${G.coins}</p>
     <div class="mfoot"><button class="big" id="mclose">달기 완료</button></div>`);
   $('#garage').classList.add('on');
   const opts = $('#opts');
   let pend = null;
   opts.onclick = e => { const b = e.target.closest('.opt'); if (!b) return;
     if (b.classList.contains('locked')) {
-      const id = b.dataset.id;
-      if (G.freeTries <= 0 && G.coins < TRY_COST) { $('#pickMsg').innerHTML = `⚠ 코인이 부족해요! 레이스를 달려서 코인을 모아요. (지금 🪙${G.coins})`; $('#pickMsg').style.color = '#d23a2e'; sfx.no(); return; }
-      if (G.freeTries <= 0 && pend !== id) { pend = id; b.querySelector('.unl').textContent = `한 번 더 누르면 🪙${TRY_COST} 쓰고 도전`; b.querySelector('.unl').classList.add('pend'); return; }
-      return openPartQ(slot, id);
+      return openUnlock(slot, b.dataset.id);
     }
     sel = b.dataset.id; G.parts[slot] = sel; [...opts.children].forEach(x => x.setAttribute('aria-pressed', x.dataset.id === sel)); refreshGarageKart(); renderStats(); sfx.tick(); };
   opts.onmouseover = e => { const b = e.target.closest('.opt'); if (!b) return; renderStats({ ...G.parts, [slot]: b.dataset.id }); };
@@ -1597,7 +1735,7 @@ function openShop(tab) {
   }
   openModal(`<div class="row" style="justify-content:space-between"><h3>🛒 고슴도치 상점</h3><span class="coin big2">🪙 ${G.coins}</span></div>
     <div class="tabs">${tabs.map(([k, n]) => `<button data-tab="${k}" aria-pressed="${k === tab}">${n}</button>`).join('')}</div>${body}
-    <p class="small2">코인 모으기: 정비 문제 정답 🪙30 · 레이스 문제 정답 🪙10~25(연속일수록 ↑) · 순위 보상 · 트랙 위 코인 줍기</p>
+    <p class="small2">코인 모으기: 레이스 문제 정답 🪙5~14(연속일수록 ↑) · 순위 보상 · 트랙 위 코인 줍기</p>
     <div class="mfoot"><button class="big" id="mclose">닫기</button></div>`);
   const box = $('#mbox');
   box.querySelector('.tabs').onclick = e => { const b = e.target.closest('button'); if (b) { shopPending = null; openShop(b.dataset.tab); } };
@@ -1651,11 +1789,12 @@ function showResult() {
   const ecoMsg = { gas: '가솔린 엔진은 달리는 동안 이산화 탄소와 배출 가스를 내뿜어요. 하이브리드·전기·수소 동력으로 바꾸면 지구가 좋아해요!', hybrid: '하이브리드는 엔진과 전동기를 함께 써서 연료와 배출 가스를 줄여요. 완전한 무배출은 전기·수소 동력이에요.', elec: '전기 모터는 달리는 동안 배출 가스가 0! 대신 충전 시간과 충전소가 중요해요.', h2: '수소 연료 전지는 달리는 동안 물만 나와요! 충전은 빠르지만 수소 충전소가 아직 많지 않아요.' }[G.parts.power];
   tips.push({ good: G.parts.power === 'elec' || G.parts.power === 'h2', i: '🌏', b: `친환경 점수 ${Math.round(st.eco * 10)}/10`, t: ecoMsg });
   if (S.grassT > 6) tips.push({ i: '🌱', b: '잔디밭 주의', t: `잔디밭에서 ${Math.round(S.grassT)}초나 달렸어요. 잔디에서는 속도가 반으로 줄어요.` });
+  tips.unshift(...checkMissions(S, me)); G.raceN++;
   const rate = S.qAll ? Math.round(S.qOk / S.qAll * 100) : 0;
   const lockedN = lockedTotal();
   G.lastRace = { rank: me.rank, tipHTML: tips.filter(t => !t.good)[0] ? `지난 판 ${me.rank}등! ${tips.filter(t => !t.good)[0].b} 쪽을 손보면 더 빨라질 거야. ${lockedN ? `아직 잠긴 부품이 ${lockedN}개 있어! 코인으로 문제에 도전해 봐.` : ''}` : `지난 판 ${me.rank}등! 정비가 아주 훌륭했어. 부품 조합을 바꿔 실험해 봐!` };
   G.round++;
-  const rankCoin = me.finished ? (RANK_COIN[me.rank - 1] || 20) : 10, earned = S.coinQ + S.coinPick + rankCoin; addCoins(earned);
+  const rankCoin = me.finished ? (RANK_COIN[me.rank - 1] || 10) : 5, earned = S.coinQ + S.coinPick + rankCoin; addCoins(earned);
   $('#resBox').innerHTML = `
     <div>
       <h2>${!me.finished ? '⏱ 레이스 끝!' : me.rank === 1 ? '🏆 우승!' : `🏁 ${me.rank}등으로 골인!`}</h2>
