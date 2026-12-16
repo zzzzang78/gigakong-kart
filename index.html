@@ -144,6 +144,14 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
 #hud .tl{position:absolute;left:16px;top:12px;font-family:Jua;color:#fff;text-shadow:0 3px 0 var(--line),0 0 6px var(--line)}
 #rank{font-size:64px;line-height:1}#rank small{font-size:28px}
 #lap{font-size:26px}
+#lb{margin-top:8px;width:178px;background:rgba(255,250,240,.86);border:3px solid var(--line);border-radius:14px;padding:4px 6px;font:700 14px "Noto Sans KR",sans-serif;color:var(--ink);text-shadow:none}
+#lb:empty{display:none}
+#lb div{display:grid;grid-template-columns:24px 1fr auto;gap:4px;align-items:center;padding:1px 4px;border-radius:8px;white-space:nowrap}
+#lb div span:nth-child(2){overflow:hidden;text-overflow:ellipsis}
+#lb div b{font-family:Jua;font-weight:400;font-size:16px;text-align:center}
+#lb .me{background:#ffe08a;outline:2px solid var(--line)}
+#lb .gap{display:block;text-align:center;line-height:.8;color:#8a6a4a;padding:0}
+@media (max-height:620px){#lb{font-size:12px;width:150px}}
 #hud .tr{position:absolute;right:16px;top:12px;display:flex;gap:10px;align-items:flex-start}
 .itm{width:74px;height:74px;display:grid;place-items:center;font-size:40px;background:rgba(255,250,240,.92);border:4px solid var(--line);border-radius:18px;position:relative}
 .itm.s2{width:56px;height:56px;font-size:28px;opacity:.85}
@@ -171,7 +179,7 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
 #pauseBtn{position:absolute;right:16px;top:104px;pointer-events:auto;font-size:14px;padding:5px 12px;box-shadow:0 3px 0 var(--line)}
 </style>
 <section id="hud" class="scr">
-  <div class="tl"><div id="rank">1<small>/8</small></div><div id="lap">바퀴 1/3</div><div id="coinHud" style="font-size:24px"></div></div>
+  <div class="tl"><div id="rank">1<small>/8</small></div><div id="lap">바퀴 1/3</div><div id="coinHud" style="font-size:24px"></div><div id="lb"></div></div>
   <div id="qlock"></div>
   <div id="qbox" class="card"><div class="qq" id="qq"></div><div class="choices" id="qc"></div><div id="qtime"><i></i></div></div>
   <div class="tr">
@@ -1129,6 +1137,20 @@ function startRace() {
   R.countdown = 3.99; $('#center').textContent = '3'; sfx.tick();
 }
 
+function renderLB(ranked, me) {
+  const show = new Set(), n = ranked.length;
+  for (let i = 0; i < Math.min(5, n); i++) show.add(i);
+  const mi = ranked.indexOf(me);
+  if (mi >= 0) for (const j of [mi - 1, mi, mi + 1]) if (j >= 0 && j < n) show.add(j);
+  let html = '', prev = -1;
+  for (const i of [...show].sort((a, b) => a - b)) {
+    if (prev >= 0 && i > prev + 1) html += '<div class="gap">⋯</div>';
+    const k = ranked[i];
+    html += `<div class="${k === me ? 'me' : ''}"><b>${i + 1}</b><span>${esc(k === me ? (k.name || '나') + ' (나)' : k.name)}</span><span>${k.finished ? '🏁' : ''}</span></div>`;
+    prev = i;
+  }
+  const el = $('#lb'); if (el.innerHTML !== html) el.innerHTML = html;
+}
 function rankOf() {
   const arr = R.karts.slice().sort((a, b) => (b.finished - a.finished) || (a.finished ? a.finishT - b.finishT : b.prog - a.prog));
   arr.forEach((k, i) => k.rank = i + 1); return arr;
@@ -1424,6 +1446,7 @@ function updateRace(dt) {
   updateRaceQ(dt); updateTrackCoins(dt); if (G.online) netTick(dt);
   // HUD
   $('#rank').innerHTML = `${me.rank}<small>/${n}</small>`;
+  if ((R.lbT = (R.lbT || 0) - dt) <= 0) { R.lbT = 0.3; renderLB(ranked, me); }
   $('#lap').textContent = me.finished ? '골인!' : `바퀴 ${clamp(me.c, 1, 3)}/3`;
   $('#spd').innerHTML = `${Math.round(Math.abs(me.v) * 4)}<small> km/h</small>`;
   $('#gauge i').style.width = (me.driftG * 100) + '%';
