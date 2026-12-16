@@ -53,7 +53,9 @@ main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px}
   <h1 style="font-size:30px">👩‍🏫 선생님 화면</h1>
   <p class="small" style="margin:0">기가콩 카트 정비소 · 실시간 레이스 관리</p>
   <input id="pw" type="password" placeholder="선생님 비밀번호" autocomplete="current-password">
+  <label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="keep" checked style="width:auto"> 이 컴퓨터에서 로그인 유지</label>
   <button class="big" id="loginBtn">들어가기</button>
+  <button id="makeBtn" class="small" style="justify-self:start">처음 쓰나요? 교사 계정 만들기</button>
   <p id="loginMsg" style="color:#d23a2e;font-weight:700;margin:0;min-height:1.2em"></p>
   <a href="./" class="small">← 학생 게임 화면으로</a>
 </div></section>
@@ -65,6 +67,7 @@ main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px}
       <select id="roomSel"></select>
       <select id="newBan"></select><button id="newRoom">＋ 새 방 만들기</button>
       <button id="pwChange">🔑 비밀번호 변경</button>
+      <button id="logout">로그아웃</button>
     </div>
   </header>
   <p id="msg"></p>
@@ -151,36 +154,64 @@ function trackPoints(N, ci = 0) {
 }
 
 const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const DEFAULT_HASH = '861aa66d510466882357c2e99f96856354245c67d4f4a3b797ad825343d401f5';
+// 선생님 비밀번호는 코드 어디에도 없고, Firebase 로그인 서버만 확인해요. (다리 게임과 같은 방식)
+const TEMAIL = 'teacher@zzzzang78.github.io';
+const GK_CHO = 'r R s e E f a q Q t T d w W c z x v g'.split(' ');
+const GK_JUNG = 'k o i O j p u P h hk ho hl y n nj np nl b m ml l'.split(' ');
+const GK_JONG = ' r R rt s sw sg e f fr fa fq ft fx fv fg a q qt t T d w c z x v g'.split(' ');
+const GK_COMPAT = { 'ㄱ': 'r', 'ㄲ': 'R', 'ㄳ': 'rt', 'ㄴ': 's', 'ㄵ': 'sw', 'ㄶ': 'sg', 'ㄷ': 'e', 'ㄸ': 'E', 'ㄹ': 'f', 'ㄺ': 'fr', 'ㄻ': 'fa', 'ㄼ': 'fq', 'ㄽ': 'ft', 'ㄾ': 'fx', 'ㄿ': 'fv', 'ㅀ': 'fg', 'ㅁ': 'a', 'ㅂ': 'q', 'ㅃ': 'Q', 'ㅄ': 'qt', 'ㅅ': 't', 'ㅆ': 'T', 'ㅇ': 'd', 'ㅈ': 'w', 'ㅉ': 'W', 'ㅊ': 'c', 'ㅋ': 'z', 'ㅌ': 'x', 'ㅍ': 'v', 'ㅎ': 'g',
+  'ㅏ': 'k', 'ㅐ': 'o', 'ㅑ': 'i', 'ㅒ': 'O', 'ㅓ': 'j', 'ㅔ': 'p', 'ㅕ': 'u', 'ㅖ': 'P', 'ㅗ': 'h', 'ㅘ': 'hk', 'ㅙ': 'ho', 'ㅚ': 'hl', 'ㅛ': 'y', 'ㅜ': 'n', 'ㅝ': 'nj', 'ㅞ': 'np', 'ㅟ': 'nl', 'ㅠ': 'b', 'ㅡ': 'm', 'ㅢ': 'ml', 'ㅣ': 'l' };
+function gkKeys(pw) {
+  let out = '';
+  for (const ch of pw) { const c = ch.charCodeAt(0);
+    if (c >= 0xAC00 && c <= 0xD7A3) { const k = c - 0xAC00; out += GK_CHO[Math.floor(k / 588)] + GK_JUNG[Math.floor((k % 588) / 28)] + GK_JONG[k % 28]; }
+    else out += GK_COMPAT[ch] || ch; }
+  return out.replace(/\s+/g, '').toLowerCase();
+}
+function authMsg(e) {
+  const c = (e && e.code) || '';
+  if (/wrong-password|invalid-credential|invalid-login-credentials|user-not-found/.test(c)) return '비밀번호가 달라요.';
+  if (/too-many-requests/.test(c)) return '시도가 너무 많아요. 잠시 뒤에 다시 해 주세요.';
+  if (/email-already-in-use/.test(c)) return '교사 계정이 이미 있어요. 로그인해 주세요.';
+  if (/weak-password/.test(c)) return '비밀번호는 6자 이상이어야 해요.';
+  if (/operation-not-allowed/.test(c)) return 'Firebase에서 이메일 로그인이 꺼져 있어요.';
+  if (/network/.test(c)) return '인터넷 연결을 확인해 주세요.';
+  return '로그인하지 못했어요. (' + (c || (e && e.message) || e) + ')';
+}
+const isTeacher = u => !!(u && u.email && u.email.toLowerCase() === TEMAIL);
 const CHAR_IC = ['🐵', '🐰', '🐻', '🐱'];
-const st = { circ: 0, uid: null, db: null, code: null, room: null, refs: [], state: { phase: 'lobby' }, players: {}, pos: {}, fin: {}, off: 0, cd: 60, hash: null };
+const st = { circ: 0, uid: null, db: null, code: null, room: null, refs: [], state: { phase: 'lobby' }, players: {}, pos: {}, fin: {}, off: 0, cd: 60 };
 const store = { get(k, d) { try { const v = localStorage.getItem('gkKartT_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('gkKartT_' + k, JSON.stringify(v)); } catch (e) {} } };
 const now = () => Date.now() + st.off;
 const TS = () => firebase.database.ServerValue.TIMESTAMP;
-async function sha(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 const say = (t, ok) => { $('#msg').textContent = t; $('#msg').style.color = ok ? '#1d8a50' : '#d23a2e'; if (t) setTimeout(() => { if ($('#msg').textContent === t) $('#msg').textContent = ''; }, 5000); };
 const fmtS = s => s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : `${s}초`;
 
 // ---------- 로그인 ----------
-async function boot() {
-  if (!firebase.apps.length) firebase.initializeApp(FB_CONFIG);
-  const u = firebase.auth().currentUser || (await firebase.auth().signInAnonymously()).user;
-  st.uid = u.uid; st.db = firebase.database();
+function fbInit() { if (!firebase.apps.length) firebase.initializeApp(FB_CONFIG); st.db = firebase.database(); }
+function afterLogin(u) {
+  st.uid = u.uid;
   st.db.ref('.info/serverTimeOffset').on('value', s => { st.off = s.val() || 0; });
-  const cfg = (await st.db.ref('config').get()).val();
-  if (!cfg || !cfg.hash) { await st.db.ref('config').set({ hash: DEFAULT_HASH, prev: null }); st.hash = DEFAULT_HASH; } else st.hash = cfg.hash;
+  enter();
 }
-$('#loginBtn').onclick = async () => {
+async function teacherIn(make) {
   const m = t => $('#loginMsg').textContent = t;
   if (typeof firebase === 'undefined') return m('인터넷 연결을 확인해 주세요.');
-  m('확인 중…');
+  const pw = gkKeys($('#pw').value);
+  if (pw.length < 6) return m('비밀번호는 6자 이상이어야 해요.');
+  m(make ? '계정 만드는 중…' : '확인 중…');
   try {
-    await boot();
-    if (await sha($('#pw').value) !== st.hash) return m('비밀번호가 달라요.');
-    sessionStorage.setItem('gkKartT', '1'); m(''); enter();
-  } catch (e) { console.error(e); m('접속에 실패했어요: ' + e.message); }
-};
+    fbInit();
+    const P = firebase.auth.Auth.Persistence;
+    await firebase.auth().setPersistence($('#keep').checked ? P.LOCAL : P.SESSION);
+    const cred = make ? await firebase.auth().createUserWithEmailAndPassword(TEMAIL, pw) : await firebase.auth().signInWithEmailAndPassword(TEMAIL, pw);
+    $('#pw').value = ''; m(''); afterLogin(cred.user);
+  } catch (e) { console.error(e); m(authMsg(e)); }
+}
+$('#loginBtn').onclick = () => teacherIn(false);
+$('#makeBtn').onclick = () => teacherIn(true);
 $('#pw').addEventListener('keydown', e => { if (e.key === 'Enter') $('#loginBtn').click(); });
+$('#logout').onclick = async () => { try { await firebase.auth().signOut(); } catch (e) {} location.reload(); };
 
 function enter() {
   $('#login').classList.add('hide'); $('#app').classList.remove('hide');
@@ -189,6 +220,15 @@ function enter() {
   renderCircBtns();
   renderRooms();
   const rooms = store.get('rooms', []); if (rooms.length) openRoom(rooms[0].code);
+  // 다른 컴퓨터에서 만든 내 방도 불러오기
+  st.db.ref('rooms').orderByChild('owner').equalTo(st.uid).get().then(snap => {
+    const have = store.get('rooms', []), codes = new Set(have.map(r => r.code)), add = [];
+    snap.forEach(c => { const v = c.val() || {}; if (!codes.has(c.key)) add.push({ code: c.key, ban: (v.info && v.info.ban) || '?', t: (v.info && v.info.created) || 0 }); });
+    if (!add.length) return;
+    add.sort((x, y) => y.t - x.t);
+    const all = have.concat(add.map(({ code, ban }) => ({ code, ban }))).slice(0, 12); store.set('rooms', all); renderRooms();
+    if (!st.code) openRoom(all[0].code);
+  }).catch(e => console.warn('방 목록 불러오기 실패', e));
 }
 function renderCircBtns() {
   $('#circBtns').innerHTML = CIRCUITS.map((c, i) => `<button data-c="${i}" class="${i === st.circ ? 'on' : ''}">${i + 1}. ${esc(c.name)}</button>`).join('') + `<button data-c="r">🎲 랜덤</button>`;
@@ -221,7 +261,7 @@ function openRoom(code) {
   $('#codeBig').textContent = code;
   const on = (r, ev, fn) => { r.on(ev, fn); st.refs.push([r, ev, fn]); };
   on(st.room.child('info'), 'value', s => { const v = s.val() || {}; $('#roomInfo').textContent = v.ban ? `${v.ban}반 방 · 학생 주소: ${location.href.replace(/teacher\.html.*$/, '')}` : ''; });
-  on(st.room.child('owner'), 'value', s => { if (s.val() && s.val() !== st.uid) say('이 방은 다른 컴퓨터(브라우저)에서 만든 방이라 조작할 수 없어요. 새 방을 만들어 주세요.'); });
+  on(st.room.child('owner'), 'value', s => { if (s.val() && s.val() !== st.uid) say('이 방은 예전 방식으로 만든 방이라 조작할 수 없어요. 새 방을 만들어 주세요.'); });
   on(st.room.child('state'), 'value', s => { st.state = s.val() || { phase: 'lobby' }; render(); });
   on(st.room.child('players'), 'value', s => { st.players = s.val() || {}; render(); });
   on(st.room.child('pos'), 'value', s => { st.pos = s.val() || {}; });
@@ -250,15 +290,15 @@ $('#plist').onclick = e => {
 $('#pwChange').onclick = async () => {
   const box = $('#msg'); box.innerHTML = '';
   const wrap = document.createElement('span'); wrap.className = 'row';
-  wrap.innerHTML = '<input id="pwOld" type="password" placeholder="지금 비밀번호"><input id="pwNew" type="password" placeholder="새 비밀번호(4자 이상)"><button id="pwSave">바꾸기</button><button id="pwX">닫기</button>';
+  wrap.innerHTML = '<input id="pwOld" type="password" placeholder="지금 비밀번호"><input id="pwNew" type="password" placeholder="새 비밀번호(6자 이상)"><button id="pwSave">바꾸기</button><button id="pwX">닫기</button>';
   box.appendChild(wrap);
   $('#pwX').onclick = () => { box.innerHTML = ''; };
   $('#pwSave').onclick = async () => {
-    const o = await sha($('#pwOld').value), n = $('#pwNew').value;
-    if (o !== st.hash) return say('지금 비밀번호가 달라요.');
-    if (n.length < 4) return say('새 비밀번호는 4자 이상으로 해 주세요.');
-    const h = await sha(n);
-    try { await st.db.ref('config').set({ hash: h, prev: st.hash }); st.hash = h; say('비밀번호를 바꿨어요.', 1); } catch (e) { say('바꾸지 못했어요: ' + e.message); }
+    const u = firebase.auth().currentUser, o = gkKeys($('#pwOld').value), n = gkKeys($('#pwNew').value);
+    if (!isTeacher(u)) return say('먼저 로그인해 주세요.');
+    if (n.length < 6) return say('새 비밀번호는 6자 이상으로 해 주세요.');
+    try { await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(TEMAIL, o)); } catch (e) { return say('지금 비밀번호가 달라요.'); }
+    try { await u.updatePassword(n); box.innerHTML = ''; say('비밀번호를 바꿨어요.', 1); } catch (e) { say('바꾸지 못했어요: ' + authMsg(e)); }
   };
 };
 
@@ -337,7 +377,7 @@ setInterval(() => {
   if (S.phase === 'race' || S.phase === 'done') { renderRank(); drawMap(); }
 }, 500);
 drawMap();
-if (sessionStorage.getItem('gkKartT') && typeof firebase !== 'undefined') boot().then(enter).catch(e => console.error(e));
+if (typeof firebase !== 'undefined') { fbInit(); const un = firebase.auth().onAuthStateChanged(u => { un(); if (isTeacher(u)) afterLogin(u); }); }
 }
 </script>
 </body>
