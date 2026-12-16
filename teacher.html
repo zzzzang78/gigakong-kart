@@ -142,9 +142,15 @@ const CIRCUITS = [
   { name: '미래 도시 고속도로', tip: '밤의 고속도로! 긴 직선과 ⚡충전 구역', good: '최고 속도·전기·수소 동력', theme: 'night', start: [0, 60],
     cp: [[0, 40], [0, 262], [30, 302], [100, 312], [300, 302], [340, 262], [340, 120], [300, 80], [300, 0], [340, -40], [340, -142], [300, -182], [100, -192], [30, -182], [0, -142], [0, -60]],
     secs: [{ t: 'charge', a: 0.1, b: 0.19 }, { t: 'charge', a: 0.58, b: 0.66 }, { t: 'hill', a: 0.36, b: 0.46, h: 9 }] },
+  { name: '눈꽃 산장 순환로', tip: '미끄러운 눈길(비포장)과 긴 오르막, 헤어핀 커브', good: '현가 장치·힘센 기어', theme: 'snow', start: [0, 60],
+    cp: [[0, 40], [0, 200], [30, 260], [100, 280], [160, 250], [180, 190], [230, 160], [300, 180], [350, 140], [350, 40], [300, 0], [240, 20], [200, -20], [220, -90], [180, -150], [100, -170], [40, -140], [0, -60]],
+    secs: [{ t: 'dirt', a: 0.3, b: 0.42 }, { t: 'hill', a: 0.55, b: 0.68, h: 16 }, { t: 'dirt', a: 0.8, b: 0.88 }] },
+  { name: '단풍 숲 지그재그', tip: '좌우로 꺾이는 숲길! 비포장과 언덕이 번갈아 나와요', good: '조향 장치·현가 장치', theme: 'autumn', start: [0, 60],
+    cp: [[0, 40], [0, 180], [60, 230], [130, 200], [150, 140], [210, 110], [270, 140], [320, 110], [330, 30], [290, -30], [230, -40], [170, -80], [150, -150], [90, -190], [30, -170], [0, -90]],
+    secs: [{ t: 'dirt', a: 0.2, b: 0.3 }, { t: 'hill', a: 0.45, b: 0.58, h: 10 }, { t: 'dirt', a: 0.7, b: 0.8 }] },
 ];
 function trackPoints(N, ci = 0) {
-  const C = CIRCUITS[ci] || CIRCUITS[0], sc = 0.72;
+  const C = CIRCUITS[ci] || CIRCUITS[0], sc = 1.0;
   const curve = new THREE.CatmullRomCurve3(C.cp.map(([x, z]) => new THREE.Vector3(x * sc, 0, z * sc)), true, 'centripetal');
   const pts0 = curve.getSpacedPoints(N).slice(0, N);
   // 출발선: 긴 직선 끝쪽 → 뒤쪽 직선에 출발 대열
@@ -341,7 +347,7 @@ function renderRank() {
 }
 
 // ---------- 시간 흐름 (교사 브라우저가 진행) ----------
-const TR = { N: 760, ci: -1 };
+const TR = { N: 900, ci: -1 };
 function setTR(ci) { if (TR.ci === ci) return; TR.ci = ci; const { pts } = trackPoints(TR.N, ci); TR.P = pts.map(p => ({ x: p.x, z: p.z })); TR.C = []; let L = 0; for (let i = 0; i < TR.N; i++) { TR.C.push(L); const b = TR.P[(i + 1) % TR.N]; L += Math.hypot(b.x - TR.P[i].x, b.z - TR.P[i].z); } TR.L = L; }
 setTR(0);
 const map = $('#map'), mx = map.getContext('2d');
@@ -383,7 +389,7 @@ if (typeof firebase !== 'undefined') { fbInit(); const un = firebase.auth().onAu
 <script>
 // 새 버전 알림: version.json 번호가 이 화면 번호와 다르면 새로고침 안내 (레이스 중에는 끝난 뒤에 보여요)
 (function () {
-  var KEY = 'teacher', V = '3f3d323ab5', shown = false;
+  var KEY = 'teacher', V = '270ac77068', shown = false;
   function busy() { var g = window.__G; return !!(g && /^(race|paused|spectate)$/.test(g.state)); }
   function check() {
     if (shown || !/^https?:/.test(location.protocol)) return;
