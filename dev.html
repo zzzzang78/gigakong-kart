@@ -102,7 +102,7 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
 <section id="garage" class="scr">
   <div class="top"><img id="hedgeImg" alt="고슴도치 사장님"><div class="bub card"><b>고슴도치 정비소 사장님</b><span id="bossSay"></span></div></div>
   <div class="panel card">
-    <div class="row" style="justify-content:space-between"><h2>🔧 내 카트 정비</h2><span class="coin" id="coinTxt">🪙 0</span></div><span class="round" id="roundTxt" style="margin-top:-6px"></span><span class="round" id="missionTxt" style="margin-top:-4px;color:#b06a00"></span>
+    <div class="row" style="justify-content:space-between"><h2>🔧 내 카트 정비</h2><span class="row" style="gap:8px;align-items:center"><button class="stBtn" data-study="1">📒 개념 공부</button><span class="coin" id="coinTxt">🪙 0</span></span></div><span class="round" id="roundTxt" style="margin-top:-6px"></span><span class="round" id="missionTxt" style="margin-top:-4px;color:#b06a00"></span>
     <div id="circRow" class="circ"></div>
     <div id="slots" style="display:grid;gap:9px"></div>
     <div class="go row" style="flex-wrap:nowrap"><button class="big" id="goShop" style="width:auto;background:#fff">🛒 상점</button><button class="big" id="goRace">🏁 레이스 출발!</button></div>
@@ -134,6 +134,13 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
 .usteps{display:grid;gap:6px;margin:6px 0}.ust{display:grid;grid-template-columns:150px 1fr;gap:8px;padding:8px 12px;border:3px solid var(--line);border-radius:12px;background:#fff;opacity:.6}.ust.now{background:#fff3c4;opacity:1}.ust.done{background:#d8f5e2;opacity:1}
 .umsg{margin:8px 0;font-size:16px}.blank{display:inline-block;min-width:60px;border-bottom:3px solid var(--line);text-align:center;font-weight:900;color:#b06a00}
 .choices button.sel{background:#fff3c4}
+#study{position:fixed;inset:0;z-index:80;display:none;place-items:center;background:rgba(40,25,15,.45)}#study.on{display:grid}
+#studyBox{width:min(900px,94vw);max-height:90vh;overflow:auto;padding:16px 20px;display:flex;flex-direction:column;gap:10px}
+.stabs2{display:flex;flex-wrap:wrap;gap:6px}.stabs2 button{padding:6px 12px;font-size:15px}.stabs2 button[aria-pressed=true]{background:var(--yel)}
+.scards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px}.scard{background:#fff;border:3px solid var(--line);border-radius:14px;padding:10px 12px;font-size:15px;display:grid;gap:4px}
+.scard .sfx{font-size:13px;color:#6b4a35}.scard .sex{font-size:14px;background:#fff7d6;border-radius:10px;padding:6px 8px}
+.sdict{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px;margin-top:8px}.sdict div{background:#fff;border:2px solid var(--line);border-radius:10px;padding:6px 10px;display:grid;gap:2px}.sdict b{font-family:Jua;font-weight:400;font-size:18px}
+.stBtn{padding:6px 12px;font-size:15px;background:#e8f4ff}
 .unl{margin-top:4px;font-weight:900;font-size:13px;padding:4px 8px;border-radius:99px;border:2px solid var(--line);background:#fff3c4;text-align:center}.unl.pend{background:var(--red);color:#fff}
 .opt:disabled{background:#eee}
 .concept{background:#eef6ff;border:3px solid var(--line);border-radius:14px;padding:9px 13px;font-size:15px;display:grid;gap:2px;margin:6px 0 4px}.concept .ct{font-family:Jua;font-weight:400;font-size:18px}.concept b{color:#1f55b8}
@@ -211,7 +218,8 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
 #helpT{position:fixed;right:12px;bottom:10px;z-index:30;font-size:13px;padding:5px 12px;box-shadow:0 3px 0 var(--line);opacity:.85}
 </style>
 <div id="netbar"></div>
-<section id="spec" class="scr"><div class="box card">👀 관전 중이에요 · 다음 판에 참가하려면 준비 완료를 눌러요 <button id="specGarage">🔧 정비소에서 문제 풀기</button></div><div class="rk2 card" id="specRank"></div></section>
+<section id="study"><div class="card" id="studyBox"></div></section>
+<section id="spec" class="scr"><div class="box card">👀 관전 중이에요 · 다음 판에 참가하려면 준비 완료를 눌러요 <button id="specGarage">🔧 정비소에서 문제 풀기</button> <button class="stBtn" data-study="1">📒 개념 공부</button></div><div class="rk2 card" id="specRank"></div></section>
 <a id="helpT" class="jua" href="teacher.html" style="text-decoration:none;color:var(--ink);background:#fff;border:3px solid var(--line);border-radius:12px">👩‍🏫 선생님</a>
 
 <!-- ===== 결과 ===== -->
@@ -1480,7 +1488,7 @@ function updateRace(dt) {
 
 // ================= 화면 전환 =================
 function setState(s) {
-  G.state = s;
+  G.state = s; if (s === 'race') closeStudy();
   $('#title').classList.toggle('on', s === 'title');
   $('#garage').classList.toggle('on', s === 'garage' || (s === 'modal' && G.modalFrom === 'garage'));
   $('#hud').classList.toggle('on', s === 'race' || s === 'paused');
@@ -1580,6 +1588,61 @@ function openPartQ(slot, id) {
   G.modalKey = e => { const n = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3 }[e.code]; if (n != null) answer(n); };
 }
 addEventListener('keydown', e => { if (G.state === 'modal' && G.modalKey) G.modalKey(e); });
+// ================= 📒 개념 공부 (기다리는 동안 언제든: 정비소·대기실·순위 화면·관전) =================
+const STUDY = { tab: 'book', slot: 'power', pool: [], q: null, ok: 0, all: 0, find: '' };
+function studyPool() {
+  const seen = new Set();
+  return shuffle(RACE_Q.concat(RACE_Q2, RACE_Q3, ...Object.values(PART_Q), ...Object.values(SHOP_Q)).filter(q => !seen.has(q.q) && seen.add(q.q)));
+}
+function openStudy(tab) {
+  if (tab) STUDY.tab = tab;
+  $('#study').classList.add('on'); renderStudy();
+}
+function closeStudy() { $('#study').classList.remove('on'); }
+function renderStudy() {
+  const tabs = [['book', '📒 개념 도감'], ['quiz', '✏️ 연습 퀴즈'], ['dict', '📖 용어 사전']];
+  let body = '';
+  if (STUDY.tab === 'book') {
+    const sl = STUDY.slot, C = CONCEPT[sl], P = PARTS[sl];
+    body = `<div class="stabs2">${SLOT_ORDER.map(s => `<button data-slot="${s}" aria-pressed="${s === sl}">${PARTS[s].ic} ${PARTS[s].name}</button>`).join('')}</div>
+      <div class="sbook"><div class="concept"><b class="ct">📒 ${P.name}${josa(P.name, '이란', '란')}?</b><div>${C.one}</div><div>🤸 ${C.like}</div><div>🔧 이런 부품이 있어요: ${C.ex}</div><div>💬 ${C.more}</div></div>
+      <div class="scards">${P.opts.map(o => { const U = UNLOCK[sl + '.' + o.id];
+        return `<div class="scard"><b>${o.name}${o.basic ? ' <small>(기본)</small>' : ''}</b><div>${/</.test(o.d) ? o.d : gl(o.d)}</div><div class="sfx">${o.fx.map(([n, v]) => `${n} ${v.includes('+') ? '▲'.repeat(v.length) : v.includes('-') ? '▼'.repeat(v.length) : '—'}`).join(' · ')}</div>${U ? `<div class="sex">💡 ${gl(U.p.ex)}</div>` : ''}</div>`; }).join('')}</div></div>`;
+  } else if (STUDY.tab === 'quiz') {
+    if (!STUDY.q) { if (!STUDY.pool.length) STUDY.pool = studyPool(); const q = STUDY.pool.pop(); STUDY.q = { ...q, ch: shuffle([q.a, ...q.w]), done: -1 }; }
+    const q = STUDY.q;
+    body = `<p class="small2" style="margin:0">보상은 없어요. 마음껏 풀며 익혀요! · 오늘 맞힌 문제 <b>${STUDY.ok}/${STUDY.all}</b></p>
+      <div class="q">${gl(q.q)}${q.h ? `<span class="hint">💡 힌트: ${esc(q.h)}</span>` : ''}</div>
+      <div class="choices" id="stq">${q.ch.map((c, i) => `<button data-i="${i}" class="${q.done < 0 ? '' : c === q.a ? 'ok' : i === q.done ? 'no' : ''}" ${q.done >= 0 ? 'disabled' : ''}><span class="n">${i + 1}</span><span>${esc(c)}</span></button>`).join('')}</div>
+      ${q.done >= 0 ? `<div class="ex"><b>${q.ch[q.done] === q.a ? '⭕ 정답!' : '❌ 아쉬워요!'}</b> 정답: <b>${esc(q.a)}</b><br>💡 ${gl(q.ex)}</div><div class="mfoot"><button class="big" id="stNext">다음 문제 ▶</button></div>` : ''}`;
+  } else {
+    const f = STUDY.find.trim(), list = Object.entries(GLOSS).filter(([k, v]) => !f || k.includes(f) || v.includes(f)).sort((a, b) => a[0].localeCompare(b[0], 'ko'));
+    body = `<input id="stFind" placeholder="🔍 용어 찾기 (예: 토크)" value="${esc(STUDY.find)}" style="width:100%;box-sizing:border-box">
+      <div class="sdict">${list.map(([k, v]) => `<div><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('') || '<p>찾는 용어가 없어요.</p>'}</div>`;
+  }
+  $('#studyBox').innerHTML = `<div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">📒 개념 공부</h3><button id="stClose">닫기 ✕</button></div>
+    <div class="tabs">${tabs.map(([k, n]) => `<button data-tab="${k}" aria-pressed="${k === STUDY.tab}">${n}</button>`).join('')}</div><div class="sbody">${body}</div>`;
+  const box = $('#studyBox');
+  $('#stClose').onclick = closeStudy;
+  box.querySelector('.tabs').onclick = e => { const b = e.target.closest('button'); if (b) { STUDY.tab = b.dataset.tab; renderStudy(); } };
+  const st2 = box.querySelector('.stabs2'); if (st2) st2.onclick = e => { const b = e.target.closest('button'); if (b) { STUDY.slot = b.dataset.slot; renderStudy(); } };
+  const stq = $('#stq'); if (stq) stq.onclick = e => { const b = e.target.closest('button'); if (b) studyAnswer(+b.dataset.i); };
+  const nx = $('#stNext'); if (nx) nx.onclick = () => { STUDY.q = null; renderStudy(); };
+  const fi = $('#stFind'); if (fi) { fi.oninput = () => { STUDY.find = fi.value; const pos = fi.selectionStart; renderStudy(); const f2 = $('#stFind'); f2.focus(); f2.setSelectionRange(pos, pos); }; }
+}
+function studyAnswer(i) {
+  const q = STUDY.q; if (!q || q.done >= 0) return;
+  q.done = i; STUDY.all++; if (q.ch[i] === q.a) { STUDY.ok++; sfx.ok(); } else sfx.no();
+  renderStudy();
+}
+addEventListener('keydown', e => {
+  if (!$('#study').classList.contains('on')) return;
+  if (e.target && e.target.id === 'stFind') return;
+  e.stopImmediatePropagation();
+  if (e.key === 'Escape') return closeStudy();
+  if (STUDY.tab === 'quiz') { const n = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3 }[e.code]; if (n != null) studyAnswer(n); else if ((e.key === 'Enter' || e.key === ' ') && STUDY.q && STUDY.q.done >= 0) { STUDY.q = null; renderStudy(); } }
+}, true);
+
 // ================= 부품 열기 3단계: ① 개념 문제 → ② 원리 퍼즐/빈칸 → ③ 레이스 미션 (한 판에 한 단계) =================
 const UNLOCK = {
   'power.diesel': { p: { t: 'order', q: '디젤 엔진이 힘을 만드는 4단계를 순서대로 눌러요.', items: ['공기 빨아들이기 (흡입)', '공기를 세게 누르기 (압축)', '연료 뿜기 → 저절로 폭발', '다 탄 가스 내보내기 (배기)'], ex: '디젤 엔진은 공기를 세게 눌러 뜨겁게 만든 뒤 연료를 뿜어 저절로 불이 붙게 해요(압축 착화). 흡입 → 압축 → 폭발 → 배기를 계속 되풀이해요.' },
@@ -1712,6 +1775,7 @@ function openPartPicker(slot) {
 }
 $('#goRace').onclick = () => { saveProfile(); if (G.online) netReady(); else startRace(); };
 $('#goShop').onclick = () => openShop('color');
+document.addEventListener('click', e => { const b = e.target.closest('.stBtn'); if (b) openStudy(); });
 let shopPending = null;
 function openShop(tab) {
   G.modalKey = null;
@@ -1811,7 +1875,7 @@ function showResult() {
       <h3 style="font-size:22px;margin:4px 0 8px">🔧 고슴도치 사장님의 정비 분석</h3>
       ${tips.map(t => `<div class="tip ${t.good ? 'good' : ''}"><span class="i">${t.i}</span><span><b>${t.b}</b><br>${t.t}</span></div>`).join('')}
       ${S.wrong.length ? `<details class="wrong"><summary>❌ 틀린 문제 다시 보기 (${S.wrong.length}개)</summary><ul>${S.wrong.map(q => `<li>${gl(q.q)}<br>→ <b>${esc(q.a)}</b> · ${gl(q.ex)}</li>`).join('')}</ul></details>` : ''}
-      ${G.online ? `<div class="row" style="margin-top:14px;justify-content:flex-end"><span class="jua" style="font-size:18px;padding:10px 16px;background:#fff7d6;border:3px solid var(--line);border-radius:14px">⏳ 순위를 확인해요! 선생님이 신호하면 다 같이 정비소로 가요</span></div>` : `<div class="row" style="margin-top:14px;justify-content:flex-end"><button id="again2">처음 화면</button><button class="big" id="again">🔧 다시 정비하러 가기</button></div>`}
+      ${G.online ? `<div class="row" style="margin-top:14px;justify-content:flex-end"><span class="jua" style="font-size:18px;padding:10px 16px;background:#fff7d6;border:3px solid var(--line);border-radius:14px">⏳ 순위를 확인해요! 선생님이 신호하면 다 같이 정비소로 가요</span><button class="stBtn" data-study="1">📒 기다리는 동안 개념 공부</button></div>` : `<div class="row" style="margin-top:14px;justify-content:flex-end"><button id="again2">처음 화면</button><button class="big" id="again">🔧 다시 정비하러 가기</button></div>`}
     </div>`;
   if ($('#again')) { $('#again').onclick = openGarage; $('#again2').onclick = openTitle; }
   setState('result'); resultLive();
@@ -1918,6 +1982,7 @@ function kicked() { netLeave(); openTitle(); $('#joinMsg').textContent = '선생
 // ---------- 방 상태 ----------
 function isReady(st = NET.state) { const p = NET.players[NET.uid]; return !!(p && st.raceId && p.ready === st.raceId); }
 function onState(st) {
+  if (st.phase === 'countdown' && NET.state && NET.state.phase !== 'countdown' && $('#study').classList.contains('on')) { closeStudy(); toast('⏰ 출발 준비! 정비를 마치고 준비 완료를 눌러요', '#ffe08a'); }
   NET.state = st;
   const mine = R.online && R.raceId === st.raceId && R.me;
   if (st.phase === 'lobby' || st.phase === 'done') {
@@ -1945,7 +2010,7 @@ function netGarageUI() {
     bar.textContent = '🏁 레이스 진행 중이에요 · 정비하면서 다음 판을 기다려요';
     btn.disabled = true; btn.textContent = '⏳ 레이스 진행 중';
   } else {
-    bar.textContent = `🟢 ${NET.code}번 방 · 대기실 ${onlineN}명 · 선생님이 시작하면 알려 줄게요`;
+    bar.textContent = `🟢 ${NET.code}번 방 · 대기실 ${onlineN}명 · 선생님이 시작하면 알려 줄게요 · 기다리는 동안 📒 개념 공부!`;
     btn.disabled = true; btn.textContent = '⏳ 선생님을 기다려요';
   }
   if (G.state !== 'title' && G.state !== 'result') bar.style.display = 'block';
