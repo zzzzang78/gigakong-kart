@@ -1448,7 +1448,7 @@ function updateRace(dt) {
   // 역주행 알림: 달리는 방향이 트랙 진행 방향과 반대로 0.8초 넘게 이어지면
   { const T = TRACK.T[me.idx], sg = Math.sign(me.v) || 1, dot = sg * (Math.sin(me.h) * T.x + Math.cos(me.h) * T.z) / (Math.hypot(T.x, T.z) || 1);
     const bad = R.started && !me.finished && !(me.stunT > 0) && Math.abs(me.v) > 3 && dot < -0.35;
-    R.wrongT = bad ? (R.wrongT || 0) + dt : Math.max(0, (R.wrongT || 0) - dt * 3);
+    R.wrongT = bad ? Math.min(1.1, (R.wrongT || 0) + dt) : Math.max(0, (R.wrongT || 0) - dt * 3);
     const on = R.wrongT > 0.8; if (on !== !!R.wrongOn) { R.wrongOn = on; $('#wrongWay').style.display = on ? 'block' : 'none'; if (on) sfx.no(); } }
   updateRaceQ(dt); updateTrackCoins(dt); if (G.online) netTick(dt);
   // HUD
