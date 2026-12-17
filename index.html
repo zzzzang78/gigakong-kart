@@ -142,6 +142,7 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
 .scard .sfx{font-size:13px;color:#6b4a35}.scard .sex{font-size:14px;background:#fff7d6;border-radius:10px;padding:6px 8px}
 .sdict{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px;margin-top:8px}.sdict div{background:#fff;border:2px solid var(--line);border-radius:10px;padding:6px 10px;display:grid;gap:2px}.sdict b{font-family:Jua;font-weight:400;font-size:18px}
 .stBtn{padding:6px 12px;font-size:15px;background:#e8f4ff}
+.rk td:last-child{white-space:nowrap}
 .pl{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px}.pl .pt{font:700 11px "Noto Sans KR",sans-serif;background:#fff3c4;border-radius:6px;padding:0 4px;white-space:nowrap}.pl .pt.b{background:#eee;color:#888}
 #classParts .cp{margin-top:8px;background:#fff;border:3px solid var(--line);border-radius:12px;padding:6px 10px;font-size:13px;display:grid;gap:2px}
 #classParts .cp div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#classParts em{font-style:normal;font-weight:900;min-width:70px}#classParts i{font-style:normal;font-weight:900;color:#d2691e}
@@ -2525,7 +2526,7 @@ openTitle(); resize(); requestAnimationFrame(loop);
 <script>
 // 새 버전 알림: version.json 번호가 이 화면 번호와 다르면 새로고침 안내 (레이스 중에는 끝난 뒤에 보여요)
 (function () {
-  var KEY = 'index', V = 'bb66bdbdea', shown = false;
+  var KEY = 'index', V = '296a780a22', shown = false;
   function busy() { var g = window.__G; return !!(g && /^(race|paused|spectate)$/.test(g.state)); }
   function check() {
     if (shown || !/^https?:/.test(location.protocol)) return;
