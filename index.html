@@ -76,16 +76,18 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
 #garage .bub b{font-family:Jua;font-weight:400;font-size:19px;display:block}
 #garage .panel{position:absolute;right:14px;top:14px;bottom:14px;width:560px;padding:16px 18px;display:flex;flex-direction:column;gap:9px}
 #garage .panel h2{font-size:28px}
-#slots{grid-template-columns:1fr 1fr;flex:1 1 auto;min-height:0;overflow-y:auto;align-content:start;padding:2px 4px 6px 2px}
+#slots{grid-template-columns:1fr 1fr;gap:6px!important;flex:0 1 auto;min-height:0;overflow-y:auto;align-content:start;padding:2px 4px 4px 2px}
+.slot .sl1{line-height:1.25;min-width:0}.slot .pt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block;max-width:100%;vertical-align:bottom}
 #garage .panel{gap:7px}
-.slot{display:grid;grid-template-columns:30px 1fr;gap:4px 8px;align-items:center;padding:6px 9px;border:3px solid var(--line);border-radius:14px;background:#fff;text-align:left;box-shadow:0 3px 0 var(--line)}
+.slot{display:grid;grid-template-columns:26px 1fr;gap:4px 7px;align-items:center;padding:4px 8px;border:3px solid var(--line);border-radius:14px;background:#fff;text-align:left;box-shadow:0 3px 0 var(--line)}
 .slot .ic{font-size:22px;text-align:center}
-.slot .nm{font-family:Jua;font-size:17px}
+.slot .nm{font-family:Jua;font-size:16px}
 .slot .pt{font-size:12.5px;color:#6b4a35}
 .slot .st{vertical-align:2px;font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;border:2px solid var(--line);white-space:nowrap}
 .st.lock{background:#ffe7a3}.st.open{background:#c8f2d8}.st.fail{background:#ffd2cc}
-@media (max-height:720px){#stats{font-size:12px;gap:1px 8px;padding:8px 12px}#stats .bar{height:9px}#mapCard{top:100px;font-size:12px;gap:2px}#garage .bub{font-size:13px;padding:6px 12px}#garage .top img{height:70px}}
-#mapCard{position:absolute;left:18px;top:122px;width:min(430px,calc(100% - 620px));padding:9px 13px;font-size:13px;display:flex;flex-direction:column;gap:4px}
+@media (max-height:720px){#stats{font-size:12.5px;gap:2px 8px;padding:8px 12px}#stats .bar{height:9px}#leftCol{top:96px}#mapCard{font-size:12.5px;gap:2px}#garage .bub{font-size:13px;padding:6px 12px}#garage .top img{height:70px}}
+#leftCol{position:absolute;left:18px;top:122px;bottom:14px;width:min(430px,calc(100% - 610px));display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding:0 4px 6px 0}
+#mapCard{flex:none;padding:9px 13px;font-size:13px;display:flex;flex-direction:column;gap:4px}
 #mapCard .mh{display:flex;justify-content:space-between;align-items:center}#mapCard .mh b{font:400 18px Jua,sans-serif}
 .stars2{color:#ffb400;font-size:20px;letter-spacing:1px;text-shadow:0 1px 0 #4a2c1a}
 .feat{display:flex;flex-wrap:wrap;gap:4px}.feat span{background:#fff7d6;border:2px solid #e0c48a;border-radius:99px;padding:0 8px;font-size:12px;font-weight:700}
@@ -101,12 +103,14 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
 .eng{display:flex;gap:10px;align-items:flex-start;background:#fffaf0;border:2px solid #e0c48a;border-radius:12px;padding:8px;margin:6px 0}
 .eng canvas{width:240px;height:184px;flex:none}.engR{display:flex;flex-direction:column;gap:6px;font-size:14px}.engBtns{display:flex;gap:6px;flex-wrap:wrap}.engBtns button{font-size:13px;padding:4px 10px}
 .engBtns button[aria-pressed=true]{background:var(--yel)}
-#stats{position:absolute;left:18px;bottom:16px;padding:12px 16px;width:min(430px,calc(100% - 620px));display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;font-size:14px;font-weight:700}
+#stats{flex:none;margin-top:auto;padding:10px 14px;display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;font-size:14px;font-weight:700}
 .bar{height:14px;border:2px solid var(--line);border-radius:99px;background:#fff;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--yel);transition:width .35s}
 .bar i.up{background:var(--grn)}.bar i.dn{background:var(--red)}
 #garage .go{margin-top:auto}
 #garage .go button{width:100%}
+#goShop,#goTest{flex:none;width:auto!important;white-space:nowrap;font:700 15px "Noto Sans KR",sans-serif!important;padding:7px 11px!important;border-radius:12px!important;box-shadow:0 3px 0 var(--line)!important}#garage .go{gap:7px;align-items:stretch}#goRace{flex:1;padding:8px 10px!important;font-size:24px!important}
+@media (max-height:720px){#garage .panel h2{font-size:23px}#garage .ctip{font-size:12px}#goRace{font-size:21px!important;padding:6px 10px!important}}
 .round{font-size:14px;color:#6b4a35}
 .circ{border:3px solid var(--line);border-radius:14px;background:#e7f6ff;padding:6px 12px;font-size:14px}.circ select{font-size:15px;padding:3px 8px}.circ .ctip{font-size:13px;color:#4a6a80}
 .coin{font-family:Jua;font-size:22px;background:#fff3c4;border:3px solid var(--line);border-radius:99px;padding:2px 14px}.coin.big2{font-size:24px}
@@ -121,14 +125,13 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
 </style>
 <section id="garage" class="scr">
   <div class="top"><img id="hedgeImg" alt="고슴도치 사장님"><div class="bub card"><b>고슴도치 정비소 사장님</b><span id="bossSay"></span></div></div>
-  <div id="mapCard" class="card"></div>
+  <div id="leftCol"><div id="mapCard" class="card"></div><div id="stats" class="card"></div></div>
   <div class="panel card">
     <div class="row" style="justify-content:space-between"><h2>🔧 내 카트 정비</h2><span class="row" style="gap:8px;align-items:center"><button class="stBtn" data-study="1">📒 개념 공부</button><span class="coin" id="coinTxt">🪙 0</span></span></div><span class="round" id="roundTxt" style="margin-top:-6px"></span><span class="round" id="missionTxt" style="margin-top:-4px;color:#b06a00"></span>
     <div id="circRow" class="circ"></div><div id="classParts"></div>
     <div id="slots" style="display:grid;gap:9px"></div><div id="wearRow"></div>
     <div class="go row" style="flex-wrap:nowrap"><button class="big" id="goShop" style="width:auto;background:#fff">🛒 상점</button><button class="big" id="goTest" style="width:auto;background:#fff">🛣️ 시험 주행</button><button class="big" id="goRace">🏁 레이스 출발!</button></div>
   </div>
-  <div id="stats" class="card"></div>
 </section>
 
 <!-- ===== 모달 (문제·부품 선택) ===== -->
@@ -144,10 +147,12 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
 .choices button.ok{background:#c8f2d8}.choices button.no{background:#ffd2cc}
 .hint{display:block;font-size:.8em;font-weight:700;color:#b06a00;margin-top:4px}
 .ex{margin-top:14px;padding:12px 14px;border-radius:14px;border:3px dashed var(--line);background:#fff;font-size:16px}
-.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:8px}
-.opt{display:grid;gap:6px;padding:12px;text-align:left;align-content:start}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:6px}
+.ptabs{display:flex;flex-wrap:wrap;gap:5px;margin:-6px 0 6px}.ptabs button{font-size:13px;padding:4px 9px;border-radius:99px}.ptabs button[aria-pressed=true]{background:var(--yel)}
+.cdet{margin-top:8px}.cdet summary{cursor:pointer;font-weight:700;color:#1f55b8;padding:4px 0}
+.opt{display:grid;gap:4px;padding:10px;text-align:left;align-content:start}
 .opt .on2{font-family:Jua;font-size:19px}
-.opt .d{font-size:13.5px;line-height:1.45;color:#5a3c2a}
+.opt .d{font-size:12.5px;line-height:1.4;color:#5a3c2a}
 .opt .fx{font-size:13px;font-weight:700}
 .opt .fx .p{color:#1d8a50}.opt .fx .m2{color:#d23a2e}
 .opt[aria-pressed=true]{background:var(--yel)}
@@ -253,12 +258,12 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
 #spec{pointer-events:none}#spec .box{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);pointer-events:auto;padding:12px 18px;display:flex;gap:14px;align-items:center;font-weight:900}
 #spec .rk2{position:absolute;right:14px;top:64px;width:260px;padding:10px 12px;font-size:14px;max-height:70vh;overflow:auto}
 #spec .rk2 div{display:flex;justify-content:space-between;border-bottom:1px dashed #e3d3bd;padding:2px 0}
-#helpT{position:fixed;right:12px;bottom:10px;z-index:30;font-size:13px;padding:5px 12px;box-shadow:0 3px 0 var(--line);opacity:.85}
+#helpT{position:fixed;right:14px;top:18px;z-index:30;font-size:13px;padding:5px 12px;box-shadow:0 3px 0 var(--line);opacity:.85}
 </style>
 <div id="netbar"></div>
 <section id="study"><div class="card" id="studyBox"></div></section>
 <section id="spec" class="scr"><div class="box card">👀 관전 중이에요 · 다음 판에 참가하려면 준비 완료를 눌러요 <button id="specGarage">🔧 정비소에서 문제 풀기</button> <button class="stBtn" data-study="1">📒 개념 공부</button></div><div class="rk2 card" id="specRank"></div></section>
-<button id="musicBtn" style="position:fixed;right:110px;bottom:10px;z-index:30;font-size:13px;padding:5px 12px;box-shadow:0 3px 0 var(--line);opacity:.9">🔊 음악 켬</button>
+<button id="musicBtn" style="position:fixed;right:112px;top:18px;z-index:30;font-size:13px;padding:5px 12px;box-shadow:0 3px 0 var(--line);opacity:.9">🔊 음악 켬</button>
 <button id="readyFab"><span>✅ 준비 완료!</span><small>⏰ <b id="readyFabT"></b> 뒤 출발 · 정비를 마쳤으면 눌러요</small></button>
 <a id="helpT" class="jua" href="teacher.html" style="text-decoration:none;color:var(--ink);background:#fff;border:3px solid var(--line);border-radius:12px">👩‍🏫 선생님</a>
 
@@ -2404,7 +2409,9 @@ function openGarage() {
   if (R.test) { R.test = null; R.laps = 0; }
   G.tried = {}; refreshGarageKart(); renderGarage(); setState('garage');
 }
-function bossSay(html) { $('#bossSay').innerHTML = html; }
+function bossSay(html) { $('#bossSay').innerHTML = html; requestAnimationFrame(fitLeftCol); }
+function fitLeftCol() { const t = $('#garage .top'), lc = $('#leftCol'); if (!t || !lc || !t.offsetHeight) return; lc.style.top = Math.round(t.getBoundingClientRect().bottom + 8) + 'px'; }
+addEventListener('resize', () => requestAnimationFrame(fitLeftCol));
 function renderGarage() {
   $('#hedgeImg').src = IMG.hedgehog_shop;
   const locked = lockedTotal(), total = SLOT_ORDER.reduce((n, s) => n + PARTS[s].opts.length, 0);
@@ -2418,9 +2425,9 @@ function renderGarage() {
     const P = PARTS[s], cur = optOf(s, G.parts[s]);
     const on = slotOpenN(s), all = P.opts.length;
     const st = on === all ? '<span class="st open">✅ 모두 열림</span>' : `<span class="st lock">🔓 ${on}/${all} 열림</span>`;
-    return `<button class="slot" data-s="${s}"><span class="ic">${P.ic}</span><span><span class="nm">${P.name}${G.up[s] ? ` <span class="stars">${'★'.repeat(G.up[s])}</span>` : ''}</span> ${st}<br><span class="pt">${cur.name}${WEAR_SLOTS.includes(s) && (G.wear[s] || 0) >= 30 ? ` · <b style="color:${condOf(s) <= 30 ? '#d23a2e' : '#b06a00'}">🔧${condOf(s)}%</b>` : ''}</span></span></button>`;
+    return `<button class="slot" data-s="${s}"><span class="ic">${P.ic}</span><span class="sl1"><span class="nm">${P.name}${G.up[s] ? ` <span class="stars">${'★'.repeat(G.up[s])}</span>` : ''}</span> ${st}<br><span class="pt">${cur.name}${WEAR_SLOTS.includes(s) && (G.wear[s] || 0) >= 30 ? ` · <b style="color:${condOf(s) <= 30 ? '#d23a2e' : '#b06a00'}">🔧${condOf(s)}%</b>` : ''}</span></span></button>`;
   }).join('');
-  renderCirc(); renderStats(); renderMapCard(); $('#wearRow').innerHTML = wearRowHTML(); if (G.online) netGarageUI(); $('#classParts').innerHTML = G.online ? classPartsHTML() : '';
+  renderCirc(); renderStats(); renderMapCard(); $('#wearRow').innerHTML = wearRowHTML(); if (G.online) netGarageUI(); requestAnimationFrame(fitLeftCol); $('#classParts').innerHTML = G.online ? classPartsHTML() : '';
 }
 function curCircuit() { return G.online ? (NET.state.circuit || 0) : G.circuit; }
 function renderCirc() {
@@ -2654,8 +2661,11 @@ function openPartPicker(slot) {
   G.modalKey = null;
   const P = PARTS[slot]; const sign = v => v.includes('+') ? `<span class="p">▲${v.length > 1 ? '▲' : ''}</span>` : v.includes('-') ? `<span class="m2">▼${v.length > 1 ? '▼' : ''}</span>` : '—';
   let sel = G.parts[slot];
-  openModal(`<h3>${P.ic} ${P.name} 고르기</h3>${conceptHTML(slot)}${slot === 'power' ? engineAnimHTML() : ''}<div id="setMsg"></div><p style="margin:2px 0 6px">부품에 마우스를 올리면 왼쪽 아래 성능 막대에 미리 보여요.</p>
+  openModal(`<div class="ptabs">${SLOT_ORDER.map(sl => `<button data-ps="${sl}" aria-pressed="${sl === slot}">${PARTS[sl].ic} ${PARTS[sl].name.replace(' 장치', '').replace('·보조', '')}</button>`).join('')}</div>
+    <div class="row" style="justify-content:space-between;align-items:center;margin:4px 0 2px"><h3 style="margin:0">${P.ic} ${P.name} 고르기</h3><span class="small2">누르면 바로 달려요 · 마우스를 올리면 성능 미리 보기</span></div>
     <div class="opts" id="opts">${P.opts.map(o => { const open = isOpen(slot, o.id); return `<button class="opt ${open ? '' : 'locked'}" data-id="${o.id}" aria-pressed="${o.id === sel}"><span class="on2">${open ? '' : '🔒 '}${o.name}${o.basic ? ' <small style="font-size:13px">(기본)</small>' : ''}</span><span class="d">${/</.test(o.d) ? o.d : gl(o.d)}</span><span class="fx">${o.fx.map(([n, v]) => `${n} ${sign(v)}`).join(' · ')}</span>${open ? '' : `<span class="unl">${unlockLabel(slot, o.id)}</span>`}</button>`; }).join('')}</div>
+    <div id="setMsg"></div>
+    <details class="cdet"><summary>📒 ${P.name} 개념 설명 보기${slot === 'power' ? ' · ⚙️ 4행정 엔진 움직이는 그림' : ''}</summary>${conceptHTML(slot)}${slot === 'power' ? engineAnimHTML() : ''}</details>
     <p class="small2" id="pickMsg" style="margin:8px 0 0">🔒 잠긴 부품은 ① 개념 문제 → ② 원리 퍼즐 → ③ 서킷 미션을 해내면 열려요. 한 판에 한 단계씩! · 🪙 ${G.coins}</p>
     <div class="mfoot"><button class="big" id="mclose">달기 완료</button></div>`);
   $('#garage').classList.add('on');
@@ -2672,6 +2682,7 @@ function openPartPicker(slot) {
   opts.onmouseover = e => { const b = e.target.closest('.opt'); if (!b) return; renderStats({ ...G.parts, [slot]: b.dataset.id }); };
   opts.onmouseleave = () => renderStats();
   $('#mclose').onclick = closeModal; startEngineAnim();
+  $('#mbox').querySelector('.ptabs').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.ps !== slot) openPartPicker(b.dataset.ps); };
 }
 $('#goRace').onclick = () => { saveProfile(); if (G.online) netReady(); else startRace(); };
 $('#goShop').onclick = () => openShop('color');
@@ -3125,7 +3136,7 @@ openTitle(); resize(); requestAnimationFrame(loop);
 <script>
 // 새 버전 알림: version.json 번호가 이 화면 번호와 다르면 새로고침 안내 (레이스 중에는 끝난 뒤에 보여요)
 (function () {
-  var KEY = 'index', V = 'fd899257dd', shown = false;
+  var KEY = 'index', V = '0895a03265', shown = false;
   function busy() { var g = window.__G; return !!(g && /^(race|paused|spectate)$/.test(g.state)); }
   function check() {
     if (shown || !/^https?:/.test(location.protocol)) return;
