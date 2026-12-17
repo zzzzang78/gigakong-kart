@@ -169,11 +169,15 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
 .stBtn{padding:6px 12px;font-size:15px;background:#e8f4ff}
 .rk td:last-child{white-space:nowrap}
 .pl{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px}.pl .pt{font:700 11px "Noto Sans KR",sans-serif;background:#fff3c4;border-radius:6px;padding:0 4px;white-space:nowrap}.pl .pt.b{background:#eee;color:#888}
-#classParts .cp{margin-top:8px;background:#fff;border:3px solid var(--line);border-radius:12px;padding:6px 10px;font-size:13px;display:grid;gap:2px}
-#classParts .cp div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#classParts em{font-style:normal;font-weight:900;min-width:70px}#classParts i{font-style:normal;font-weight:900;color:#d2691e}
+.cpBtn{width:100%;font-size:13.5px;padding:5px 10px;border-radius:10px;background:#f3f8ff}
+#goRace.readyNow{background:#2fb36d!important;color:#fff!important;animation:readyPulse .8s infinite alternate}@keyframes readyPulse{to{transform:scale(1.04);box-shadow:0 0 0 6px rgba(47,179,109,.35),0 4px 0 var(--line)}}
+.cpm .cp{margin-top:8px;background:#fff;border:3px solid var(--line);border-radius:12px;padding:6px 10px;font-size:13px;display:grid;gap:2px}
+.cpm .cp div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.cpm em{font-style:normal;font-weight:900;min-width:70px}.cpm i{font-style:normal;font-weight:900;color:#d2691e}
 #readyFab{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:40;display:none;flex-direction:column;align-items:center;gap:2px;padding:14px 46px 12px;font:400 34px Jua,sans-serif;background:#3ccf6e;color:#fff;border:5px solid var(--line);border-radius:24px;box-shadow:0 7px 0 var(--line);cursor:pointer;animation:fabPulse 1s ease-in-out infinite}
+#readyFab.big5{top:50%;bottom:auto;transform:translate(-50%,-50%);font-size:56px;padding:26px 70px 22px;z-index:60;box-shadow:0 0 0 9999px rgba(40,24,14,.45),0 8px 0 var(--line)}#readyFab.big5 small{font-size:20px}
 #readyFab small{font:800 15px "Noto Sans KR",sans-serif;color:#eafff0}
 @keyframes fabPulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.06)}}
+#readyFab.big5{animation:fabPulse5 .5s ease-in-out infinite}@keyframes fabPulse5{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.07)}}
 .unl{margin-top:4px;font-weight:900;font-size:13px;padding:4px 8px;border-radius:99px;border:2px solid var(--line);background:#fff3c4;text-align:center}.unl.pend{background:var(--red);color:#fff}
 .opt:disabled{background:#eee}
 .concept{background:#eef6ff;border:3px solid var(--line);border-radius:14px;padding:9px 13px;font-size:15px;display:grid;gap:2px;margin:6px 0 4px}.concept .ct{font-family:Jua;font-weight:400;font-size:18px}.concept b{color:#1f55b8}
@@ -250,9 +254,9 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
 
 <!-- ===== 온라인 상태 띠 / 관전 ===== -->
 <style>
-#netbar{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:12;display:none;padding:8px 18px;border:3px solid var(--line);border-radius:99px;background:#fffaf0;font:900 16px "Noto Sans KR";box-shadow:0 4px 0 var(--line);white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+#netbar{position:fixed;left:calc(50% - 110px);top:10px;transform:translateX(-50%);max-width:calc(100% - 260px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:12;display:none;padding:8px 18px;border:3px solid var(--line);border-radius:99px;background:#fffaf0;font:900 16px "Noto Sans KR";box-shadow:0 4px 0 var(--line);white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 #netbar.cd{background:var(--yel);font-size:19px;animation:pulse 1s infinite alternate}
-@keyframes pulse{to{transform:translateX(-50%) scale(1.04)}}
+@keyframes pulse{to{transform:translateX(-50%) scale(1.03)}}
 #garage .top{top:64px}#garage .panel{top:64px}
 #hud #qbox{top:62px}#hud #qlock{top:64px}
 #spec{pointer-events:none}#spec .box{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);pointer-events:auto;padding:12px 18px;display:flex;gap:14px;align-items:center;font-weight:900}
@@ -264,7 +268,7 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
 <section id="study"><div class="card" id="studyBox"></div></section>
 <section id="spec" class="scr"><div class="box card">👀 관전 중이에요 · 다음 판에 참가하려면 준비 완료를 눌러요 <button id="specGarage">🔧 정비소에서 문제 풀기</button> <button class="stBtn" data-study="1">📒 개념 공부</button></div><div class="rk2 card" id="specRank"></div></section>
 <button id="musicBtn" style="position:fixed;right:112px;top:18px;z-index:30;font-size:13px;padding:5px 12px;box-shadow:0 3px 0 var(--line);opacity:.9">🔊 음악 켬</button>
-<button id="readyFab"><span>✅ 준비 완료!</span><small>⏰ <b id="readyFabT"></b> 뒤 출발 · 정비를 마쳤으면 눌러요</small></button>
+<button id="readyFab"><span>✅ 준비 완료!</span><small>⏰ <b id="readyFabT"></b> 뒤 출발! 지금 눌러야 같이 달려요</small></button>
 <a id="helpT" class="jua" href="teacher.html" style="text-decoration:none;color:var(--ink);background:#fff;border:3px solid var(--line);border-radius:12px">👩‍🏫 선생님</a>
 
 <!-- ===== 결과 ===== -->
@@ -2427,7 +2431,7 @@ function renderGarage() {
     const st = on === all ? '<span class="st open">✅ 모두 열림</span>' : `<span class="st lock">🔓 ${on}/${all} 열림</span>`;
     return `<button class="slot" data-s="${s}"><span class="ic">${P.ic}</span><span class="sl1"><span class="nm">${P.name}${G.up[s] ? ` <span class="stars">${'★'.repeat(G.up[s])}</span>` : ''}</span> ${st}<br><span class="pt">${cur.name}${WEAR_SLOTS.includes(s) && (G.wear[s] || 0) >= 30 ? ` · <b style="color:${condOf(s) <= 30 ? '#d23a2e' : '#b06a00'}">🔧${condOf(s)}%</b>` : ''}</span></span></button>`;
   }).join('');
-  renderCirc(); renderStats(); renderMapCard(); $('#wearRow').innerHTML = wearRowHTML(); if (G.online) netGarageUI(); requestAnimationFrame(fitLeftCol); $('#classParts').innerHTML = G.online ? classPartsHTML() : '';
+  renderCirc(); renderStats(); renderMapCard(); $('#wearRow').innerHTML = wearRowHTML(); if (G.online) netGarageUI(); requestAnimationFrame(fitLeftCol); $('#classParts').innerHTML = G.online ? classPartsBtn() : '';
 }
 function curCircuit() { return G.online ? (NET.state.circuit || 0) : G.circuit; }
 function renderCirc() {
@@ -2684,12 +2688,12 @@ function openPartPicker(slot) {
   $('#mclose').onclick = closeModal; startEngineAnim();
   $('#mbox').querySelector('.ptabs').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.ps !== slot) openPartPicker(b.dataset.ps); };
 }
-$('#goRace').onclick = () => { saveProfile(); if (G.online) netReady(); else startRace(); };
+$('#goRace').onclick = () => { $('#goRace').classList.remove('readyNow'); saveProfile(); if (G.online) netReady(); else startRace(); };
 $('#goShop').onclick = () => openShop('color');
 $('#goTest').onclick = e => { e.currentTarget.blur(); startTest(); };
 $('#testQuit').onclick = e => { e.currentTarget.blur(); openGarage(); };
 $('#wearRow').addEventListener('click', e => { const b = e.target.closest('.wchip'); if (b) openRepair(b.dataset.w); });
-$('#readyFab').onclick = e => { e.currentTarget.blur(); $('#readyFab').style.display = 'none'; $('#goRace').click(); };
+$('#readyFab').onclick = e => { e.currentTarget.blur(); $('#readyFab').style.display = 'none'; $('#modal').classList.remove('on'); closeStudy(); if (G.state === 'modal') G.state = 'garage'; $('#goRace').click(); };
 $('#lineBack').onclick = e => { e.currentTarget.blur(); netUnready(); };
 document.addEventListener('click', e => { const b = e.target.closest('.stBtn'); if (b) openStudy(b.dataset.study && b.dataset.study !== '1' ? b.dataset.study : null); });
 let shopPending = null;
@@ -2795,9 +2799,10 @@ function showResult() {
       <h3 style="font-size:22px;margin:4px 0 8px">🔧 고슴도치 사장님의 정비 분석</h3>
       ${tips.map(t => `<div class="tip ${t.good ? 'good' : ''}"><span class="i">${t.i}</span><span><b>${t.b}</b><br>${t.t}</span></div>`).join('')}
       ${S.wrong.length ? `<details class="wrong"><summary>❌ 틀린 문제 다시 보기 (${S.wrong.length}개)</summary><ul>${S.wrong.map(q => `<li>${gl(q.q)}<br>→ <b>${esc(q.a)}</b> · ${gl(q.ex)}</li>`).join('')}</ul></details>` : ''}
-      ${G.online ? `<div class="row" style="margin-top:14px;justify-content:flex-end"><span class="jua" style="font-size:18px;padding:10px 16px;background:#fff7d6;border:3px solid var(--line);border-radius:14px">⏳ 순위를 확인해요! 선생님이 신호하면 다 같이 정비소로 가요</span><button class="stBtn" data-study="1">📒 기다리는 동안 개념 공부</button></div>` : `<div class="row" style="margin-top:14px;justify-content:flex-end"><button id="again2">처음 화면</button><button class="big" id="again">🔧 다시 정비하러 가기</button></div>`}
+      ${G.online ? `<div class="row" style="margin-top:14px;justify-content:flex-end"><span class="jua" style="font-size:18px;padding:10px 16px;background:#fff7d6;border:3px solid var(--line);border-radius:14px">⏳ 순위를 확인해요! 선생님이 신호하면 다 같이 정비소로 가요</span><button class="stBtn" data-study="1">📒 기다리는 동안 개념 공부</button><button class="big" id="resGarage" style="width:auto">🔧 먼저 정비소로 가기</button></div>` : `<div class="row" style="margin-top:14px;justify-content:flex-end"><button id="again2">처음 화면</button><button class="big" id="again">🔧 다시 정비하러 가기</button></div>`}
     </div>`;
   if ($('#again')) { $('#again').onclick = openGarage; $('#again2').onclick = openTitle; }
+  if ($('#resGarage')) $('#resGarage').onclick = () => { clearInterval(resultLiveT); openGarage(); toast('🔧 먼저 정비소에 왔어요! 다음 판을 준비해요', '#c8f2d8'); };
   setState('result'); resultLive();
 }
 
@@ -2869,6 +2874,8 @@ function partsLine(parts) {
 }
 let partsSyncT = 0;
 function syncMyParts() { if (!G.online || !NET.room || !NET.uid) return; clearTimeout(partsSyncT); partsSyncT = setTimeout(() => { try { NET.room.child('players/' + NET.uid).update({ parts: G.parts, best: G.best || {}, medals: medalCount() }); } catch (e) {} }, 600); }
+function classPartsBtn() { const n = Object.values(NET.players || {}).filter(p => p.online !== false && p.parts).length; return n >= 2 ? `<button id="cpBtn" class="cpBtn">👥 우리 반 친구들은 어떤 부품을 달았을까? (${n}명) 보기</button>` : ''; }
+document.addEventListener('click', e => { if (e.target.closest('#cpBtn')) openModal(`<h3>👥 우리 반 부품 통계</h3><p class="small2" style="margin:0 0 6px">친구들이 지금 달고 있는 부품이에요. 숫자는 그 부품을 단 친구 수예요.</p><div class="cpm">${classPartsHTML()}</div><div class="mfoot"><button class="big" id="cpClose">닫기</button></div>`), $('#cpClose').onclick = closeModal; });
 function classPartsHTML() {
   const ps = Object.values(NET.players || {}).filter(p => p.online !== false && p.parts);
   if (ps.length < 2) return '';
@@ -2911,7 +2918,7 @@ function netJoin(code) {
     NET.players = s.val() || {};
     if (G.online && NET.joinedOK && !NET.players[NET.uid]) return kicked();
     if (NET.players[NET.uid]) NET.joinedOK = true;
-    syncRemotes(); netGarageUI(); if (G.state === 'garage') $('#classParts').innerHTML = classPartsHTML();
+    syncRemotes(); netGarageUI(); if (G.state === 'garage') $('#classParts').innerHTML = classPartsBtn();
   });
   on(room.child('pos'), 'value', s => onPos(s.val() || {}));
   on(room.child('fx'), 'child_added', s => onFx(s.key, s.val()));
@@ -2955,18 +2962,20 @@ function netGarageUI() {
     bar.textContent = R.started ? `🏁 우리 반 레이스 · ${R.karts.length}명이 함께 달려요` : `🚦 출발까지 ${fmtS(cd)} · 출발선에 ${readyN}명 모였어요`;
     if (R.started) { bar.style.display = 'none'; return; }
   } else if (st.phase === 'countdown' || (st.phase === 'race' && cd > 0)) {
-    bar.classList.add('cd'); bar.textContent = `⏰ ${fmtS(cd)} 뒤 「${CIRCUITS[st.circuit || 0].name}」 레이싱이 시작됩니다! 정비를 마치고 [준비 완료]를 누르세요 · 준비 ${readyN}/${onlineN}`;
-    btn.disabled = false; btn.textContent = '✅ 준비 완료!';
-    fabOn = G.state === 'garage'; $('#readyFabT').textContent = fmtS(cd);
+    bar.classList.add('cd'); bar.textContent = `⏰ ${fmtS(cd)} 뒤 출발! 「${CIRCUITS[st.circuit || 0].name}」 · 정비를 마치고 오른쪽 아래 [준비 완료] · 준비 ${readyN}/${onlineN}명`;
+    btn.disabled = false; btn.innerHTML = `✅ 준비 완료! <small style="font-size:.7em">⏰${fmtS(cd)}</small>`; btn.classList.add('readyNow');
+    // 5초 남으면 화면 가운데에 큰 준비 버튼 (부품 창·상점이 열려 있어도)
+    fabOn = cd <= 5 && cd > 0 && (G.state === 'garage' || G.state === 'modal'); $('#readyFabT').textContent = cd + '초';
+    if (fabOn && NET.lastCd !== cd) { NET.lastCd = cd; sfx.tick(); }
   } else if (st.phase === 'race') {
     bar.textContent = '🏁 레이스 진행 중이에요 · 정비하면서 다음 판을 기다려요';
-    btn.disabled = true; btn.textContent = '⏳ 레이스 진행 중';
+    btn.disabled = true; btn.textContent = '⏳ 레이스 진행 중'; btn.classList.remove('readyNow');
   } else {
-    bar.textContent = `🟢 ${NET.code}번 방 · 대기실 ${onlineN}명 · 선생님이 시작하면 알려 줄게요 · 기다리는 동안 📒 개념 공부!`;
-    btn.disabled = true; btn.textContent = '⏳ 선생님을 기다려요';
+    bar.textContent = `🟢 ${NET.code}번 방 · ${onlineN}명 모였어요 · 선생님이 시작하면 알려 줄게요`;
+    btn.disabled = true; btn.textContent = '⏳ 선생님을 기다려요'; btn.classList.remove('readyNow');
   }
   if (G.state !== 'title' && G.state !== 'result') bar.style.display = 'block';
-  $('#readyFab').style.display = fabOn ? 'flex' : 'none';
+  const fb = $('#readyFab'); fb.style.display = fabOn ? 'flex' : 'none'; fb.classList.toggle('big5', fabOn);
 }
 
 // ---------- 준비 완료 → 출발선 ----------
@@ -3136,7 +3145,7 @@ openTitle(); resize(); requestAnimationFrame(loop);
 <script>
 // 새 버전 알림: version.json 번호가 이 화면 번호와 다르면 새로고침 안내 (레이스 중에는 끝난 뒤에 보여요)
 (function () {
-  var KEY = 'index', V = '0895a03265', shown = false;
+  var KEY = 'index', V = '6b55eb1973', shown = false;
   function busy() { var g = window.__G; return !!(g && /^(race|paused|spectate)$/.test(g.state)); }
   function check() {
     if (shown || !/^https?:/.test(location.protocol)) return;
