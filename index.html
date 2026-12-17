@@ -728,10 +728,12 @@ const profKey = () => `p_${G.ban}_${G.nick}`;
 function loadProfile() {
   const p = store.get(profKey(), null) || {};
   G.coins = p.coins || 0; G.owned = p.owned || []; G.look = p.look || {}; G.up = p.up || {}; G.unlocked = p.unlockedParts || {}; G.prog = p.prog || {}; G.raceN = p.raceN || 0; G.freeTries = p.freeTries == null ? 3 : p.freeTries;
+  // 2026-12-17: 부품 열기가 쉬웠던 때 연 부품은 한 번 되돌려요 (3단계 열기로 다시 도전)
+  if ((p.econ || 0) < 2) { const old = Object.keys(G.unlocked).filter(k => !(G.prog[k] && G.prog[k].s >= 3)); if (old.length) { old.forEach(k => delete G.unlocked[k]); G.freeTries = Math.max(G.freeTries, 3); G.resetNote = true; } }
   if (p.parts) G.parts = Object.assign({ power: 'gas', trans: 'same', steer: 'basic', brake: 'drum', susp: 'leaf' }, p.parts);
   for (const sl of SLOT_ORDER) if (!optOf(sl, G.parts[sl]) || !isOpen(sl, G.parts[sl])) G.parts[sl] = PARTS[sl].opts.find(o => o.basic).id;
 }
-function saveProfile() { if (G.nick) store.set(profKey(), { coins: G.coins, owned: G.owned, look: G.look, up: G.up, unlockedParts: G.unlocked, prog: G.prog, raceN: G.raceN, freeTries: G.freeTries, parts: G.parts }); }
+function saveProfile() { if (G.nick) store.set(profKey(), { coins: G.coins, owned: G.owned, look: G.look, up: G.up, unlockedParts: G.unlocked, prog: G.prog, raceN: G.raceN, freeTries: G.freeTries, parts: G.parts, econ: 2 }); }
 function addCoins(n) { G.coins += n; saveProfile(); }
 
 // ================= Three.js 기본 =================
@@ -1629,7 +1631,8 @@ function bossSay(html) { $('#bossSay').innerHTML = html; }
 function renderGarage() {
   $('#hedgeImg').src = IMG.hedgehog_shop;
   const locked = lockedTotal(), total = SLOT_ORDER.reduce((n, s) => n + PARTS[s].opts.length, 0);
-  if (G.round === 1) bossSay(BOSS_LINES[0]);
+  if (G.resetNote) { G.resetNote = false; bossSay('🔧 정비소 규칙이 바뀌었어! 이제 부품은 <b style="display:inline;font-size:inherit">① 개념 문제 → ② 원리 퍼즐 → ③ 레이스 미션</b>을 해내야 열려. 예전에 연 부품은 다시 잠겼으니 처음부터 도전해 봐! (무료 도전 3번)'); }
+  else if (G.round === 1) bossSay(BOSS_LINES[0]);
   else if (G.lastRace && G.lastRace.tipHTML) bossSay(G.lastRace.tipHTML);
   else bossSay(BOSS_LINES[1]);
   $('#roundTxt').textContent = `${G.round}번째 정비 · 열린 부품 ${total - locked}/${total} · ${G.freeTries > 0 ? `무료 도전 ${G.freeTries}번 남음` : `도전 1번에 🪙${TRY_COST}`}`; $('#coinTxt').textContent = `🪙 ${G.coins}`; saveProfile();
@@ -2283,7 +2286,7 @@ openTitle(); resize(); requestAnimationFrame(loop);
 <script>
 // 새 버전 알림: version.json 번호가 이 화면 번호와 다르면 새로고침 안내 (레이스 중에는 끝난 뒤에 보여요)
 (function () {
-  var KEY = 'index', V = '7d9205af94', shown = false;
+  var KEY = 'index', V = 'b877e8c2b5', shown = false;
   function busy() { var g = window.__G; return !!(g && /^(race|paused|spectate)$/.test(g.state)); }
   function check() {
     if (shown || !/^https?:/.test(location.protocol)) return;
