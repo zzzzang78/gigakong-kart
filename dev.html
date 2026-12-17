@@ -84,6 +84,7 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
 .slot .pt{font-size:12.5px;color:#6b4a35}
 .slot .st{vertical-align:2px;font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;border:2px solid var(--line);white-space:nowrap}
 .st.lock{background:#ffe7a3}.st.open{background:#c8f2d8}.st.fail{background:#ffd2cc}
+@media (max-height:720px){#stats{font-size:12px;gap:1px 8px;padding:8px 12px}#stats .bar{height:9px}#mapCard{top:100px;font-size:12px;gap:2px}#garage .bub{font-size:13px;padding:6px 12px}#garage .top img{height:70px}}
 #mapCard{position:absolute;left:18px;top:122px;width:min(430px,calc(100% - 620px));padding:9px 13px;font-size:13px;display:flex;flex-direction:column;gap:4px}
 #mapCard .mh{display:flex;justify-content:space-between;align-items:center}#mapCard .mh b{font:400 18px Jua,sans-serif}
 .stars2{color:#ffb400;font-size:20px;letter-spacing:1px;text-shadow:0 1px 0 #4a2c1a}
@@ -750,7 +751,7 @@ const PARTS = {
 const DEF_PARTS = { power: 'gas', trans: 'same', steer: 'basic', brake: 'drum', susp: 'leaf', tire: 'normal', drive: 'fwd', safety: 'belt' };
 // 타이어 접지력(마찰): 노면마다 달라요 (1 = 보통)
 const TIRE_GRIP = {
-  normal: { dry: 1, wet: 0.78, snow: 0.5, dirt: 0.85 },
+  normal: { dry: 1, wet: 0.8, snow: 0.6, dirt: 0.85 },
   snow: { dry: 0.93, wet: 0.9, snow: 0.95, dirt: 0.86 },
   offroad: { dry: 0.9, wet: 0.8, snow: 0.72, dirt: 1.08 },
   slick: { dry: 1.13, wet: 0.52, snow: 0.34, dirt: 0.6 },
@@ -1516,7 +1517,7 @@ function scAt(x, z) {
 }
 function surfTop(cls, gr, s) {
   if (cls === 'dirt') return s.dirt * (0.55 + 0.45 * gr);
-  if (cls === 'snow') return 0.28 + 0.72 * gr;
+  if (cls === 'snow') return 0.45 + 0.55 * gr;
   if (cls === 'wet') return 0.45 + 0.55 * gr;
   return 1 + 0.6 * (gr - 1);
 }
@@ -2135,6 +2136,7 @@ function bestFor(ci, up = {}) {
   }
   return BEST[key] = { p, t };
 }
+window.__est = { estLap: (p, ci) => estLap(calcStats(p, {}), trackGeo(ci)), bestFor: ci => bestFor(ci, {}), DEF_PARTS, TIRE_GRIP };
 const fmtT = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
 function fitStars(r) { return r >= 0.985 ? 5 : r >= 0.955 ? 4 : r >= 0.92 ? 3 : r >= 0.88 ? 2 : 1; }
 function mapFeatures(ci) {
