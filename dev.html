@@ -63,7 +63,7 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
       <div class="row"><button class="big" id="goOnline">🏁 우리 반 레이스 참가</button><button id="goGarage">🎮 혼자 연습하기</button></div>
       <label class="small2" style="display:flex;gap:6px;align-items:center;margin-top:6px;cursor:pointer"><input type="checkbox" id="liteChk" style="width:auto;padding:0"> 🐢 가볍게 모드 (렉이 심한 노트북용 · 나무·구름을 빼고 화질을 낮춰요)</label>
       <p id="joinMsg" style="color:#d23a2e;font-weight:700;margin:6px 0 0;min-height:1.2em"></p>
-      <p class="howto">운전 <kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> 또는 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · 드리프트 <kbd>Shift</kbd> · 부스터 <kbd>Space</kbd> · 아이템 <kbd>E</kbd> · 문제 <kbd>1</kbd>~<kbd>4</kbd></p>
+      <p class="howto">운전 <kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> 또는 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · 드리프트 <kbd>X</kbd>(또는 <kbd>Z</kbd>) · 부스터 <kbd>Space</kbd> · 아이템 <kbd>E</kbd> · 문제 <kbd>1</kbd>~<kbd>4</kbd></p>
     </div>
   </div>
 </section>
@@ -196,7 +196,7 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
   <div id="qlock"></div>
   <div id="qbox" class="card"><div class="qq" id="qq"></div><div class="choices" id="qc"></div><div id="qtime"><i></i></div></div>
   <div class="tr">
-    <div id="boostBox"><span>드리프트 게이지</span><div id="gauge"><i></i></div><div id="boosts"></div></div>
+    <div id="boostBox"><span>드리프트 게이지 <b style="font-size:.85em">X</b></span><div id="gauge"><i></i></div><div id="boosts"></div></div>
     <div class="itm s2" id="it1"><span class="k">Q 바꾸기</span></div>
     <div class="itm" id="it0"><span class="k">E 사용</span></div>
   </div>
@@ -221,6 +221,7 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
 <div id="netbar"></div>
 <section id="study"><div class="card" id="studyBox"></div></section>
 <section id="spec" class="scr"><div class="box card">👀 관전 중이에요 · 다음 판에 참가하려면 준비 완료를 눌러요 <button id="specGarage">🔧 정비소에서 문제 풀기</button> <button class="stBtn" data-study="1">📒 개념 공부</button></div><div class="rk2 card" id="specRank"></div></section>
+<button id="musicBtn" style="position:fixed;right:110px;bottom:10px;z-index:30;font-size:13px;padding:5px 12px;box-shadow:0 3px 0 var(--line);opacity:.9">🔊 음악 켬</button>
 <a id="helpT" class="jua" href="teacher.html" style="text-decoration:none;color:var(--ink);background:#fff;border:3px solid var(--line);border-radius:12px">👩‍🏫 선생님</a>
 
 <!-- ===== 결과 ===== -->
@@ -534,6 +535,66 @@ function beep(f = 660, d = 0.12, type = 'square', vol = 0.05) {
     o.start(); o.stop(AC.currentTime + d);
   } catch (e) {}
 }
+// ---------- 배경 음악 (직접 만든 신나는 칩튠, 웹 오디오로 실시간 연주) ----------
+const MUSIC = (() => {
+  const N = n => 440 * Math.pow(2, (n - 69) / 12); // MIDI 번호 → 주파수
+  // 노래: 한 마디 16칸. 0 = 쉼표. 코드 진행과 멜로디는 이 게임을 위해 새로 지은 것
+  const SONGS = {
+    race: { bpm: 152, vol: 0.9,
+      bass: [[45,0,57,0,45,0,57,45, 45,0,57,0,45,57,0,57],[41,0,53,0,41,0,53,41, 41,0,53,0,41,53,0,53],[48,0,60,0,48,0,60,48, 48,0,60,0,48,60,0,60],[43,0,55,0,43,0,55,43, 43,0,55,0,47,0,50,0]],
+      lead: [[76,0,79,81,0,79,76,0, 74,0,76,0,72,0,0,0],[72,0,74,76,0,77,76,0, 74,72,0,69,0,0,72,0],[79,0,81,83,0,84,83,0, 81,0,79,0,76,0,79,0],[81,0,79,0,76,74,0,76, 0,74,72,0,71,0,74,0],
+             [76,76,0,79,0,76,74,0, 72,0,74,76,0,72,0,0],[77,0,76,74,0,72,0,74, 0,76,0,72,69,0,0,0],[79,81,0,79,0,76,0,79, 81,0,84,0,83,81,0,79],[76,0,79,0,83,0,81,79, 0,76,74,0,71,0,74,0]],
+      arp: [[69,72,76,72],[65,69,72,69],[72,76,79,76],[67,71,74,71]], drums: true },
+    garage: { bpm: 108, vol: 0.6,
+      bass: [[48,0,0,0,55,0,0,0, 52,0,0,0,55,0,0,0],[45,0,0,0,52,0,0,0, 48,0,0,0,52,0,0,0],[41,0,0,0,48,0,0,0, 45,0,0,0,48,0,0,0],[43,0,0,0,50,0,0,0, 47,0,0,0,50,0,0,0]],
+      lead: [[72,0,0,76,0,0,79,0, 0,0,76,0,74,0,0,0],[72,0,0,69,0,0,72,0, 0,0,76,0,0,0,0,0],[77,0,0,76,0,0,74,0, 0,72,0,0,69,0,0,0],[71,0,0,72,0,74,0,0, 79,0,0,0,0,0,0,0]],
+      arp: [[60,64,67,64],[57,60,64,60],[53,57,60,57],[55,59,62,59]], drums: 'soft' },
+  };
+  let ctx = null, master = null, cur = null, step = 0, nextT = 0, timer = 0, noiseBuf = null;
+  let on = true; try { on = localStorage.getItem('gkMusic') !== '0'; } catch (e) {}
+  function init() {
+    if (ctx) return true;
+    try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); ctx = AC; } catch (e) { return false; }
+    master = ctx.createGain(); master.gain.value = 0.5; master.connect(ctx.destination);
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.2, ctx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    return true;
+  }
+  function tone(f, t, len, type, vol) {
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0008, t + len);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + len + 0.02);
+  }
+  function kick(t, v) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.15); o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.16); }
+  function hat(t, v, len) { const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noiseBuf; f.type = 'highpass'; f.frequency.value = 7000; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + len); s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + len + 0.01); }
+  function playStep(S, i, t) {
+    const sd = 60 / S.bpm / 4, bar = Math.floor(i / 16), k = i % 16, v = S.vol;
+    const b = S.bass[bar % S.bass.length][k]; if (b) tone(N(b), t, sd * 1.6, 'triangle', 0.22 * v);
+    const l = S.lead[bar % S.lead.length][k]; if (l) tone(N(l), t, sd * 1.8, 'square', 0.045 * v);
+    const a = S.arp[bar % S.arp.length]; if (S.drums === true || k % 2 === 0) tone(N(a[k % 4] + 12), t, sd * 0.9, 'square', 0.018 * v);
+    if (S.drums === true) { if (k % 4 === 0) kick(t, 0.5 * v); if (k % 2 === 1) hat(t, 0.05 * v, 0.03); if (k === 4 || k === 12) hat(t, 0.12 * v, 0.12); }
+    else if (S.drums === 'soft') { if (k === 0 || k === 8) kick(t, 0.25 * v); if (k % 4 === 2) hat(t, 0.025 * v, 0.03); }
+  }
+  function tick() {
+    if (!cur || !ctx) return;
+    const S = SONGS[cur], sd = 60 / S.bpm / 4, len = 16 * Math.max(S.bass.length, S.lead.length);
+    while (nextT < ctx.currentTime + 0.12) { playStep(S, step, nextT); step = (step + 1) % len; nextT += sd; }
+  }
+  function play(name) {
+    if (!on || !SONGS[name]) { stop(); cur = SONGS[name] ? name : null; return; }
+    if (cur === name && timer) return;
+    if (!init()) return;
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    stop(); cur = name; step = 0; nextT = ctx.currentTime + 0.08;
+    timer = setInterval(tick, 25);
+  }
+  function stop() { clearInterval(timer); timer = 0; }
+  function setOn(v) { on = v; try { localStorage.setItem('gkMusic', v ? '1' : '0'); } catch (e) {} const c = cur; if (v && c) { cur = null; play(c); } else stop(); renderBtn(); }
+  function renderBtn() { const b = document.getElementById('musicBtn'); if (b) b.textContent = on ? '🔊 음악 켬' : '🔇 음악 끔'; }
+  // 브라우저는 클릭이 있어야 소리를 낼 수 있어요 → 첫 클릭 때 시작
+  const wake = () => { if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {}); if (on && cur && !timer) { const c = cur; cur = null; play(c); } };
+  addEventListener('pointerdown', wake, true); addEventListener('keydown', wake, true);
+  return { play, stop, setOn, isOn: () => on, renderBtn };
+})();
 const sfx = {
   ok() { beep(784, .09); setTimeout(() => beep(1046, .14), 90); },
   no() { beep(220, .25, 'sawtooth', .04); },
@@ -667,10 +728,12 @@ const profKey = () => `p_${G.ban}_${G.nick}`;
 function loadProfile() {
   const p = store.get(profKey(), null) || {};
   G.coins = p.coins || 0; G.owned = p.owned || []; G.look = p.look || {}; G.up = p.up || {}; G.unlocked = p.unlockedParts || {}; G.prog = p.prog || {}; G.raceN = p.raceN || 0; G.freeTries = p.freeTries == null ? 3 : p.freeTries;
+  // 2026-12-17: 부품 열기가 쉬웠던 때 연 부품은 한 번 되돌려요 (3단계 열기로 다시 도전)
+  if ((p.econ || 0) < 2) { const old = Object.keys(G.unlocked).filter(k => !(G.prog[k] && G.prog[k].s >= 3)); if (old.length) { old.forEach(k => delete G.unlocked[k]); G.freeTries = Math.max(G.freeTries, 3); G.resetNote = true; } }
   if (p.parts) G.parts = Object.assign({ power: 'gas', trans: 'same', steer: 'basic', brake: 'drum', susp: 'leaf' }, p.parts);
   for (const sl of SLOT_ORDER) if (!optOf(sl, G.parts[sl]) || !isOpen(sl, G.parts[sl])) G.parts[sl] = PARTS[sl].opts.find(o => o.basic).id;
 }
-function saveProfile() { if (G.nick) store.set(profKey(), { coins: G.coins, owned: G.owned, look: G.look, up: G.up, unlockedParts: G.unlocked, prog: G.prog, raceN: G.raceN, freeTries: G.freeTries, parts: G.parts }); }
+function saveProfile() { if (G.nick) store.set(profKey(), { coins: G.coins, owned: G.owned, look: G.look, up: G.up, unlockedParts: G.unlocked, prog: G.prog, raceN: G.raceN, freeTries: G.freeTries, parts: G.parts, econ: 2 }); }
 function addCoins(n) { G.coins += n; saveProfile(); }
 
 // ================= Three.js 기본 =================
@@ -1132,7 +1195,7 @@ function startRace() {
   for (const k of R.karts) race.scene.remove(k.mesh);
   for (const o of R.oils) race.scene.remove(o.mesh); for (const r of R.rockets) race.scene.remove(r.mesh);
   if (TRACK.ci !== G.circuit) buildTrack(G.circuit);
-  Object.assign(R, { karts: [], oils: [], rockets: [], t: 0, started: false, done: false, endT: 0, online: false, remote: null });
+  Object.assign(R, { karts: [], oils: [], rockets: [], t: 0, started: false, done: false, endT: 0, online: false, remote: null }); dfxReset();
   const ch = CHARS[G.charIdx];
   const bots = shuffle(BOT_POOL.filter(b => b.name !== ch.name)).slice(0, 7);
   const grid = shuffle([0, 1, 2, 3, 4, 5, 6, 7]);
@@ -1212,11 +1275,23 @@ function physics(k, dt, input) {
   const spdF = clamp(k.v / 9, -1, 1);
   const heavy = s.psteer ? 0.12 : 0.38;
   let turn = s.steer * spdF * (1 - heavy * clamp(k.v / s.top, 0, 1.2));
+  const wasDrift = k.drifting;
   k.drifting = !!(input.drift && input.str && k.v > 14);
-  if (k.drifting) { turn *= 1.45; k.v -= 3 * dt; k.driftG += dt * (0.5 + (s.regen ? 0.3 : 0)); }
+  // 게이지는 실제 커브에서만 차요 (직선에서 좌우로 흔드는 꼼수 막기)
+  const curveK = TRACK.K[k.idx] || 0, inCurve = curveK > 0.14;
+  if (k.drifting) { turn *= 1.45; k.v -= 3 * dt; k.dT = (k.dT || 0) + dt; if (inCurve) k.driftG += dt * (0.5 + (s.regen ? 0.3 : 0)); }
+  else if (wasDrift) {
+    // 드리프트를 끝낼 때 미니 부스트 (오래 할수록 길게)
+    const t = k.dT || 0; if (t > 0.6 && k.boostT < 0.5) { k.boostT = t > 1.3 ? 0.5 : 0.28; if (k === R.me) center(t > 1.3 ? '🔥 미니 부스트!' : '💨 미니 부스트', 500); }
+    k.dT = 0;
+  }
+  if (!k.drifting) k.dT = 0;
   if (k.driftG >= 1) { k.driftG = 0; if (k.boosts < 2) { k.boosts++; if (k === R.me) toast('부스터 +1! (Space)', '#ffe08a'); } }
   k.h += turn * input.str * dt;
-  k.x += Math.sin(k.h) * k.v * dt; k.z += Math.cos(k.h) * k.v * dt;
+  // 미끄러짐: 실제로 가는 방향(mh)이 카트가 보는 방향(h)을 늦게 따라가요
+  if (k.mh == null || Math.abs(wrapA(k.h - k.mh)) > 1.2 || k.v < 2) k.mh = k.h;
+  k.mh += wrapA(k.h - k.mh) * Math.min(1, dt * (k.drifting ? 2.6 : 14));
+  k.x += Math.sin(k.mh) * k.v * dt; k.z += Math.cos(k.mh) * k.v * dt;
   // 트랙 정보 갱신
   const prevIdx = k.idx; k.idx = nearestIdx(k.x, k.z, k.idx);
   const info = trackInfo(k.x, k.z, k.idx);
@@ -1225,7 +1300,7 @@ function physics(k, dt, input) {
     const n = TRACK.NR[k.idx], push = info.lat - Math.sign(info.lat) * lim;
     k.x -= n.x * push; k.z -= n.z * push;
     const th = Math.atan2(TRACK.T[k.idx].x, TRACK.T[k.idx].z) + (k.v < 0 ? Math.PI : 0);
-    k.h += wrapA(th - k.h) * 0.25; k.v *= 0.6;
+    k.h += wrapA(th - k.h) * 0.25; k.mh = k.h; k.v *= 0.6;
     if (k.wallCD <= 0 && Math.abs(k.v) > 6) { k.wallCD = 0.8; if (k === R.me) { R.stat.walls++; sfx.hit(); } }
   }
   k.wallCD -= dt;
@@ -1245,7 +1320,8 @@ function physics(k, dt, input) {
   k.shieldT -= dt;
   // 모델
   const m = k.mesh; m.position.set(k.x, k.y, k.z);
-  m.rotation.y = k.h + (k.spinT > 0 ? k.spinT * 14 : 0) + (k.drifting ? 0.35 * input.str : 0);
+  m.rotation.y = k.h + (k.spinT > 0 ? k.spinT * 14 : 0) + (k.drifting ? 0.22 * input.str : 0);
+  if (k === R.me) { dfxTick(k, dt); if (!!k.drifting !== !!k.sndOn) { k.sndOn = k.drifting; dfxSound(k.drifting); } }
   m.rotation.x = lerp(m.rotation.x, -Math.atan(sl), Math.min(1, dt * 8));
   const bump = surf === 'dirt' && k.v > 4 ? Math.sin(R.t * 40 + k.x) * 0.12 * s.shake : 0;
   m.userData.body.position.y = bump; m.userData.body.rotation.z = bump * 0.4;
@@ -1315,6 +1391,65 @@ function botInput(k, dt) {
   const thr = k.v < lim ? 1 : 0, brk = k.v > lim + 4 ? 1 : 0;
   if (k.boosts > 0 && curv < 0.25 && Math.random() < dt * 0.5) useBoost(k);
   return { thr, brk, str: clamp(diff * 2.6, -1, 1), drift: false };
+}
+// ---------- 드리프트 효과: 타이어 자국·연기·끼익 소리 (내 카트만, 가볍게) ----------
+const DFX = { skid: null, smoke: null, si: 0, mi: 0, puffs: [], snd: null, d: new THREE.Object3D() };
+function dfxInit() {
+  if (DFX.skid) return;
+  const sg = new THREE.PlaneGeometry(0.45, 0.9).rotateX(-Math.PI / 2);
+  DFX.skid = new THREE.InstancedMesh(sg, new THREE.MeshBasicMaterial({ color: 0x222222, transparent: true, opacity: 0.45, depthWrite: false }), 240);
+  DFX.skid.count = 240; DFX.skid.frustumCulled = false;
+  DFX.smoke = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.45, 0), new THREE.MeshLambertMaterial({ color: 0xf2f2f2, transparent: true, opacity: 0.75 }), 40);
+  DFX.smoke.count = 40; DFX.smoke.frustumCulled = false;
+  DFX.d.scale.setScalar(0.0001); DFX.d.updateMatrix();
+  for (let i = 0; i < 240; i++) DFX.skid.setMatrixAt(i, DFX.d.matrix);
+  for (let i = 0; i < 40; i++) { DFX.smoke.setMatrixAt(i, DFX.d.matrix); DFX.puffs.push({ t: 9 }); }
+}
+function dfxReset() {
+  dfxInit(); race.scene.add(DFX.skid); race.scene.add(DFX.smoke);
+  DFX.d.scale.setScalar(0.0001); DFX.d.rotation.set(0, 0, 0); DFX.d.updateMatrix();
+  for (let i = 0; i < 240; i++) DFX.skid.setMatrixAt(i, DFX.d.matrix); DFX.skid.instanceMatrix.needsUpdate = true;
+  for (const p of DFX.puffs) p.t = 9; dfxSound(false);
+}
+function dfxSound(on) {
+  try {
+    if (on && !DFX.snd && AC && AC.state === 'running' && MUSIC.isOn !== undefined) {
+      const len = AC.sampleRate * 0.5, buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      const src = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+      src.buffer = buf; src.loop = true; f.type = 'bandpass'; f.frequency.value = 2300; f.Q.value = 6; g.gain.value = 0.0001;
+      g.gain.linearRampToValueAtTime(0.05, AC.currentTime + 0.08);
+      src.connect(f); f.connect(g); g.connect(AC.destination); src.start();
+      DFX.snd = { src, g };
+    } else if (!on && DFX.snd) { const s = DFX.snd; DFX.snd = null; s.g.gain.linearRampToValueAtTime(0.0001, AC.currentTime + 0.1); setTimeout(() => { try { s.src.stop(); } catch (e) {} }, 150); }
+  } catch (e) {}
+}
+function dfxTick(k, dt) {
+  if (!DFX.skid) return;
+  const d = DFX.d;
+  if (k.drifting && k.v > 8) {
+    k.skidT = (k.skidT || 0) + dt;
+    if (k.skidT > 0.03) {
+      k.skidT = 0;
+      for (const side of [-0.9, 0.9]) {
+        const fx = Math.sin(k.h), fz = Math.cos(k.h), rx = fz, rz = -fx;
+        d.position.set(k.x - fx * 1.1 + rx * side, k.y + 0.06, k.z - fz * 1.1 + rz * side);
+        d.rotation.set(0, k.mh != null ? k.mh : k.h, 0); d.scale.setScalar(1); d.updateMatrix();
+        DFX.skid.setMatrixAt(DFX.si, d.matrix); DFX.si = (DFX.si + 1) % 240;
+      }
+      DFX.skid.instanceMatrix.needsUpdate = true;
+      const p = DFX.puffs[DFX.mi]; DFX.mi = (DFX.mi + 1) % 40;
+      const side = Math.random() < 0.5 ? -0.9 : 0.9, fx = Math.sin(k.h), fz = Math.cos(k.h);
+      Object.assign(p, { t: 0, x: k.x - fx * 1.3 + fz * side, y: k.y + 0.4, z: k.z - fz * 1.3 - fx * side });
+    }
+  }
+  let any = false;
+  DFX.puffs.forEach((p, i) => {
+    if (p.t > 0.7) return; any = true; p.t += dt; p.y += dt * 1.2;
+    const sc = p.t > 0.7 ? 0.0001 : 0.6 + p.t * 2.2 * (1 - p.t / 0.7);
+    d.position.set(p.x, p.y, p.z); d.rotation.set(p.t * 3, p.t * 2, 0); d.scale.setScalar(sc); d.updateMatrix(); DFX.smoke.setMatrixAt(i, d.matrix);
+  });
+  if (any) DFX.smoke.instanceMatrix.needsUpdate = true;
 }
 function useBoost(k) { if (!k || k.boosts <= 0 || !R.started) return; k.boosts--; k.boostT = 1.1 * k.stats.boostMul; if (k === R.me) { sfx.item(); } }
 function swapItem() { const me = R.me; if (me.items.length > 1) { me.items.push(me.items.shift()); renderItems(); } }
@@ -1456,7 +1591,7 @@ function updateRace(dt) {
       if (k.isBot) { const gap = (k.prog - me.prog) / TRACK.L; k.rubber = clamp(1 - gap * 0.35, 0.86, 1.07); }
       else { k.skill = window.__auto ? 0.97 : 0.92; k.rubber = 1; }
       input = botInput(k, dt);
-    } else input = { thr: keys.ArrowUp || keys.KeyW ? 1 : 0, brk: keys.ArrowDown || keys.KeyS ? 1 : 0, str: (keys.ArrowLeft || keys.KeyA ? 1 : 0) - (keys.ArrowRight || keys.KeyD ? 1 : 0), drift: !!(keys.ShiftLeft || keys.ShiftRight) };
+    } else input = { thr: keys.ArrowUp || keys.KeyW ? 1 : 0, brk: keys.ArrowDown || keys.KeyS ? 1 : 0, str: (keys.ArrowLeft || keys.KeyA ? 1 : 0) - (keys.ArrowRight || keys.KeyD ? 1 : 0), drift: !!(keys.KeyX || keys.KeyZ || keys.ShiftLeft || keys.ShiftRight) };
     physics(k, dt, input);
     // 봇 문제·아이템
     if (k.isBot && R.started && !k.finished) {
@@ -1502,6 +1637,7 @@ function updateRace(dt) {
   hudSet('lap', me.finished ? '골인!' : `바퀴 ${clamp(me.c, 1, LAPS)}/${LAPS}`);
   if ((R.spdT = (R.spdT || 0) - dt) <= 0) { R.spdT = 0.1; hudSet('spd', `${Math.round(Math.abs(me.v) * 4)}<small> km/h</small>`); }
   hudStyle('#gauge i', 'width', Math.round(me.driftG * 50) * 2 + '%');
+  hudStyle('#gauge', 'borderColor', me.drifting ? ((me.dT || 0) > 1.3 ? '#ff3b2f' : (me.dT || 0) > 0.6 ? '#ff9a1f' : '#3d8bff') : '');
   hudSet('boosts', '🔥'.repeat(me.boosts) || ' ');
   hudSet('coinHud', `🪙 ${G.coins + R.stat.coinQ + R.stat.coinPick}`);
   if ((R.miniT = (R.miniT || 0) + 1) % 3 === 0) drawMini();
@@ -1522,7 +1658,8 @@ function updateRace(dt) {
 
 // ================= 화면 전환 =================
 function setState(s) {
-  G.state = s; if (s === 'race') closeStudy(); if (s !== 'race') $('#lineStudy').style.display = 'none';
+  if (s !== 'race' && typeof dfxSound === 'function') dfxSound(false);
+  G.state = s; MUSIC.play(s === 'race' || s === 'spectate' || s === 'paused' ? 'race' : 'garage'); if (s === 'race') closeStudy(); if (s !== 'race') $('#lineStudy').style.display = 'none';
   $('#title').classList.toggle('on', s === 'title');
   $('#garage').classList.toggle('on', s === 'garage' || (s === 'modal' && G.modalFrom === 'garage'));
   $('#hud').classList.toggle('on', s === 'race' || s === 'paused');
@@ -1530,6 +1667,7 @@ function setState(s) {
   $('#spec').classList.toggle('on', s === 'spectate'); $('#netbar').style.display = G.online && s !== 'title' && s !== 'result' ? 'block' : 'none'; $('#pauseBtn').style.display = G.online ? 'none' : '';
   $('#pause').style.display = s === 'paused' ? 'grid' : 'none';
   $('#helpT').style.display = s === 'race' || s === 'paused' || s === 'spectate' ? 'none' : '';
+  $('#musicBtn').style.display = s === 'race' || s === 'spectate' ? 'none' : '';
   if (s !== 'race' && s !== 'paused') { $('#qbox').classList.remove('on'); $('#warn').style.display = 'none'; $('#wrongWay').style.display = 'none'; R.wrongOn = false; R.wrongT = 0; }
   resize();
 }
@@ -1567,7 +1705,8 @@ function bossSay(html) { $('#bossSay').innerHTML = html; }
 function renderGarage() {
   $('#hedgeImg').src = IMG.hedgehog_shop;
   const locked = lockedTotal(), total = SLOT_ORDER.reduce((n, s) => n + PARTS[s].opts.length, 0);
-  if (G.round === 1) bossSay(BOSS_LINES[0]);
+  if (G.resetNote) { G.resetNote = false; bossSay('🔧 정비소 규칙이 바뀌었어! 이제 부품은 <b style="display:inline;font-size:inherit">① 개념 문제 → ② 원리 퍼즐 → ③ 레이스 미션</b>을 해내야 열려. 예전에 연 부품은 다시 잠겼으니 처음부터 도전해 봐! (무료 도전 3번)'); }
+  else if (G.round === 1) bossSay(BOSS_LINES[0]);
   else if (G.lastRace && G.lastRace.tipHTML) bossSay(G.lastRace.tipHTML);
   else bossSay(BOSS_LINES[1]);
   $('#roundTxt').textContent = `${G.round}번째 정비 · 열린 부품 ${total - locked}/${total} · ${G.freeTries > 0 ? `무료 도전 ${G.freeTries}번 남음` : `도전 1번에 🪙${TRY_COST}`}`; $('#coinTxt').textContent = `🪙 ${G.coins}`; saveProfile();
@@ -2086,7 +2225,7 @@ function gridPos(g) {
 function placeKart(k, g) { const gp = gridPos(g); Object.assign(k, { x: gp.x, z: gp.z, h: gp.h, idx: gp.idx, c: 0, half: true, v: 0, slot: g }); k.prog = (k.c - 1) * TRACK.L + TRACK.C[k.idx]; }
 function startRaceOnline() {
   clearRace(); const ci = NET.state.circuit || 0; if (TRACK.ci !== ci) buildTrack(ci);
-  Object.assign(R, { karts: [], oils: [], rockets: [], t: 0, started: false, done: false, endT: 0, online: true, raceId: NET.state.raceId, remote: {} });
+  Object.assign(R, { karts: [], oils: [], rockets: [], t: 0, started: false, done: false, endT: 0, online: true, raceId: NET.state.raceId, remote: {} }); dfxReset();
   const ch = CHARS[G.charIdx];
   const me = newKart({ name: G.nick, uid: NET.uid, img: ch.img, color: lookVal(G.look.color) || ch.color, look: G.look, isBot: false, parts: { ...G.parts }, up: G.up, stats: calcStats(G.parts, G.up) });
   R.karts.push(me); R.me = me; placeKart(me, gridSlotOf(NET.uid));
@@ -2212,6 +2351,7 @@ function updateSpectate(dt) {
 // ---------- 시작 ----------
 buildTrack(G.circuit || 0);
 try { if (localStorage.getItem('gkLite')) setLite(true); } catch (e) {}
+$('#musicBtn').onclick = e => { e.stopPropagation(); MUSIC.setOn(!MUSIC.isOn()); e.currentTarget.blur(); }; MUSIC.renderBtn();
 $('#liteChk').onchange = e => { setLite(e.target.checked); if (!e.target.checked) { PERF.pr = Math.min(window.devicePixelRatio || 1, LOW_PC ? 1 : 1.25); renderer.setPixelRatio(PERF.pr); resize(); } };
 openTitle(); resize(); requestAnimationFrame(loop);
 
@@ -2220,7 +2360,7 @@ openTitle(); resize(); requestAnimationFrame(loop);
 <script>
 // 새 버전 알림: version.json 번호가 이 화면 번호와 다르면 새로고침 안내 (레이스 중에는 끝난 뒤에 보여요)
 (function () {
-  var KEY = 'index', V = '4a76b6e08d', shown = false;
+  var KEY = 'index', V = 'e2bb46d474', shown = false;
   function busy() { var g = window.__G; return !!(g && /^(race|paused|spectate)$/.test(g.state)); }
   function check() {
     if (shown || !/^https?:/.test(location.protocol)) return;
