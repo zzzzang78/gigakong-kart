@@ -150,6 +150,12 @@ const CIRCUITS = [
   { name: '단풍 숲 지그재그', tip: '좌우로 꺾이는 숲길! 비포장과 언덕이 번갈아 나와요', good: '조향 장치·현가 장치', theme: 'autumn', start: [0, 60],
     cp: [[0, 40], [0, 180], [60, 230], [130, 200], [150, 140], [210, 110], [270, 140], [320, 110], [330, 30], [290, -30], [230, -40], [170, -80], [150, -150], [90, -190], [30, -170], [0, -90]],
     secs: [{ t: 'dirt', a: 0.2, b: 0.3 }, { t: 'hill', a: 0.45, b: 0.58, h: 10 }, { t: 'dirt', a: 0.7, b: 0.8 }] },
+  { name: '기가콩 마을 골목길', tip: '구불구불 골목길과 지름길 2개! 비포장 지름길은 현가 장치가 좋아야 빨라요', good: '조향 장치·현가 장치', theme: 'village', start: [0, 60], fx: { boost: 4, jump: 1, sc: 2 },
+    cp: [[0, 40], [0, 170], [50, 215], [115, 195], [125, 130], [185, 100], [255, 120], [285, 185], [345, 195], [390, 140], [375, 60], [325, 20], [335, -50], [285, -115], [200, -115], [160, -60], [100, -80], [60, -140], [10, -120], [0, -40]],
+    secs: [{ t: 'dirt', a: 0.3, b: 0.37 }, { t: 'hill', a: 0.6, b: 0.7, h: 8 }] },
+  { name: '점프 공사장', tip: '점프대 3개! 착지 충격을 줄이는 현가 장치가 중요해요', good: '현가 장치·동력 장치', theme: 'construction', start: [0, 60], fx: { boost: 2, jump: 3, sc: 1 },
+    cp: [[0, 40], [0, 240], [40, 300], [120, 315], [200, 295], [240, 235], [240, 140], [280, 90], [345, 80], [385, 20], [365, -60], [285, -95], [205, -65], [140, -105], [80, -125], [20, -90]],
+    secs: [{ t: 'dirt', a: 0.42, b: 0.52 }, { t: 'hill', a: 0.72, b: 0.82, h: 12 }] },
 ];
 function trackPoints(N, ci = 0) {
   const C = CIRCUITS[ci] || CIRCUITS[0], sc = 1.0;
@@ -392,7 +398,7 @@ if (typeof firebase !== 'undefined') { fbInit(); const un = firebase.auth().onAu
 <script>
 // 새 버전 알림: version.json 번호가 이 화면 번호와 다르면 새로고침 안내 (레이스 중에는 끝난 뒤에 보여요)
 (function () {
-  var KEY = 'teacher', V = '0b372b469c', shown = false;
+  var KEY = 'teacher', V = '8f631b621c', shown = false;
   function busy() { var g = window.__G; return !!(g && /^(race|paused|spectate)$/.test(g.state)); }
   function check() {
     if (shown || !/^https?:/.test(location.protocol)) return;

@@ -289,6 +289,12 @@ const CIRCUITS = [
   { name: '단풍 숲 지그재그', tip: '좌우로 꺾이는 숲길! 비포장과 언덕이 번갈아 나와요', good: '조향 장치·현가 장치', theme: 'autumn', start: [0, 60],
     cp: [[0, 40], [0, 180], [60, 230], [130, 200], [150, 140], [210, 110], [270, 140], [320, 110], [330, 30], [290, -30], [230, -40], [170, -80], [150, -150], [90, -190], [30, -170], [0, -90]],
     secs: [{ t: 'dirt', a: 0.2, b: 0.3 }, { t: 'hill', a: 0.45, b: 0.58, h: 10 }, { t: 'dirt', a: 0.7, b: 0.8 }] },
+  { name: '기가콩 마을 골목길', tip: '구불구불 골목길과 지름길 2개! 비포장 지름길은 현가 장치가 좋아야 빨라요', good: '조향 장치·현가 장치', theme: 'village', start: [0, 60], fx: { boost: 4, jump: 1, sc: 2 },
+    cp: [[0, 40], [0, 170], [50, 215], [115, 195], [125, 130], [185, 100], [255, 120], [285, 185], [345, 195], [390, 140], [375, 60], [325, 20], [335, -50], [285, -115], [200, -115], [160, -60], [100, -80], [60, -140], [10, -120], [0, -40]],
+    secs: [{ t: 'dirt', a: 0.3, b: 0.37 }, { t: 'hill', a: 0.6, b: 0.7, h: 8 }] },
+  { name: '점프 공사장', tip: '점프대 3개! 착지 충격을 줄이는 현가 장치가 중요해요', good: '현가 장치·동력 장치', theme: 'construction', start: [0, 60], fx: { boost: 2, jump: 3, sc: 1 },
+    cp: [[0, 40], [0, 240], [40, 300], [120, 315], [200, 295], [240, 235], [240, 140], [280, 90], [345, 80], [385, 20], [365, -60], [285, -95], [205, -65], [140, -105], [80, -125], [20, -90]],
+    secs: [{ t: 'dirt', a: 0.42, b: 0.52 }, { t: 'hill', a: 0.72, b: 0.82, h: 12 }] },
 ];
 function trackPoints(N, ci = 0) {
   const C = CIRCUITS[ci] || CIRCUITS[0], sc = 1.0;
@@ -976,10 +982,12 @@ function refreshGarageKart() {
 }
 
 // ================= 트랙 =================
-const TRACK = { N: 900, W: 11, SH: 6 };
+const TRACK = { N: 900, W: 11, SH: 6 }; window.__TRACK = TRACK;
 const LAPS = 4;
 const race = { scene: new THREE.Scene(), cam: new THREE.PerspectiveCamera(70, 1, 0.5, 600) };
 const THEMES = {
+  village: { sky: 0xbfe6ff, fog: [150, 480], ground: 0x8fd36a, sh: 0x9fdc7c, slope: 0x86c862, curb: [0xff5a4e, 0xffffff], wall: [0xffffff, 0xff8a7a], road: [0x6b6f78, 0x72767f], deco: 'house', hemi: 1.0, sun: 0.8 },
+  construction: { sky: 0xffe7b0, fog: [150, 480], ground: 0xd9b36c, sh: 0xe2c07c, slope: 0xcfa760, curb: [0xffc400, 0x333333], wall: [0xffc400, 0x333333], road: [0x5c5752, 0x635e58], deco: 'cone', hemi: 1.0, sun: 0.8 },
   snow: { sky: 0xcfe6ff, fog: [160, 520], ground: 0xeef4fa, sh: 0xdfe9f2, slope: 0xe6eef6, curb: [0x3d7be0, 0xffffff], wall: [0x9ad0ff, 0xffffff], road: [0x5a5d66, 0x60636c], deco: 'pine', hemi: 1.0, sun: 0.75 },
   autumn: { sky: 0xffe0b8, fog: [160, 520], ground: 0xc8b25e, sh: 0xd6c070, slope: 0xc2aa58, curb: [0xff7a2e, 0xffffff], wall: [0xb5532a, 0xffe0b0], road: [0x5b5550, 0x625b55], deco: 'tree', leaf: 0xe8742a, hemi: 0.95, sun: 0.8 },
   day: { sky: 0x8fd3ff, fog: [160, 520], ground: 0x79c75a, sh: 0x8ad46a, slope: 0x82cc63, curb: [0xff5a4e, 0xffffff], wall: [0x3d7be0, 0xffffff], road: [0x55585e, 0x5b5e64], deco: 'tree', hemi: 0.9, sun: 0.75 },
@@ -1090,6 +1098,68 @@ function buildTrack(ci = 0) {
   // 가장 급한 커브 2곳
   const sharp = K.map((k, i) => [k, i]).sort((a, b) => b[0] - a[0]); const used = [];
   for (const [, i] of sharp) { if (used.length >= 2) break; if (used.some(j => Math.min(Math.abs(i - j), N - Math.abs(i - j)) < 80)) continue; used.push(i); sign(i - 18, '급커브 주의\n조향·제동', '#ff5a4e'); }
+  // ---------- 트랙 장치: 지름길·점프대·부스트 발판 (모든 학생이 똑같게, 정해진 규칙으로 자리 고르기) ----------
+  {
+    const FXC = CIR.fx || { boost: 2, jump: 1, sc: 1 };
+    const used = [0], busy = i => used.some(j => Math.min(Math.abs(i - j), N - Math.abs(i - j)) < 45) || i < 60 || i > N - 60;
+    const bendAt = (i, r) => { let m = 0; for (let d = -r; d <= r; d++) m = Math.max(m, K[((i + d) % N + N) % N]); return m; };
+    const plainAt = i => { for (let d = -12; d <= 12; d++) if (SURF[((i + d) % N + N) % N] !== 'road') return false; return true; };
+    // 가장 곧은 자리부터 차례로 골라요
+    const pick = (n, r, maxBend) => { const cand = []; for (let i = 60; i < N - 60; i += 5) { const b = bendAt(i, r); if (b <= maxBend && plainAt(i)) cand.push([b, i]); } cand.sort((x, y) => x[0] - y[0] || x[1] - y[1]); const out = []; for (const [, i] of cand) { if (out.length >= n) break; if (!busy(i)) { out.push(i); used.push(i); } } return out; };
+    // 지름길: 크게 도는 커브의 안쪽을 가로지르는 좁은 비포장 샛길
+    const SC = [];
+    for (let n = 0; n < (FXC.sc || 0); n++) {
+      let best = null;
+      for (let a = 60; a < N - 60; a += 6) {
+        if (busy(a)) continue;
+        for (let g = Math.floor(N * 0.06); g <= Math.floor(N * 0.25); g += 6) {
+          const b = a + g; if (b >= N - 40 || busy(b)) continue;
+          const A = P[a], B = P[b], d = Math.hypot(B.x - A.x, B.z - A.z), path = C[b] - C[a];
+          if (d < 30 || d > 150 || d / path > 0.65 || d / path < 0.35) continue;
+          let okc = true;
+          for (let t = 0.12; t <= 0.88 && okc; t += 0.04) {
+            const x = lerp(A.x, B.x, t), z = lerp(A.z, B.z, t);
+            for (let i = 0; i < N; i += 3) { if (i > a - 8 && i < a + 8 || i > b - 8 && i < b + 8) continue; if (Math.hypot(P[i].x - x, P[i].z - z) < TRACK.W + 6) { okc = false; break; } }
+          }
+          if (okc && (!best || path - d > best.save)) best = { a, b, save: path - d, d };
+        }
+      }
+      if (!best) break;
+      for (let i = best.a - 5; i <= best.b + 5; i += 10) used.push(i);
+      SC.push(best);
+    }
+    const JUMP = pick(FXC.jump || 0, 10, 0.26).map(i => ({ i }));
+    const BOOST = pick(FXC.boost || 0, 6, 0.45).map((i, j) => ({ i, lane: [-4.5, 4.5, 0][j % 3] }));
+    TRACK.SC = SC; TRACK.BOOST = BOOST; TRACK.JUMP = JUMP;
+    // 그리기
+    const dirtM = mat(0xb07a45);
+    for (const sc of SC) {
+      const A = P[sc.a], B = P[sc.b], ang = Math.atan2(B.x - A.x, B.z - A.z);
+      sc.w = 5.5; sc.ya = H[sc.a]; sc.yb = H[sc.b];
+      const road = new THREE.Mesh(new THREE.PlaneGeometry(sc.w * 2, sc.d + 10).rotateX(-Math.PI / 2), dirtM);
+      road.position.set((A.x + B.x) / 2, (sc.ya + sc.yb) / 2 + 0.03, (A.z + B.z) / 2); road.rotation.y = ang; s.add(road);
+      const fenceM = mat(0x8a5a3a);
+      for (let t = 0.1; t <= 0.9; t += 0.08) for (const sd of [-1, 1]) {
+        const f = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.1, 0.3), fenceM);
+        f.position.set(lerp(A.x, B.x, t) + Math.cos(ang) * sd * (sc.w + 0.3), lerp(sc.ya, sc.yb, t) + 0.55, lerp(A.z, B.z, t) - Math.sin(ang) * sd * (sc.w + 0.3)); s.add(f);
+      }
+      sign(sc.a - 28, '지름길!\n비포장=현가 장치', '#b07a45');
+    }
+    const arrowTex = (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#ff9a1f'; x.fillRect(0, 0, 64, 128); x.fillStyle = '#fff5c2'; for (let k2 = 0; k2 < 3; k2++) { const y = 100 - k2 * 38; x.beginPath(); x.moveTo(8, y); x.lineTo(32, y - 26); x.lineTo(56, y); x.lineTo(46, y); x.lineTo(32, y - 14); x.lineTo(18, y); x.fill(); } return new THREE.CanvasTexture(c); })();
+    for (const bp of BOOST) {
+      const i = bp.i, p = P[i], n = NR[i];
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 7).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: arrowTex }));
+      m.position.set(p.x + n.x * bp.lane, H[i] + 0.05, p.z + n.z * bp.lane); m.rotation.y = Math.atan2(T[i].x, T[i].z); s.add(m);
+    }
+    for (const jp of JUMP) {
+      const i = jp.i, p = P[i];
+      const g = new THREE.Group();
+      const ramp = new THREE.Mesh(new THREE.BoxGeometry(TRACK.W * 1.6, 0.4, 7), mat(0xffb020)); ramp.rotation.x = -0.2; ramp.position.y = 0.7; g.add(ramp);
+      for (const sd of [-1, 1]) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.6, 0.6), mat(0x333333)); st.position.set(sd * TRACK.W * 0.8, 0.8, 3.2); g.add(st); }
+      g.position.set(p.x, H[i], p.z); g.rotation.y = Math.atan2(T[i].x, T[i].z); s.add(g);
+      sign(i - 26, '점프대!\n착지=현가 장치', '#ff8a00');
+    }
+  }
   // 비포장 돌멩이
   const rockG = new THREE.DodecahedronGeometry(0.5, 0), rockM = mat(0x8a6a4a);
   for (let i = 0; i < N; i += 3) {
@@ -1103,7 +1173,7 @@ function buildTrack(ci = 0) {
     for (const sd of [-1, 1]) { const p = P[i], n = NR[i], o = sd * (W + 0.6); const bar = new THREE.Mesh(new THREE.BoxGeometry(0.3, 2.2, 0.3), new THREE.MeshBasicMaterial({ color: 0x38e0ff })); bar.position.set(p.x + n.x * o, H[i] + 1.1, p.z + n.z * o); s.add(bar); }
   }
   // 주변 꾸미기
-  const far = (x, z, m) => { for (let i = 0; i < N; i += 6) if (Math.hypot(P[i].x - x, P[i].z - z) < W + SH + m) return false; return true; };
+  const far = (x, z, m) => { for (let i = 0; i < N; i += 6) if (Math.hypot(P[i].x - x, P[i].z - z) < W + SH + m) return false; for (const sc of TRACK.SC) for (let t = 0; t <= 1; t += 0.1) if (Math.hypot(lerp(P[sc.a].x, P[sc.b].x, t) - x, lerp(P[sc.a].z, P[sc.b].z, t) - z) < sc.w + m) return false; return true; };
   const spots = (n, m) => { const out = []; let g = 0; while (out.length < n && g++ < n * 25) { const x = rnd(x0 - 120, x1 + 120), z = rnd(z0 - 120, z1 + 120); if (far(x, z, m)) out.push([x, z, rnd(0.8, 1.6)]); } return out; };
   const inst = (geo, m, list, f) => { const im = new THREE.InstancedMesh(geo, m, Math.max(1, list.length)); const d = new THREE.Object3D(); list.forEach((p, j) => { f(d, p); d.updateMatrix(); im.setMatrixAt(j, d.matrix); }); im.count = list.length; im.userData.deco = true; s.add(im); };
   if (TH.deco === 'tree' || TH.deco === 'pine' || TH.deco === 'palm') {
@@ -1114,6 +1184,24 @@ function buildTrack(ci = 0) {
     if (TH.deco === 'pine') inst(new THREE.ConeGeometry(0.9, 2, 7), mat(0xffffff), L2, (d, [x, z, sc]) => { d.position.set(x, 8 * sc, z); d.scale.setScalar(sc); });
   }
   if (TH.deco === 'pine') { const mt = spots(14, 140); inst(new THREE.ConeGeometry(60, 70, 6), mat(0x8fa3b8), mt, (d, [x, z, sc]) => { d.position.set(x, 35 * sc - 2, z); d.scale.setScalar(sc); }); inst(new THREE.ConeGeometry(22, 26, 6), mat(0xffffff), mt, (d, [x, z, sc]) => { d.position.set(x, 61 * sc, z); d.scale.setScalar(sc); }); }
+  if (TH.deco === 'house') {
+    const HS = spots(70, 30), cols = [0xfff1d6, 0xffd9c2, 0xe8f0ff, 0xfff6a8];
+    for (let c = 0; c < 4; c++) {
+      const part = HS.filter((_, j) => j % 4 === c);
+      inst(new THREE.BoxGeometry(9, 7, 9), mat(cols[c]), part, (d, [x, z, sc]) => { d.position.set(x, 3.5 * sc, z); d.scale.setScalar(sc); d.rotation.set(0, (x * 7 + z) % 3, 0); });
+      inst(new THREE.ConeGeometry(7.2, 5, 4), mat([0xe0533a, 0x3a7be0, 0x3aa86b, 0x8a5a3a][c]), part, (d, [x, z, sc]) => { d.position.set(x, (7 + 2.5) * sc, z); d.scale.setScalar(sc); d.rotation.set(0, (x * 7 + z) % 3 + Math.PI / 4, 0); });
+    }
+    const TS = spots(80, 26);
+    inst(new THREE.CylinderGeometry(0.35, 0.45, 2.2, 6), mat(0x8a5a3a), TS, (d, [x, z, sc]) => { d.position.set(x, 1.1 * sc, z); d.scale.setScalar(sc); });
+    inst(new THREE.SphereGeometry(2, 8, 6), mat(0x3fae4a), TS, (d, [x, z, sc]) => { d.position.set(x, 3.4 * sc, z); d.scale.setScalar(sc); });
+  }
+  if (TH.deco === 'cone') {
+    inst(new THREE.ConeGeometry(0.7, 1.8, 8), mat(0xff7a1a), spots(160, 18), (d, [x, z, sc]) => { d.position.set(x, 0.9, z); d.scale.setScalar(1); });
+    inst(new THREE.BoxGeometry(4, 4, 4), mat(0xb07a45), spots(60, 24), (d, [x, z, sc]) => { d.position.set(x, 2 * sc, z); d.scale.setScalar(sc); d.rotation.set(0, x % 2, 0); });
+    const CR = spots(8, 60);
+    inst(new THREE.BoxGeometry(1.2, 40, 1.2), mat(0xffc400), CR, (d, [x, z, sc]) => { d.position.set(x, 20, z); d.scale.setScalar(1); });
+    inst(new THREE.BoxGeometry(26, 1.2, 1.2), mat(0xffc400), CR, (d, [x, z, sc]) => { d.position.set(x + 11, 40, z); d.scale.setScalar(1); });
+  }
   if (TH.deco === 'rock') {
     inst(new THREE.DodecahedronGeometry(4, 0), mat(0xa0683e), spots(110, 28), (d, [x, z, sc]) => { d.position.set(x, 2 * sc, z); d.scale.set(sc * rnd(0.8, 2), sc * rnd(0.6, 2.2), sc * rnd(0.8, 2)); d.rotation.set(0, rnd(0, 6), 0); });
     inst(new THREE.CylinderGeometry(0.6, 0.7, 5, 7), mat(0x4f9a4a), spots(60, 26), (d, [x, z, sc]) => { d.position.set(x, 2.5 * sc, z); d.scale.setScalar(sc); d.rotation.set(0, 0, 0); });
@@ -1248,9 +1336,17 @@ function rankOf() {
   arr.forEach((k, i) => k.rank = i + 1); return arr;
 }
 
+function scAt(x, z) {
+  for (const sc of TRACK.SC || []) {
+    const A = TRACK.P[sc.a], B = TRACK.P[sc.b], dx = B.x - A.x, dz = B.z - A.z, l2 = dx * dx + dz * dz;
+    const t = ((x - A.x) * dx + (z - A.z) * dz) / l2; if (t < 0.06 || t > 0.94) continue;
+    const px = A.x + dx * t, pz = A.z + dz * t; if (Math.hypot(x - px, z - pz) < sc.w) return { sc, t };
+  }
+  return null;
+}
 function physics(k, dt, input) {
-  const s = k.stats, info0 = trackInfo(k.x, k.z, k.idx);
-  const surf = TRACK.SURF[k.idx], absLat = Math.abs(info0.lat);
+  const s = k.stats, info0 = trackInfo(k.x, k.z, k.idx), onSC0 = k.onSC;
+  const surf = onSC0 ? 'dirt' : TRACK.SURF[k.idx], absLat = onSC0 ? 0 : Math.abs(info0.lat);
   let top = s.top * (k.isBot ? k.skill * k.rubber : 1), acc = s.accel;
   if (absLat > TRACK.W + 0.6) top *= 0.5; else if (surf === 'dirt') top *= s.dirt;
   // 언덕
@@ -1279,6 +1375,7 @@ function physics(k, dt, input) {
   k.drifting = !!(input.drift && input.str && k.v > 14);
   // 게이지는 실제 커브에서만 차요 (직선에서 좌우로 흔드는 꼼수 막기)
   const curveK = TRACK.K[k.idx] || 0, inCurve = curveK > 0.14;
+  if (k.air > 0) turn *= 0.35;
   if (k.drifting) { turn *= 1.45; k.v -= 3 * dt; k.dT = (k.dT || 0) + dt; if (inCurve) k.driftG += dt * (0.5 + (s.regen ? 0.3 : 0)); }
   else if (wasDrift) {
     // 드리프트를 끝낼 때 미니 부스트 (오래 할수록 길게)
@@ -1292,11 +1389,25 @@ function physics(k, dt, input) {
   if (k.mh == null || Math.abs(wrapA(k.h - k.mh)) > 1.2 || k.v < 2) k.mh = k.h;
   k.mh += wrapA(k.h - k.mh) * Math.min(1, dt * (k.drifting ? 2.6 : 14));
   k.x += Math.sin(k.mh) * k.v * dt; k.z += Math.cos(k.mh) * k.v * dt;
-  // 트랙 정보 갱신
-  const prevIdx = k.idx; k.idx = nearestIdx(k.x, k.z, k.idx);
+  // 트랙 정보 갱신 (지름길 위에서는 진행 위치를 샛길 비율로 계산)
+  const prevIdx = k.idx, sca = scAt(k.x, k.z); k.onSC = sca;
+  k.idx = sca ? Math.round(lerp(sca.sc.a, sca.sc.b, sca.t)) : nearestIdx(k.x, k.z, k.idx);
   const info = trackInfo(k.x, k.z, k.idx);
+  if (sca) info.y = lerp(sca.sc.ya, sca.sc.yb, sca.t);
+  if (k === R.me && sca && !onSC0 && !k.scMsg) { k.scMsg = 1; toast(k.stats.dirt > 0.8 ? '🌀 지름길! 쇼크 업소버가 덜컹임을 잡아 줘요' : '🪨 지름길은 비포장! 현가 장치가 좋으면 더 빨라요', '#ffe3c0'); }
+  // 부스트 발판
+  for (const bp of TRACK.BOOST || []) if (Math.abs(k.idx - bp.i) <= 3 && Math.abs(info.lat - bp.lane) < 2.2 && !(k.air > 0)) { if (k.boostT < 0.7) { k.boostT = 0.7; if (k === R.me) beep(1500, .08, 'square', .04); } }
+  // 점프대
+  for (const jp of TRACK.JUMP || []) if (prevIdx < jp.i && k.idx >= jp.i && k.idx - prevIdx < 20 && Math.abs(info.lat) < TRACK.W && k.v > 12 && !(k.air > 0)) { k.air = 0.01; k.vy = 7 + k.v * 0.2; if (k === R.me) beep(700, .15, 'triangle', .05); }
+  if (k.air > 0) {
+    k.vy -= 22 * dt; k.air += k.vy * dt;
+    if (k.air <= 0) {
+      k.air = 0; const keep = 1 - 0.24 * s.shake; k.v *= keep;
+      if (k === R.me) { if (s.shake > 0.5) toast('쿵! 착지 충격이 커요 → 현가 장치를 바꿔 봐!', '#ffd2cc'); else toast('사뿐! 현가 장치가 착지 충격을 흡수했어요', '#c8f2d8'); sfx.hit(); R.stat.jumps = (R.stat.jumps || 0) + 1; }
+    }
+  }
   const lim = TRACK.W + TRACK.SH - 1.1;
-  if (Math.abs(info.lat) > lim) {
+  if (!sca && Math.abs(info.lat) > lim) {
     const n = TRACK.NR[k.idx], push = info.lat - Math.sign(info.lat) * lim;
     k.x -= n.x * push; k.z -= n.z * push;
     const th = Math.atan2(TRACK.T[k.idx].x, TRACK.T[k.idx].z) + (k.v < 0 ? Math.PI : 0);
@@ -1315,11 +1426,11 @@ function physics(k, dt, input) {
   if (k === R.me && R.started && !k.finished) {
     if (surf === 'dirt') { R.stat.dirtT += dt; R.stat.dirtV += k.v * dt; }
     if (sl > 0.03) { R.stat.hillT += dt; R.stat.hillV += k.v * dt; }
-    if (Math.abs(info.lat) > TRACK.W + 0.6) R.stat.grassT += dt;
+    if (!sca && Math.abs(info.lat) > TRACK.W + 0.6) R.stat.grassT += dt;
   }
   k.shieldT -= dt;
   // 모델
-  const m = k.mesh; m.position.set(k.x, k.y, k.z);
+  const m = k.mesh; m.position.set(k.x, k.y + (k.air || 0), k.z);
   m.rotation.y = k.h + (k.spinT > 0 ? k.spinT * 14 : 0) + (k.drifting ? 0.22 * input.str : 0);
   if (k === R.me) { dfxTick(k, dt); if (!!k.drifting !== !!k.sndOn) { k.sndOn = k.drifting; dfxSound(k.drifting); } }
   m.rotation.x = lerp(m.rotation.x, -Math.atan(sl), Math.min(1, dt * 8));
@@ -1486,7 +1597,7 @@ function hitKart(k, why) {
 }
 function resetToTrack(k) {
   if (!R.started || k.stunT > 0) return;
-  const p = TRACK.P[k.idx], T = TRACK.T[k.idx]; k.x = p.x; k.z = p.z; k.h = Math.atan2(T.x, T.z); k.v = 0;
+  const p = TRACK.P[k.idx], T = TRACK.T[k.idx]; k.x = p.x; k.z = p.z; k.h = Math.atan2(T.x, T.z); k.v = 0; k.air = 0; k.onSC = null;
 }
 
 // ---------- 레이스 중 문제 ----------
@@ -1565,6 +1676,11 @@ function drawMini() {
     mini.lineCap = 'round'; mini.lineJoin = 'round';
   mini.lineWidth = 10; mini.strokeStyle = '#4a2c1a'; mini.beginPath(); P.forEach((p, i) => i ? mini.lineTo(mx(p.x), mz(p.z)) : mini.moveTo(mx(p.x), mz(p.z))); mini.closePath(); mini.stroke();
   mini.lineWidth = 6; for (let i = 0; i < N; i++) { const a = P[i], c = P[(i + 1) % N]; mini.strokeStyle = SURF[i] === 'dirt' ? '#c48a50' : SURF[i] === 'hill' ? '#7fd37a' : '#9aa0a8'; mini.beginPath(); mini.moveTo(mx(a.x), mz(a.z)); mini.lineTo(mx(c.x), mz(c.z)); mini.stroke(); }
+    mini.setLineDash([4, 3]); mini.lineWidth = 4; mini.strokeStyle = '#b07a45';
+    for (const sc of TRACK.SC || []) { mini.beginPath(); mini.moveTo(mx(P[sc.a].x), mz(P[sc.a].z)); mini.lineTo(mx(P[sc.b].x), mz(P[sc.b].z)); mini.stroke(); }
+    mini.setLineDash([]);
+    for (const jp of TRACK.JUMP || []) { mini.fillStyle = '#ff8a00'; mini.beginPath(); mini.arc(mx(P[jp.i].x), mz(P[jp.i].z), 4, 0, 7); mini.fill(); }
+    for (const bp of TRACK.BOOST || []) { mini.fillStyle = '#ffd400'; mini.fillRect(mx(P[bp.i].x) - 2.5, mz(P[bp.i].z) - 2.5, 5, 5); }
   }
   mini.clearRect(0, 0, 190, 190); mini.drawImage(miniBase.cv, 0, 0);
   for (const k of R.karts) { if (k === R.me) continue; mini.fillStyle = '#' + (k.mesh.userData.color || k.mesh.userData.body.children[0].material.color.getHexString()); mini.beginPath(); mini.arc(mx(k.x), mz(k.z), 4.5, 0, 7); mini.fill(); mini.lineWidth = 1.5; mini.strokeStyle = '#4a2c1a'; mini.stroke(); }
@@ -1627,7 +1743,7 @@ function updateRace(dt) {
   $('#warn').style.display = warnMe ? 'block' : 'none'; if (warnMe) $('#warn').textContent = '🧨 폭죽이 날아와요! 방패를 쓰세요!';
   // 역주행 알림: 달리는 방향이 트랙 진행 방향과 반대로 0.8초 넘게 이어지면
   { const T = TRACK.T[me.idx], sg = Math.sign(me.v) || 1, dot = sg * (Math.sin(me.h) * T.x + Math.cos(me.h) * T.z) / (Math.hypot(T.x, T.z) || 1);
-    const bad = R.started && !me.finished && !(me.stunT > 0) && Math.abs(me.v) > 3 && dot < -0.35;
+    const bad = R.started && !me.finished && !me.onSC && !(me.stunT > 0) && Math.abs(me.v) > 3 && dot < -0.35;
     R.wrongT = bad ? Math.min(1.1, (R.wrongT || 0) + dt) : Math.max(0, (R.wrongT || 0) - dt * 3);
     const on = R.wrongT > 0.8; if (on !== !!R.wrongOn) { R.wrongOn = on; $('#wrongWay').style.display = on ? 'block' : 'none'; if (on) sfx.no(); } }
   updateRaceQ(dt); updateTrackCoins(dt); if (G.online) netTick(dt);
@@ -2369,7 +2485,7 @@ openTitle(); resize(); requestAnimationFrame(loop);
 <script>
 // 새 버전 알림: version.json 번호가 이 화면 번호와 다르면 새로고침 안내 (레이스 중에는 끝난 뒤에 보여요)
 (function () {
-  var KEY = 'index', V = '7e59546d98', shown = false;
+  var KEY = 'index', V = '0be9a60c82', shown = false;
   function busy() { var g = window.__G; return !!(g && /^(race|paused|spectate)$/.test(g.state)); }
   function check() {
     if (shown || !/^https?:/.test(location.protocol)) return;
