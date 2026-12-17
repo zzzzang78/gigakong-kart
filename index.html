@@ -76,11 +76,13 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
 #garage .bub b{font-family:Jua;font-weight:400;font-size:19px;display:block}
 #garage .panel{position:absolute;right:14px;top:14px;bottom:14px;width:560px;padding:16px 18px;display:flex;flex-direction:column;gap:9px}
 #garage .panel h2{font-size:28px}
-.slot{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:8px 12px;border:3px solid var(--line);border-radius:14px;background:#fff;text-align:left;box-shadow:0 3px 0 var(--line)}
-.slot .ic{font-size:30px;text-align:center}
-.slot .nm{font-family:Jua;font-size:20px}
-.slot .pt{font-size:14px;color:#6b4a35}
-.slot .st{font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px;border:2px solid var(--line);white-space:nowrap}
+#slots{grid-template-columns:1fr 1fr;flex:1 1 auto;min-height:0;overflow-y:auto;align-content:start;padding:2px 4px 6px 2px}
+#garage .panel{gap:7px}
+.slot{display:grid;grid-template-columns:30px 1fr;gap:4px 8px;align-items:center;padding:6px 9px;border:3px solid var(--line);border-radius:14px;background:#fff;text-align:left;box-shadow:0 3px 0 var(--line)}
+.slot .ic{font-size:22px;text-align:center}
+.slot .nm{font-family:Jua;font-size:17px}
+.slot .pt{font-size:12.5px;color:#6b4a35}
+.slot .st{vertical-align:2px;font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;border:2px solid var(--line);white-space:nowrap}
 .st.lock{background:#ffe7a3}.st.open{background:#c8f2d8}.st.fail{background:#ffd2cc}
 #stats{position:absolute;left:18px;bottom:16px;padding:12px 16px;width:min(430px,calc(100% - 620px));display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;font-size:14px;font-weight:700}
 .bar{height:14px;border:2px solid var(--line);border-radius:99px;background:#fff;overflow:hidden}
@@ -279,31 +281,35 @@ const CIRCUITS = [
   { name: '기가콩 서킷', tip: '비포장·오르막·급커브가 골고루 있어요', good: '고르게 좋은 부품', theme: 'day', start: [0, 40], orig: true,
     cp: [[0, -40], [0, 70], [18, 130], [70, 150], [118, 118], [112, 60], [72, 30], [70, -20], [110, -55], [175, -50], [228, -8], [262, 50], [300, 70], [338, 40], [330, -40], [292, -100], [240, -150], [180, -190], [110, -215], [45, -215], [8, -185], [0, -140]],
     secs: [{ t: 'dirt', a: 0.375, b: 0.5 }, { t: 'hill', a: 0.62, b: 0.79, h: 13 }] },
-  { name: '바위산 오프로드', tip: '울퉁불퉁 비포장 길이 아주 많아요', good: '현가 장치(스프링·출렁임 잡이)', theme: 'canyon', start: [0, 60],
+  { name: '바위산 오프로드', tip: '울퉁불퉁 비포장 길이 아주 많아요', good: '출렁임 잡이·오프로드 타이어·네 바퀴 굴림', theme: 'canyon', start: [0, 60],
     cp: [[0, 40], [0, 140], [40, 210], [120, 235], [200, 205], [250, 140], [225, 75], [265, 5], [250, -80], [190, -130], [120, -150], [60, -205], [5, -190], [-20, -120], [0, -60]],
     secs: [{ t: 'dirt', a: 0.12, b: 0.3 }, { t: 'dirt', a: 0.42, b: 0.6 }, { t: 'hill', a: 0.64, b: 0.72, h: 7 }, { t: 'dirt', a: 0.72, b: 0.84 }] },
-  { name: '구름 고개', tip: '아주 높은 오르막과 내리막이 두 번 있어요', good: '동력 전달 장치(힘센 기어)·디젤 엔진', theme: 'highland', start: [0, 60],
+  { name: '구름 고개', tip: '아주 높은 오르막과 내리막이 두 번 있어요', good: '힘센 기어·디젤 엔진', theme: 'highland', start: [0, 60],
     cp: [[0, 40], [0, 170], [40, 240], [130, 262], [220, 232], [272, 160], [282, 60], [262, -40], [200, -112], [110, -142], [30, -122], [0, -60]],
     secs: [{ t: 'hill', a: 0.14, b: 0.42, h: 26 }, { t: 'hill', a: 0.55, b: 0.8, h: 18 }] },
-  { name: '꼬불꼬불 해안길', tip: '급커브가 끝없이 이어져요', good: '조향 장치(정밀 운전대)·제동 장치', theme: 'beach', start: [0, 60],
+  { name: '꼬불꼬불 해안길', tip: '급커브가 끝없이 이어지고 파도에 젖은 길이 많아요', good: '정밀 운전대·디스크 브레이크·ABS·스노 타이어', feat: '💧 젖은 길이 미끄러워요', theme: 'beach', start: [0, 60],
     cp: [[0, 40], [0, 120], [28, 165], [80, 158], [102, 112], [142, 92], [182, 122], [202, 172], [252, 184], [292, 144], [282, 82], [242, 52], [262, 2], [302, -32], [292, -92], [242, -114], [192, -84], [152, -112], [112, -152], [62, -142], [30, -100], [0, -60]],
-    secs: [{ t: 'hill', a: 0.47, b: 0.55, h: 5 }] },
-  { name: '미래 도시 고속도로', tip: '밤의 고속도로! 긴 직선과 ⚡충전 구역', good: '최고 속도·전기·수소 동력', theme: 'night', start: [0, 60],
+    secs: [{ t: 'wet', a: 0.06, b: 0.3 }, { t: 'hill', a: 0.47, b: 0.55, h: 5 }, { t: 'wet', a: 0.62, b: 0.86 }] },
+  { name: '미래 도시 고속도로', tip: '밤의 고속도로! 매끈한 마른 길, 긴 직선과 ⚡충전 구역', good: '빠른 기어·레이싱 타이어·전기·수소 동력', theme: 'night', start: [0, 60],
     cp: [[0, 40], [0, 262], [30, 302], [100, 312], [300, 302], [340, 262], [340, 120], [300, 80], [300, 0], [340, -40], [340, -142], [300, -182], [100, -192], [30, -182], [0, -142], [0, -60]],
     secs: [{ t: 'charge', a: 0.1, b: 0.19 }, { t: 'charge', a: 0.58, b: 0.66 }, { t: 'hill', a: 0.36, b: 0.46, h: 9 }] },
-  { name: '눈꽃 산장 순환로', tip: '미끄러운 눈길(비포장)과 긴 오르막, 헤어핀 커브', good: '현가 장치·힘센 기어', theme: 'snow', start: [0, 60],
+  { name: '눈꽃 산장 순환로', tip: '길 대부분이 미끄러운 눈길! 긴 오르막과 헤어핀 커브', good: '스노 타이어·네 바퀴 굴림·ABS', feat: '❄️ 눈길이 아주 미끄러워요', theme: 'snow', start: [0, 60],
     cp: [[0, 40], [0, 200], [30, 260], [100, 280], [160, 250], [180, 190], [230, 160], [300, 180], [350, 140], [350, 40], [300, 0], [240, 20], [200, -20], [220, -90], [180, -150], [100, -170], [40, -140], [0, -60]],
-    secs: [{ t: 'dirt', a: 0.3, b: 0.42 }, { t: 'hill', a: 0.55, b: 0.68, h: 16 }, { t: 'dirt', a: 0.8, b: 0.88 }] },
-  { name: '단풍 숲 지그재그', tip: '좌우로 꺾이는 숲길! 비포장과 언덕이 번갈아 나와요', good: '조향 장치·현가 장치', theme: 'autumn', start: [0, 60],
+    secs: [{ t: 'snow', a: 0.03, b: 0.97 }, { t: 'hill', a: 0.55, b: 0.68, h: 16 }] },
+  { name: '단풍 숲 지그재그', tip: '좌우로 꺾이는 숲길! 낙엽에 젖은 길·비포장·언덕이 번갈아 나와요', good: '조향 장치·현가 장치·오프로드 타이어', theme: 'autumn', start: [0, 60],
     cp: [[0, 40], [0, 180], [60, 230], [130, 200], [150, 140], [210, 110], [270, 140], [320, 110], [330, 30], [290, -30], [230, -40], [170, -80], [150, -150], [90, -190], [30, -170], [0, -90]],
-    secs: [{ t: 'dirt', a: 0.2, b: 0.3 }, { t: 'hill', a: 0.45, b: 0.58, h: 10 }, { t: 'dirt', a: 0.7, b: 0.8 }] },
+    secs: [{ t: 'wet', a: 0.05, b: 0.17 }, { t: 'dirt', a: 0.2, b: 0.3 }, { t: 'hill', a: 0.45, b: 0.58, h: 10 }, { t: 'wet', a: 0.6, b: 0.68 }, { t: 'dirt', a: 0.7, b: 0.8 }] },
   { name: '기가콩 마을 골목길', tip: '구불구불 골목길과 지름길 2개! 비포장 지름길은 현가 장치가 좋아야 빨라요', good: '조향 장치·현가 장치', theme: 'village', start: [0, 60], fx: { boost: 4, jump: 1, sc: 2 },
     cp: [[0, 40], [0, 170], [50, 215], [115, 195], [125, 130], [185, 100], [255, 120], [285, 185], [345, 195], [390, 140], [375, 60], [325, 20], [335, -50], [285, -115], [200, -115], [160, -60], [100, -80], [60, -140], [10, -120], [0, -40]],
     secs: [{ t: 'dirt', a: 0.3, b: 0.37 }, { t: 'hill', a: 0.6, b: 0.7, h: 8 }] },
   { name: '점프 공사장', tip: '점프대 3개! 착지 충격을 줄이는 현가 장치가 중요해요', good: '현가 장치·동력 장치', theme: 'construction', start: [0, 60], fx: { boost: 2, jump: 3, sc: 1 },
     cp: [[0, 40], [0, 240], [40, 300], [120, 315], [200, 295], [240, 235], [240, 140], [280, 90], [345, 80], [385, 20], [365, -60], [285, -95], [205, -65], [140, -105], [80, -125], [20, -90]],
     secs: [{ t: 'dirt', a: 0.42, b: 0.52 }, { t: 'hill', a: 0.72, b: 0.82, h: 12 }] },
+  { name: '시험 주행장', hidden: true, tip: '', good: '', theme: 'day', start: [0, 20], fx: { boost: 0, jump: 0, sc: 0 },
+    cp: [[0, -40], [0, 100], [20, 135], [60, 140], [85, 110], [85, 55], [120, 30], [165, 45], [180, 100], [215, 125], [255, 110], [262, 40], [245, -45], [205, -80], [130, -95], [50, -88], [12, -70]],
+    secs: [] },
 ];
+const TEST_CI = CIRCUITS.length - 1;
 function trackPoints(N, ci = 0) {
   const C = CIRCUITS[ci] || CIRCUITS[0], sc = 1.0;
   const curve = new THREE.CatmullRomCurve3(C.cp.map(([x, z]) => new THREE.Vector3(x * sc, 0, z * sc)), true, 'centripetal');
@@ -394,6 +400,41 @@ const RACE_Q = [
 // ===== 부품별 잠금 해제 문제 (부품 하나 = 문제 묶음 하나) =====
 // 키: '장치.부품id'
 const PART_Q = {
+  'tire.offroad': [
+    {q:'오프로드 타이어의 울퉁불퉁한 깍두기 무늬는 어떤 역할을 할까?', h:'바닥이 울퉁불퉁한 등산화를 떠올려요', a:'흙과 자갈을 파고들어 미끄러지지 않게 한다', w:['공기 저항을 줄여 최고 속도를 높인다','타이어를 가볍게 만들어 연료를 아낀다','빗물이 타이어 안으로 들어오게 한다'], ex:'깍두기 무늬(블록)가 흙과 자갈을 움켜쥐어 비포장 길에서 마찰력을 높여요.'},
+    {q:'오프로드 타이어를 매끈한 포장도로에서 쓰면 어떻게 될까?', h:'땅에 닿는 면적', a:'땅에 닿는 면이 적어 조금 느리고 소리가 크다', w:['포장도로에서 가장 빠르다','타이어가 바로 터진다','브레이크가 작동하지 않는다'], ex:'블록 사이 빈틈 때문에 포장도로에 닿는 면적이 줄어 접지력이 떨어지고 소음이 커져요.'},
+    {q:'타이어와 땅 사이에서 차가 미끄러지지 않게 붙잡아 주는 힘은?', h:'두 물체를 비빌 때 생기는 힘', a:'마찰력', w:['부력','자기력','탄성력'], ex:'타이어와 땅 사이의 마찰력(접지력)이 있어야 달리고, 꺾고, 멈출 수 있어요.'},
+  ],
+  'tire.slick': [
+    {q:'자동차 경주용 레이싱 타이어(슬릭 타이어)에 홈(무늬)이 없는 까닭은?', h:'땅에 닿는 면적', a:'마른 길에 닿는 면적을 넓혀 접지력을 높이려고', w:['만들기 쉬워서 값이 싸서','눈길에서 잘 달리려고','타이어를 가볍게 하려고'], ex:'홈이 없으면 땅에 닿는 면이 넓어져 마른 길에서 마찰력이 가장 커요.'},
+    {q:'비 오는 날 레이싱 타이어로 달리면 위험한 까닭은?', h:'물이 빠져나갈 길', a:'홈이 없어 물이 빠지지 못하고 타이어가 물 위에 뜬다', w:['고무가 물에 녹아서','타이어가 무거워져서','엔진에 물이 들어가서'], ex:'타이어 홈은 물을 빼내는 길이에요. 홈이 없으면 물 위에 떠서 미끄러지는 수막 현상이 생겨요.'},
+    {q:'타이어 홈이 닳아 얕아졌을 때 가장 위험한 길은?', h:'물이 많은 길', a:'비에 젖은 길', w:['햇볕 쨍쨍한 마른 길','평평한 주차장','터널 안 마른 길'], ex:'홈이 얕으면 물을 못 빼서 젖은 길에서 쉽게 미끄러져요. 그래서 타이어 홈 깊이를 자주 확인해요.'},
+  ],
+  'drive.rwd': [
+    {q:'뒷바퀴 굴림 자동차는 어느 바퀴에 엔진의 힘을 전달할까?', h:'이름에 답이 있어요', a:'뒷바퀴', w:['앞바퀴','네 바퀴 모두','운전대'], ex:'뒷바퀴 굴림(후륜 구동)은 뒷바퀴가 차를 밀어요. 앞바퀴는 방향만 바꿔요.'},
+    {q:'뒷바퀴 굴림 자동차가 눈길에서 조심해야 하는 까닭은?', h:'뒤에서 미는데 뒤가 미끄러지면?', a:'뒷바퀴가 미끄러지면 차 뒤쪽이 옆으로 돌아가기 쉽다', w:['앞바퀴가 너무 무거워서','엔진이 얼어서 꺼져서','운전대가 반대로 돌아가서'], ex:'미는 바퀴(뒷바퀴)가 미끄러지면 차 꼬리가 옆으로 빠지기 쉬워요. 드리프트가 쉬운 까닭도 같아요.'},
+    {q:'다음 중 뒷바퀴 굴림을 많이 쓰는 차는?', h:'무거운 짐을 뒤에 싣는 차', a:'트럭과 스포츠카', w:['대부분의 소형 승용차','자전거','기차'], ex:'짐을 뒤에 싣는 트럭, 빠른 가속이 필요한 스포츠카에 뒷바퀴 굴림이 많아요.'},
+  ],
+  'drive.awd': [
+    {q:'네 바퀴 굴림(4WD) 자동차가 눈길·흙길에 강한 까닭은?', h:'힘을 받는 바퀴 수', a:'한 바퀴가 미끄러져도 다른 바퀴가 힘을 전달한다', w:['차가 아주 가벼워서','타이어가 하나 더 있어서','엔진이 두 개라서'], ex:'네 바퀴 모두에 힘이 가서, 몇 바퀴가 미끄러져도 나머지가 땅을 밀어 나아가요.'},
+    {q:'네 바퀴 굴림 자동차의 단점은?', h:'부품이 많아지면?', a:'부품이 많아 무겁고 연료를 더 쓴다', w:['눈길에서 잘 미끄러진다','앞바퀴로 방향을 못 바꾼다','비포장 길을 못 달린다'], ex:'힘을 네 바퀴로 나누는 부품이 더 필요해서 무거워지고 연비가 나빠져요.'},
+    {q:'산길·눈길을 자주 달리는 구조차나 오프로드 차에 알맞은 구동 방식은?', h:'모든 바퀴', a:'네 바퀴 굴림', w:['앞바퀴 굴림','뒷바퀴 굴림','바퀴 없이 돛'], ex:'험한 길을 달리는 차는 네 바퀴 굴림(4WD)을 써서 힘을 잃지 않아요.'},
+  ],
+  'safety.abs': [
+    {q:'ABS(잠김 방지 브레이크)가 하는 일은?', h:'바퀴가 "잠기지" 않게', a:'급브레이크 때 바퀴가 잠겨 미끄러지지 않게 브레이크를 잡았다 놓았다 한다', w:['브레이크를 밟으면 배터리를 충전한다','바퀴를 네 개 모두 굴린다','길 밖으로 나가면 경고음을 낸다'], ex:'바퀴가 잠기면(안 구르면) 미끄러지며 방향을 못 바꿔요. ABS는 1초에 여러 번 브레이크를 풀었다 잡아 바퀴가 구르게 해요.'},
+    {q:'ABS가 특히 도움이 되는 길은?', h:'미끄러운 길', a:'비나 눈에 젖은 미끄러운 길', w:['마른 직선 고속도로','주차된 차 안','오르막 계단'], ex:'미끄러운 길일수록 바퀴가 잘 잠겨서 ABS의 효과가 커요.'},
+    {q:'바퀴가 잠긴 채 미끄러질 때 생기는 문제는?', h:'구르지 않는 바퀴', a:'운전대를 돌려도 차 방향이 바뀌지 않는다', w:['차가 더 빨리 멈춘다','엔진이 더 힘을 낸다','타이어가 깨끗해진다'], ex:'구르지 않고 미끄러지는 바퀴는 방향을 잡지 못해요. 그래서 ABS로 바퀴를 굴려 조향을 지켜요.'},
+  ],
+  'safety.airbag': [
+    {q:'에어백은 언제 부풀어 오를까?', h:'"쾅!"', a:'차가 세게 부딪히는 순간', w:['시동을 걸 때마다','문을 열 때','브레이크를 살짝 밟을 때'], ex:'충돌 센서가 큰 충격을 감지하면 아주 짧은 순간에 공기주머니가 부풀어요.'},
+    {q:'에어백이 사람을 보호하는 원리로 알맞은 것은?', h:'푹신한 쿠션', a:'부딪히는 시간을 늘려 몸이 받는 충격을 줄인다', w:['차를 공중에 띄워 충돌을 피한다','차의 속도를 높여 빨리 지나간다','브레이크를 대신 밟아 준다'], ex:'푹신한 주머니가 몸이 멈추는 시간을 늘려서 순간 충격을 줄여 줘요.'},
+    {q:'에어백이 제대로 보호하려면 꼭 함께 해야 하는 것은?', h:'가장 기본 안전장치', a:'안전띠 매기', w:['창문 열기','음악 끄기','의자 뒤로 젖히기'], ex:'안전띠를 매지 않으면 몸이 너무 빨리 튀어 나가 오히려 다칠 수 있어요. 에어백은 안전띠를 돕는 장치예요.'},
+  ],
+  'safety.lane': [
+    {q:'차선 이탈 경고 장치는 무엇으로 차선을 볼까?', h:'눈 역할', a:'앞 유리 쪽 카메라', w:['타이어 속 스프링','배기관','연료 탱크'], ex:'카메라가 도로의 차선을 알아보고, 차가 차선을 넘으려 하면 알려 줘요.'},
+    {q:'차선 이탈 경고처럼 센서와 카메라로 운전을 돕는 기술이 더 발전하면 무엇이 될까?', h:'스스로 운전하는 차', a:'자율 주행 자동차', w:['증기 자동차','마차','자전거'], ex:'차선 유지, 자동 긴급 제동 같은 운전자 보조 기술이 모여 자율 주행으로 이어져요.'},
+    {q:'차선 유지 보조 장치가 하는 일은?', h:'경고 + 살짝 도움', a:'차선을 벗어나려 하면 운전대를 살짝 돌려 준다', w:['차의 최고 속도를 높여 준다','타이어 공기를 넣어 준다','엔진 오일을 바꿔 준다'], ex:'경고만 하는 데서 나아가 운전대를 살짝 돌려 차를 차선 안으로 돌려보내요.'},
+  ],
   'power.diesel': [
     {q:'가솔린 엔진은 점화 플러그의 불꽃으로 연료에 불을 붙여요. 디젤 엔진은 어떻게 불을 붙일까?', h:'공기를 세게 누르면 뜨거워져요', a:'공기를 세게 압축해 생긴 열로 저절로 불이 붙는다', w:['점화 플러그가 튀긴 불꽃으로 불을 붙인다','운전자가 성냥으로 연료에 불을 붙인다','전기 모터가 돌면서 연료를 데운다'], ex:'디젤 엔진은 압축 착화, 가솔린 엔진은 불꽃 점화를 해요. 그래서 디젤 엔진에는 점화 플러그가 없어요.'},
     {q:'디젤 엔진이 가솔린 엔진보다 좋은 점은?', h:'트럭·버스·배에 많이 쓰는 까닭', a:'힘(토크)이 세고 연료를 덜 쓴다', w:['소리가 더 조용하고 부드럽다','배출 가스가 전혀 나오지 않는다','엔진이 더 작고 가볍다'], ex:'디젤 엔진은 힘이 세고 연비가 좋아 무거운 짐을 싣는 트럭·버스·배에 많이 쓰여요.'},
@@ -661,25 +702,90 @@ const PARTS = {
     { id: 'coil', name: '코일 스프링', d: '볼펜 속 스프링처럼 돌돌 감긴 스프링이에요. 충격을 더 잘 받아 줘요.', fx: [['비포장', '+']] },
     { id: 'damper', name: '스프링 + 출렁임 잡이', d: '스프링이 충격을 받고, 출렁임 잡이(쇼크 업소버)가 통통 튀는 걸 잡아 줘요. 비포장 길도 씽씽!', fx: [['비포장', '++']] },
   ] },
+  tire: { name: '타이어', ic: '⭕', opts: [
+    { id: 'normal', name: '일반 타이어', basic: true, d: '마른 길·젖은 길에서 두루 쓰는 보통 타이어예요. 눈길에서는 잘 미끄러져요.', fx: [['마른 길', '='], ['눈길', '-']] },
+    { id: 'snow', name: '스노 타이어', basic: true, d: '고무가 말랑하고 홈(무늬)이 깊어서 눈을 꽉 움켜쥐어요. 눈길·젖은 길에 강하지만 마른 길에서는 조금 느려요.', fx: [['눈길', '++'], ['젖은 길', '+'], ['마른 길', '-']] },
+    { id: 'offroad', name: '오프로드 타이어', d: '울퉁불퉁 깍두기 무늬가 흙과 자갈을 파고들어요. 비포장에 아주 강하지만 포장도로에서는 느려요.', fx: [['비포장', '++'], ['눈길', '+'], ['마른 길', '-']] },
+    { id: 'slick', name: '레이싱 타이어', d: '홈(무늬)이 없는 매끈한 타이어예요. 마른 길에 닿는 면이 넓어 가장 빠르지만, 물과 눈이 빠져나갈 홈이 없어서 젖은 길·눈길에서는 쭉 미끄러져요.', fx: [['마른 길', '++'], ['젖은 길', '--'], ['눈길', '--']] },
+  ] },
+  drive: { name: '구동 방식', ic: '🚙', opts: [
+    { id: 'fwd', name: '앞바퀴 굴림', basic: true, d: '엔진 힘으로 앞바퀴를 굴려 앞에서 끌고 가요. 안정적이고 잘 안 미끄러져요. 대부분의 승용차가 이 방식이에요.', fx: [['안정', '+']] },
+    { id: 'rwd', name: '뒷바퀴 굴림', d: '뒷바퀴를 굴려 뒤에서 밀어요. 꼬리를 흔들며 드리프트하기 쉽지만, 미끄러운 길에서는 뒤쪽이 잘 미끄러져요. 스포츠카·트럭이 많이 써요.', fx: [['드리프트', '++'], ['눈길', '-']] },
+    { id: 'awd', name: '네 바퀴 굴림', d: '네 바퀴 모두에 힘을 나눠 줘요(4WD). 한 바퀴가 미끄러져도 다른 바퀴가 밀어 줘서 눈길·비포장에 아주 강해요. 대신 부품이 많아 무겁고 가속이 조금 느려요.', fx: [['눈길', '++'], ['비포장', '+'], ['가속', '-']] },
+  ] },
+  safety: { name: '안전·보조 장치', ic: '🛡️', opts: [
+    { id: 'belt', name: '안전띠', basic: true, d: '가장 기본이 되는 안전장치예요. 부딪힐 때 몸이 앞으로 튀어 나가지 않게 잡아 줘요.', fx: [['기본', '=']] },
+    { id: 'abs', name: 'ABS (잠김 방지 브레이크)', d: '급브레이크 때 바퀴가 잠기지 않게 브레이크를 아주 빠르게 잡았다 놓았다 해요. 젖은 길·눈길에서도 멈추면서 방향을 꺾을 수 있어요.', fx: [['미끄러운 길 제동', '++'], ['제동 중 조향', '+']] },
+    { id: 'airbag', name: '에어백', d: '세게 부딪히면 순식간에 공기주머니가 부풀어 충격을 줄여요. 벽에 부딪히거나 착지할 때 덜 느려져요.', fx: [['충돌 회복', '++']] },
+    { id: 'lane', name: '차선 이탈 경고', d: '카메라가 차선을 보고, 길 밖으로 나가려 하면 삐삐 알려 주고 운전대를 살짝 돌려 줘요(차선 유지 보조). 자율 주행 기술의 한 조각이에요.', fx: [['길 지키기', '++']] },
+  ] },
 };
+const DEF_PARTS = { power: 'gas', trans: 'same', steer: 'basic', brake: 'drum', susp: 'leaf', tire: 'normal', drive: 'fwd', safety: 'belt' };
+// 타이어 접지력(마찰): 노면마다 달라요 (1 = 보통)
+const TIRE_GRIP = {
+  normal: { dry: 1, wet: 0.78, snow: 0.5, dirt: 0.85 },
+  snow: { dry: 0.93, wet: 0.9, snow: 0.95, dirt: 0.86 },
+  offroad: { dry: 0.9, wet: 0.8, snow: 0.72, dirt: 1.08 },
+  slick: { dry: 1.13, wet: 0.52, snow: 0.34, dirt: 0.6 },
+};
+const SURF_CLS = { dirt: 'dirt', snow: 'snow', wet: 'wet' };
+const surfCls = surf => SURF_CLS[surf] || 'dry';
+// ---------- ✨ 부품 조합 세트 (숨어 있어요. 장착하면 발견!) ----------
+const SETS = [
+  { id: 'energy', ic: '⚡', name: '에너지 재활용 세트', need: p => ['elec', 'hybrid', 'h2'].includes(p.power) && p.brake === 'regen', hint: '모터가 있는 동력 + 멈추면서 전기를 만드는 브레이크', fx: '브레이크·드리프트로 부스터가 2배 빨리 차요', ex: '속도를 줄일 때 모터가 거꾸로 돌면서 발전기가 돼요. 버려지던 움직임 에너지를 전기로 되돌려 배터리에 모아요(회생 제동).' },
+  { id: 'truck', ic: '💪', name: '산길 트럭 세트', need: p => p.power === 'diesel' && p.trans === 'reduce', hint: '힘(토크)이 아주 센 엔진 + 힘을 더 키우는 기어', fx: '오르막에서 거의 안 느려져요', ex: '힘센 디젤 엔진의 회전을 감속 기어가 한 번 더 키워서 바퀴에 아주 큰 힘이 전달돼요. 무거운 짐을 싣고 산길을 오르는 트럭·버스가 쓰는 조합이에요.' },
+  { id: 'highway', ic: '🏎️', name: '고속도로 세트', need: p => p.power === 'gas' && p.trans === 'over', hint: '빨리 도는 엔진 + 바퀴를 더 빨리 돌리는 기어', fx: '최고 속도가 더 올라가요', ex: '고속 회전에 강한 가솔린 엔진에 증속 기어를 더하면 바퀴가 더 빨리 돌아 최고 속도가 높아져요. 대신 오르막과 출발은 약해요.' },
+  { id: 'offroad', ic: '🌀', name: '오프로드 세트', need: p => p.susp === 'damper' && p.tire === 'offroad', hint: '출렁임을 잡는 현가 장치 + 깍두기 무늬 타이어', fx: '비포장에서 더 빠르고 착지 충격이 줄어요', ex: '충격은 현가 장치가 받아 주고, 깍두기 무늬 타이어는 흙을 움켜쥐어요. 바퀴가 땅에서 덜 떠서 힘이 그대로 전달돼요.' },
+  { id: 'corner', ic: '🎯', name: '코너 장인 세트', need: p => p.steer === 'rack' && p.brake === 'disc', hint: '정확하게 꺾는 운전대 + 꽉 잡는 원판 브레이크', fx: '드리프트 게이지가 빨리 차고 더 잘 서요', ex: '커브 앞에서 디스크 브레이크로 확실히 속도를 줄이고, 랙과 피니언 운전대로 정확하게 꺾어요. 커브가 많은 길에서 빛나요.' },
+  { id: 'snowking', ic: '❄️', name: '눈길 왕 세트', need: p => p.tire === 'snow' && p.drive === 'awd', hint: '눈을 움켜쥐는 타이어 + 네 바퀴 모두 굴리기', fx: '눈길에서도 마른 길처럼 달려요', ex: '스노 타이어가 눈을 움켜쥐고, 네 바퀴 굴림이 힘을 네 바퀴로 나눠서 한 바퀴가 미끄러져도 나머지가 밀어 줘요. 눈 오는 산길 구조차가 쓰는 조합이에요.' },
+  { id: 'future', ic: '🌟', name: '미래차 세트', need: p => p.power === 'h2' && p.brake === 'regen' && p.safety === 'lane', hint: '물만 나오는 동력 + 에너지 재활용 + 자율 주행 기술 한 조각 (부품 3개!)', fx: '부스터 시간 1.2배', ex: '수소 연료 전지, 회생 제동, 차선 유지 보조는 모두 앞으로의 자동차에 꼭 들어갈 기술이에요. 배출 가스 없이 스스로 안전하게 달리는 차에 한 걸음 가까워졌어요!' },
+];
+const activeSets = p => { p = { ...DEF_PARTS, ...p }; return SETS.filter(x => x.need(p)); };
+// ⚠️ 엇박자 조합: 벌칙은 없지만 장점이 사라져요
+const MISMATCH = [
+  { need: p => p.brake === 'regen' && (p.power === 'gas' || p.power === 'diesel'), t: '충전 브레이크는 모터가 있어야 전기를 만들 수 있어요. 엔진만 있는 차에서는 충전이 안 돼요!' },
+  { need: p => p.power === 'diesel' && p.trans === 'over', t: '디젤의 센 힘을 빠른 기어가 깎아 먹어요. 오르막에서 특히 약해져요.' },
+  { need: p => p.tire === 'slick' && p.drive === 'awd', t: '네 바퀴 굴림은 미끄러운 길에서 힘을 내는 방식인데, 레이싱 타이어는 미끄러운 길에 약해서 장점이 줄어요.' },
+  { need: p => p.tire === 'slick' && p.susp === 'damper' && p.drive !== 'rwd' && false, t: '' },
+];
+const mismatches = p => { p = { ...DEF_PARTS, ...p }; return MISMATCH.filter(x => x.t && x.need(p)); };
+// 🚗 내 카트는 어떤 진짜 차와 닮았을까?
+function carType(p) {
+  p = { ...DEF_PARTS, ...p };
+  if (p.power === 'h2' && p.brake === 'regen') return { ic: '🚌', n: '수소 버스형', d: '수소로 전기를 만들어 달리고 물만 내보내요. 도시를 오가는 친환경 버스에 쓰여요.' };
+  if (p.power === 'diesel' && p.trans === 'reduce') return { ic: '🚛', n: '덤프트럭형', d: '힘센 디젤 엔진과 감속 기어로 무거운 짐을 싣고 오르막을 올라요.' };
+  if (p.tire === 'snow' && p.drive === 'awd') return { ic: '🏔️', n: '눈길 구조차형', d: '스노 타이어와 네 바퀴 굴림으로 눈 덮인 산길에서도 달려요.' };
+  if (p.drive === 'awd' && (p.tire === 'offroad' || p.susp === 'damper')) return { ic: '🚙', n: '오프로드 SUV형', d: '네 바퀴 굴림과 튼튼한 현가 장치로 흙길·자갈길을 달려요.' };
+  if (p.power === 'gas' && (p.trans === 'over' || p.tire === 'slick')) return { ic: '🏎️', n: '스포츠카형', d: '고속에 강한 엔진과 기어·타이어로 마른 길에서 가장 빨라요.' };
+  if (p.power === 'elec') return { ic: '🔌', n: '전기 승용차형', d: '배터리 전기로 모터를 돌려요. 출발이 빠르고 배출 가스가 없어요.' };
+  if (p.power === 'hybrid') return { ic: '🚕', n: '하이브리드 택시형', d: '엔진과 모터를 함께 써서 연료를 아껴요. 하루 종일 달리는 택시에 많이 쓰여요.' };
+  if (p.power === 'diesel') return { ic: '🚐', n: '디젤 승합차형', d: '힘이 세고 연료를 덜 써서 사람과 짐을 많이 싣는 차에 쓰여요.' };
+  if (p.power === 'h2') return { ic: '💧', n: '수소 승용차형', d: '연료 전지에서 수소와 산소로 전기를 만들어 달려요. 물만 나와요.' };
+  return { ic: '🚗', n: '기본 승용차형', d: '가솔린 엔진과 앞바퀴 굴림을 쓰는 가장 흔한 승용차예요.' };
+}
 const CONCEPT = {
   power: { one: '자동차를 움직이는 <b>힘을 만드는</b> 장치', like: '사람으로 치면 <b>심장과 근육</b>', ex: '엔진, 전기 모터, 수소 연료 전지', more: '연료를 태우거나(엔진) 전기를 써서(모터) 힘을 만들어요.' },
   trans: { one: '만든 힘을 <b>바퀴까지 전해 주는</b> 장치', like: '사람으로 치면 근육의 힘을 손발로 전하는 <b>뼈와 관절</b>', ex: '기어, 변속기, 체인처럼 힘을 넘겨주는 부품', more: '기어 크기를 바꾸면 "느리지만 힘세게" 또는 "힘은 약하지만 빠르게"로 바꿀 수 있어요.' },
   steer: { one: '자동차가 <b>나아가는 방향을 바꾸는</b> 장치', like: '자전거의 <b>핸들</b>, 배의 방향타', ex: '운전대, 바퀴를 꺾어 주는 톱니바퀴', more: '운전대를 왼쪽으로 돌리면 앞바퀴도 왼쪽으로 꺾여요.' },
   brake: { one: '자동차의 <b>속도를 줄이거나 멈추게</b> 하는 장치', like: '달리다가 <b>발로 땅을 밀어 멈추는</b> 것', ex: '디스크 브레이크, 드럼 브레이크, 충전 브레이크(회생 제동)', more: '바퀴를 꽉 잡아 문질러서(마찰) 움직이는 힘을 열로 바꿔 멈춰요.' },
+  tire: { one: '땅에 닿아 <b>미끄러지지 않게 붙잡는</b> 부품', like: '운동화 밑창의 <b>무늬</b>', ex: '일반·스노·오프로드·레이싱 타이어', more: '타이어와 땅 사이의 마찰력(접지력)이 있어야 달리고, 꺾고, 멈출 수 있어요. 홈(무늬)은 물과 눈을 빼내요.' },
+  drive: { one: '엔진 힘을 <b>어느 바퀴로 보낼지</b> 정하는 방식', like: '수레를 <b>앞에서 끌까, 뒤에서 밀까</b>', ex: '앞바퀴 굴림, 뒷바퀴 굴림, 네 바퀴 굴림(4WD)', more: '힘을 받는 바퀴가 많을수록 미끄러운 길에서 잘 나아가요.' },
+  safety: { one: '사고를 <b>막거나 다치는 것을 줄이는</b> 장치', like: '자전거 탈 때 쓰는 <b>헬멧</b>', ex: '안전띠, 에어백, ABS, 차선 이탈 경고', more: '요즘 차에는 카메라와 센서로 위험을 먼저 알아채는 운전자 보조 장치가 많아요. 자율 주행 기술로 이어져요.' },
   susp: { one: '길에서 오는 <b>충격을 흡수</b>하고 차체를 받쳐 주는 장치', like: '점프하고 내려올 때 굽혀 주는 <b>무릎</b>, 운동화 쿠션', ex: '판 스프링, 코일 스프링, 출렁임 잡이(쇼크 업소버)', more: '스프링이 충격을 받아 주고, 출렁임 잡이가 통통 튀는 걸 멈춰 줘요.' },
 };
 function josa(w, a, b) { const c = String(w).trim().slice(-1).charCodeAt(0); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? a : b; }
 function conceptHTML(slot) { const c = CONCEPT[slot]; return `<div class="concept"><b class="ct">📒 ${PARTS[slot].name}${josa(PARTS[slot].name, '이란', '란')}?</b><div>${c.one}</div><div>🤸 ${c.like}</div><div>🔧 이런 부품이 있어요: ${c.ex}</div><div>💬 ${c.more}</div></div>`; }
-const SLOT_ORDER = ['power', 'trans', 'steer', 'brake', 'susp'];
+const SLOT_ORDER = ['power', 'trans', 'steer', 'brake', 'susp', 'tire', 'drive', 'safety'];
+const WEAR_SLOTS = ['power', 'trans', 'steer', 'brake', 'susp', 'tire'];
 const TRY_COST = 30;
 const isOpen = (slot, id) => !!(optOf(slot, id) || {}).basic || !!G.unlocked[slot + '.' + id];
 const slotOpenN = slot => PARTS[slot].opts.filter(o => isOpen(slot, o.id)).length;
 const lockedTotal = () => SLOT_ORDER.reduce((n, s) => n + PARTS[s].opts.filter(o => !isOpen(s, o.id)).length, 0);
 const optOf = (slot, id) => PARTS[slot].opts.find(o => o.id === id);
 
-function calcStats(p, up = {}) {
-  const s = { accel: 12.5, top: 30, steer: 1.9, brake: 22, dirt: 0.58, hill: 1, boostMul: 1, regen: false, psteer: false, shake: 1 };
+function calcStats(p0, up = {}, wear = null) {
+  const p = { ...DEF_PARTS, ...p0 };
+  const s = { accel: 12.5, top: 30, steer: 1.9, brake: 22, dirt: 0.58, hill: 1, boostMul: 1, regen: false, psteer: false, shake: 1, regenMul: 1, driftMul: 1, stab: 1 };
   if (p.power === 'gas') { s.top += 2.5; s.accel -= 1; }
   if (p.power === 'diesel') { s.top += 0.5; s.accel += 0.5; s.hill = 0.6; }
   if (p.power === 'elec') { s.accel += 4.5; s.top -= 1; }
@@ -693,16 +799,41 @@ function calcStats(p, up = {}) {
   if (p.brake === 'regen') { s.brake = 28; s.regen = p.power !== 'gas' && p.power !== 'diesel'; }
   if (p.susp === 'coil') { s.dirt = 0.72; s.shake = 0.6; }
   if (p.susp === 'damper') { s.dirt = 0.87; s.shake = 0.25; }
+  // 타이어·구동 방식 → 노면별 접지력
+  const g = { ...(TIRE_GRIP[p.tire] || TIRE_GRIP.normal) };
+  if (p.drive === 'awd') { for (const c of ['wet', 'snow', 'dirt']) g[c] += (1.06 - g[c]) * 0.5; s.accel *= 0.94; s.top -= 0.4; }
+  if (p.drive === 'rwd') { g.wet *= 0.88; g.snow *= 0.86; s.driftMul = 1.4; s.stab = 0.85; }
+  if (p.drive === 'fwd') s.stab = 1.15;
+  s.grip = g;
+  s.abs = p.safety === 'abs'; s.airbag = p.safety === 'airbag'; s.lane = p.safety === 'lane';
   const u = k => (up && up[k]) || 0;
   s.accel += 0.8 * u('power'); s.top += 0.6 * u('power');
   s.hill = Math.max(0.3, s.hill - 0.09 * u('trans')); s.accel *= 1 + 0.03 * u('trans');
   s.steer += 0.13 * u('steer'); s.brake += 4 * u('brake'); s.dirt = Math.min(0.96, s.dirt + 0.04 * u('susp'));
   s.eco = { diesel: 0.05, gas: 0.15, hybrid: 0.6, elec: 1, h2: 1 }[p.power];
+  // ✨ 세트 효과
+  s.sets = activeSets(p).map(x => x.id);
+  for (const id of s.sets) {
+    if (id === 'energy') s.regenMul = 2;
+    if (id === 'truck') s.hill *= 0.7;
+    if (id === 'highway') s.top += 1.5;
+    if (id === 'offroad') { s.dirt = Math.min(0.97, s.dirt + 0.06); s.shake *= 0.6; g.dirt += 0.05; }
+    if (id === 'corner') { s.driftMul *= 1.3; s.brake += 4; }
+    if (id === 'snowking') g.snow = Math.min(1.08, g.snow + 0.06);
+    if (id === 'future') { s.boostMul *= 1.2; s.eco = 1; }
+  }
+  // 🛞 부품 닳음: 가장 많이 닳으면 성능 -15%
+  if (wear) {
+    const f = sl => 1 - 0.15 * Math.min(100, wear[sl] || 0) / 100;
+    s.brake *= f('brake'); s.dirt = 0.4 + (s.dirt - 0.4) * f('susp'); s.shake = Math.min(1.3, s.shake / f('susp'));
+    s.hill /= f('trans'); s.accel *= f('trans') * f('power'); s.top *= 1 - (1 - f('power')) * 0.6;
+    s.steer *= f('steer'); for (const c in g) g[c] *= f('tire');
+  }
   return s;
 }
 const STAT_VIEW = [
   ['가속', s => (s.accel - 10) / 12], ['최고 속도', s => (s.top - 29) / 9], ['조향', s => (s.steer - 1.5) / 1.1 + (s.psteer ? .08 : 0)],
-  ['제동', s => s.brake / 38], ['비포장', s => (s.dirt - .4) / .5], ['언덕', s => (1.6 - s.hill) / 1.15], ['부스터', s => (s.boostMul - .6) / 1 + (s.regen ? .25 : 0)], ['친환경', s => s.eco],
+  ['제동', s => s.brake / 38], ['비포장', s => (s.dirt * (0.55 + 0.45 * s.grip.dirt) - .4) / .55], ['언덕', s => (1.6 - s.hill) / 1.15], ['눈길', s => (s.grip.snow - 0.3) / 0.72], ['젖은 길', s => (s.grip.wet - 0.45) / 0.55], ['부스터', s => (s.boostMul - .6) / 1 + (s.regen ? .25 : 0)], ['친환경', s => s.eco],
 ];
 
 // ---------- 상점 ----------
@@ -734,7 +865,7 @@ const lookVal = id => (SHOP_ITEMS.find(i => i.id === id) || {}).val;
 // ---------- 게임 상태 ----------
 const G = {
   state: 'title', nick: store.get('nick', ''), ban: store.get('ban', 1), charIdx: store.get('char', 0),
-  parts: { power: 'gas', trans: 'same', steer: 'basic', brake: 'drum', susp: 'leaf' },
+  parts: { ...DEF_PARTS },
   unlocked: {}, prog: {}, raceN: 0, tried: {}, round: 1, usedShopQ: {}, usedRaceQ: new Set(), lastRace: null,
   coins: 0, owned: [], look: {}, up: {}, circuit: store.get('circuit', 0),
 };
@@ -744,10 +875,12 @@ function loadProfile() {
   G.coins = p.coins || 0; G.owned = p.owned || []; G.look = p.look || {}; G.up = p.up || {}; G.unlocked = p.unlockedParts || {}; G.prog = p.prog || {}; G.raceN = p.raceN || 0; G.freeTries = p.freeTries == null ? 3 : p.freeTries;
   // 2026-12-17: 부품 열기가 쉬웠던 때 연 부품은 한 번 되돌려요 (3단계 열기로 다시 도전)
   if ((p.econ || 0) < 2) { const old = Object.keys(G.unlocked).filter(k => !(G.prog[k] && G.prog[k].s >= 3)); if (old.length) { old.forEach(k => delete G.unlocked[k]); G.freeTries = Math.max(G.freeTries, 3); G.resetNote = true; } }
-  if (p.parts) G.parts = Object.assign({ power: 'gas', trans: 'same', steer: 'basic', brake: 'drum', susp: 'leaf' }, p.parts);
+  G.parts = Object.assign({ ...DEF_PARTS }, p.parts || {});
+  // 2026-12-17: 레이스 미션이 빠졌어요 → 퍼즐까지 끝낸 부품은 바로 열어 줘요
+  for (const [k, pr] of Object.entries(G.prog)) if (pr.s >= 2 && !G.unlocked[k]) { G.unlocked[k] = true; pr.s = 2; }
   for (const sl of SLOT_ORDER) if (!optOf(sl, G.parts[sl]) || !isOpen(sl, G.parts[sl])) G.parts[sl] = PARTS[sl].opts.find(o => o.basic).id;
 }
-function saveProfile() { syncMyParts(); if (G.nick) store.set(profKey(), { coins: G.coins, owned: G.owned, look: G.look, up: G.up, unlockedParts: G.unlocked, prog: G.prog, raceN: G.raceN, freeTries: G.freeTries, parts: G.parts, econ: 2 }); }
+function saveProfile() { syncMyParts(); if (G.nick) store.set(profKey(), { coins: G.coins, owned: G.owned, look: G.look, up: G.up, unlockedParts: G.unlocked, prog: G.prog, raceN: G.raceN, freeTries: G.freeTries, parts: G.parts, econ: 3 }); }
 function addCoins(n) { G.coins += n; saveProfile(); }
 
 // ================= Three.js 기본 =================
@@ -1053,7 +1186,7 @@ function buildTrack(ci = 0) {
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setIndex(idx); geo.computeVertexNormals();
     const m = new THREE.Mesh(geo, basic ? new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }) : new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); s.add(m); return m;
   }
-  const roadCol = k => SURF[k] === 'dirt' ? ((k >> 1) % 2 ? 0xb07a45 : 0xa87140) : SURF[k] === 'charge' ? ((k >> 1) % 2 ? 0x1f8fb0 : 0x2aa7c9) : TH.road[(k >> 2) % 2];
+  const roadCol = k => SURF[k] === 'dirt' ? ((k >> 1) % 2 ? 0xb07a45 : 0xa87140) : SURF[k] === 'charge' ? ((k >> 1) % 2 ? 0x1f8fb0 : 0x2aa7c9) : SURF[k] === 'snow' ? ((k >> 2) % 2 ? 0xa9b8cc : 0xb6c4d6) : SURF[k] === 'wet' ? ((k >> 2) % 2 ? 0x3b4a63 : 0x44567a) : TH.road[(k >> 2) % 2];
   ribbon(-W, W, roadCol);
   const curb = k => TH.curb[(k >> 2) % 2];
   ribbon(W, W + 1.1, curb, i => H[i] + 0.04, undefined, TH.neon);
@@ -1102,6 +1235,8 @@ function buildTrack(ci = 0) {
     if (x.t === 'dirt') sign(i0, '비포장 길!\n현가 장치', '#b07a45');
     if (x.t === 'hill' && x.h >= 9) sign(i0, '오르막!\n동력 전달', '#2fb36d');
     if (x.t === 'charge') sign(i0, '⚡충전 구역\n전기·수소 부스트', '#1f8fb0');
+    if (x.t === 'snow') sign(i0, '❄️ 눈길!\n타이어·구동', '#3d7be0');
+    if (x.t === 'wet') sign(i0, '💧 젖은 길!\n타이어·ABS', '#36628f');
   }
   // 가장 급한 커브 2곳
   const sharp = K.map((k, i) => [k, i]).sort((a, b) => b[0] - a[0]); const used = [];
@@ -1252,7 +1387,7 @@ function posAtProgress(p) {
 }
 
 // ================= 레이스 =================
-const R = { karts: [], oils: [], rockets: [], me: null, t: 0, started: false, done: false, endT: 0 };
+const R = { karts: [], oils: [], rockets: [], me: null, t: 0, started: false, done: false, endT: 0, wr: { brk: 0, drift: 0, boost: 0, dist: 0 } };
 const keys = {};
 addEventListener('keydown', e => {
   keys[e.code] = true;
@@ -1304,7 +1439,7 @@ function startRace() {
     let k;
     if (!b) k = newKart({ name: G.nick || '나', img: ch.img, color: lookVal(G.look.color) || ch.color, look: G.look, isBot: false, parts: { ...G.parts }, up: G.up, stats: calcStats(G.parts, G.up) });
     else {
-      const bp = { power: pick(['gas', 'diesel', 'elec', 'h2', 'hybrid']), trans: pick(['same', 'reduce', 'over']), steer: pick(['basic', 'rack', 'power']), brake: pick(['drum', 'disc', 'regen']), susp: pick(['leaf', 'coil', 'damper']) };
+      const bp = {}; SLOT_ORDER.forEach(sl => { bp[sl] = pick(PARTS[sl].opts).id; });
       const bu = {}; SLOT_ORDER.forEach(sl => { if (Math.random() < 0.35) bu[sl] = 1; });
       k = newKart({ name: b.name, img: b.img, color: b.color, isBot: true, parts: bp, up: bu, stats: calcStats(bp, bu), skill: rnd(0.9, 0.99) });
     }
@@ -1312,10 +1447,10 @@ function startRace() {
     R.karts.push(k); if (!b) R.me = k;
   });
   R.stat = { dirtT: 0, dirtV: 0, hillT: 0, hillV: 0, walls: 0, grassT: 0, qOk: 0, qAll: 0, items: 0, stuns: 0, wrong: [], hits: 0, coinQ: 0, coinPick: 0, bestStreak: 0 };
-  R.streak = 0; placeTrackCoins();
+  R.streak = 0; placeTrackCoins(); R.wr = { brk: 0, drift: 0, boost: 0, dist: 0 };
   R.q = newRaceQ();
   R.camPos = null;
-  renderItems(); $('#partsHud').textContent = SLOT_ORDER.map(s => optOf(s, G.parts[s]).name).join(' · ');
+  renderItems(); $('#partsHud').textContent = (c => c.ic + ' ' + c.n)(carType(G.parts)) + ' · ' + SLOT_ORDER.filter(s => !optOf(s, G.parts[s]).basic).map(s => optOf(s, G.parts[s]).name).join(' · ');
   setState('race');
   // 카운트다운
   R.countdown = 3.99; $('#center').textContent = '3'; sfx.tick();
@@ -1352,11 +1487,21 @@ function scAt(x, z) {
   }
   return null;
 }
+function surfTop(cls, gr, s) {
+  if (cls === 'dirt') return s.dirt * (0.55 + 0.45 * gr);
+  if (cls === 'snow') return 0.28 + 0.72 * gr;
+  if (cls === 'wet') return 0.45 + 0.55 * gr;
+  return 1 + 0.6 * (gr - 1);
+}
 function physics(k, dt, input) {
   const s = k.stats, info0 = trackInfo(k.x, k.z, k.idx), onSC0 = k.onSC;
   const surf = onSC0 ? 'dirt' : TRACK.SURF[k.idx], absLat = onSC0 ? 0 : Math.abs(info0.lat);
   let top = s.top * (k.isBot ? k.skill * k.rubber : 1), acc = s.accel;
-  if (absLat > TRACK.W + 0.6) top *= 0.5; else if (surf === 'dirt') top *= s.dirt;
+  // 타이어 접지력(마찰): 노면마다 달라요
+  const cls = surfCls(surf), gr = s.grip ? s.grip[cls] : 1;
+  if (absLat > TRACK.W + 0.6) top *= 0.5;
+  else top *= surfTop(cls, gr, s);
+  acc *= cls === 'dry' ? Math.min(1.06, gr) : clamp(gr, 0.35, 1.08);
   // 언덕
   const i2 = (k.idx + 3) % TRACK.N, i1 = (k.idx - 3 + TRACK.N) % TRACK.N;
   const slope = (TRACK.H[i2] - TRACK.H[i1]) / Math.max(1, TRACK.C[i2] - TRACK.C[i1] + (i2 < i1 ? TRACK.L : 0));
@@ -1371,20 +1516,22 @@ function physics(k, dt, input) {
   // 가감속
   if (input.thr) { if (k.v < top) k.v += acc * dt * (k.v < 0 ? 2 : 1); }
   else if (input.brk) {
-    if (k.v > 0.5) { k.v -= s.brake * dt; if (s.regen) k.driftG += dt * 0.55; }
+    if (k.v > 0.5) { k.v -= s.brake * (s.abs ? Math.max(gr, 0.88) : Math.min(1.05, gr)) * dt; if (s.regen) k.driftG += dt * 0.55 * s.regenMul; if (k === R.me) R.wr.brk += dt; }
     else k.v = Math.max(-9, k.v - acc * 0.6 * dt);
   } else k.v -= Math.sign(k.v) * Math.min(Math.abs(k.v), 7 * dt);
   if (k.v > top) k.v -= (k.v - top) * Math.min(1, 2.2 * dt);
   // 조향
   const spdF = clamp(k.v / 9, -1, 1);
   const heavy = s.psteer ? 0.12 : 0.38;
-  let turn = s.steer * spdF * (1 - heavy * clamp(k.v / s.top, 0, 1.2));
+  let turn = s.steer * spdF * (1 - heavy * clamp(k.v / s.top, 0, 1.2)) * clamp(0.5 + 0.5 * gr, 0.45, 1.05);
+  // 바퀴 잠김: ABS가 없으면 미끄러운 길에서 급브레이크 때 방향을 못 꺾어요
+  if (input.brk && k.v > 9 && gr < 0.8 && !s.abs) { turn *= 0.3; if (k === R.me && !k.lockMsg) { k.lockMsg = 1; toast('🛞 바퀴가 잠겨 미끄러져요! ABS가 있으면 멈추면서도 꺾을 수 있어요', '#ffe3c0'); } }
   const wasDrift = k.drifting;
   k.drifting = !!(input.drift && input.str && k.v > 14);
   // 게이지는 실제 커브에서만 차요 (직선에서 좌우로 흔드는 꼼수 막기)
   const curveK = TRACK.K[k.idx] || 0, inCurve = curveK > 0.14;
   if (k.air > 0) turn *= 0.35;
-  if (k.drifting) { turn *= 1.45; k.v -= 3 * dt; k.dT = (k.dT || 0) + dt; if (inCurve) k.driftG += dt * (0.5 + (s.regen ? 0.3 : 0)); }
+  if (k.drifting) { turn *= 1.45; k.v -= 3 * dt; k.dT = (k.dT || 0) + dt; if (inCurve) k.driftG += dt * (0.5 + (s.regen ? 0.3 * s.regenMul : 0)) * s.driftMul; if (k === R.me) R.wr.drift += dt; }
   else if (wasDrift) {
     // 드리프트를 끝낼 때 미니 부스트 (오래 할수록 길게)
     const t = k.dT || 0; if (t > 0.6 && k.boostT < 0.5) { k.boostT = t > 1.3 ? 0.5 : 0.28; if (k === R.me) center(t > 1.3 ? '🔥 미니 부스트!' : '💨 미니 부스트', 500); }
@@ -1395,8 +1542,9 @@ function physics(k, dt, input) {
   k.h += turn * input.str * dt;
   // 미끄러짐: 실제로 가는 방향(mh)이 카트가 보는 방향(h)을 늦게 따라가요
   if (k.mh == null || Math.abs(wrapA(k.h - k.mh)) > 1.2 || k.v < 2) k.mh = k.h;
-  k.mh += wrapA(k.h - k.mh) * Math.min(1, dt * (k.drifting ? 2.6 : 14));
+  k.mh += wrapA(k.h - k.mh) * Math.min(1, dt * (k.drifting ? 2.6 : 14 * clamp(gr * gr, 0.13, 1.15) * s.stab));
   k.x += Math.sin(k.mh) * k.v * dt; k.z += Math.cos(k.mh) * k.v * dt;
+  if (k === R.me && R.started && !k.finished) R.wr.dist += Math.abs(k.v) * dt;
   // 트랙 정보 갱신 (지름길 위에서는 진행 위치를 샛길 비율로 계산)
   const prevIdx = k.idx, sca = scAt(k.x, k.z); k.onSC = sca;
   k.idx = sca ? Math.round(lerp(sca.sc.a, sca.sc.b, sca.t)) : nearestIdx(k.x, k.z, k.idx);
@@ -1410,7 +1558,7 @@ function physics(k, dt, input) {
   if (k.air > 0) {
     k.vy -= 22 * dt; k.air += k.vy * dt;
     if (k.air <= 0) {
-      k.air = 0; const keep = 1 - 0.24 * s.shake; k.v *= keep;
+      k.air = 0; const keep = 1 - 0.24 * s.shake * (s.airbag ? 0.5 : 1); k.v *= keep;
       if (k === R.me) { if (s.shake > 0.5) toast('쿵! 착지 충격이 커요 → 현가 장치를 바꿔 봐!', '#ffd2cc'); else toast('사뿐! 현가 장치가 착지 충격을 흡수했어요', '#c8f2d8'); sfx.hit(); R.stat.jumps = (R.stat.jumps || 0) + 1; }
     }
   }
@@ -1419,10 +1567,17 @@ function physics(k, dt, input) {
     const n = TRACK.NR[k.idx], push = info.lat - Math.sign(info.lat) * lim;
     k.x -= n.x * push; k.z -= n.z * push;
     const th = Math.atan2(TRACK.T[k.idx].x, TRACK.T[k.idx].z) + (k.v < 0 ? Math.PI : 0);
-    k.h += wrapA(th - k.h) * 0.25; k.mh = k.h; k.v *= 0.6;
+    k.h += wrapA(th - k.h) * 0.25; k.mh = k.h; k.v *= s.airbag ? 0.8 : 0.6;
+    if (s.airbag && k === R.me && Math.abs(k.v) > 6 && k.wallCD <= 0) toast('🎈 에어백이 충격을 줄였어요!', '#e8f4ff');
     if (k.wallCD <= 0 && Math.abs(k.v) > 6) { k.wallCD = 0.8; if (k === R.me) { R.stat.walls++; sfx.hit(); } }
   }
   k.wallCD -= dt;
+  if (s.lane && !sca && !(k.air > 0) && k.v > 8 && Math.abs(info.lat) > TRACK.W - 1.2 && Math.abs(info.lat) < TRACK.W + TRACK.SH) {
+    const T2 = TRACK.T[k.idx], th = Math.atan2(T2.x, T2.z), out = Math.sign(info.lat) * Math.sin(wrapA(k.h - th));
+    k.laneCD = (k.laneCD || 0) - dt;
+    if (out > -0.06) { k.h -= Math.sign(info.lat) * 1.1 * dt * (Math.abs(info.lat) > TRACK.W ? 1.6 : 1); }
+    if (out > -0.06 && k === R.me && k.laneCD <= 0) { k.laneCD = 1.6; beep(1800, .06, 'square', .04); setTimeout(() => beep(1800, .06, 'square', .04), 120); toast('🚨 삐삐! 차선 이탈 경고 · 운전대를 살짝 돌려 줘요', '#e8f4ff'); }
+  }
   k.y = lerp(k.y, info.y, Math.min(1, dt * 14));
   // 바퀴 수 계산
   const N = TRACK.N;
@@ -1572,7 +1727,7 @@ function dfxTick(k, dt) {
   });
   if (any) DFX.smoke.geometry.attributes.position.needsUpdate = true;
 }
-function useBoost(k) { if (!k || k.boosts <= 0 || !R.started) return; k.boosts--; k.boostT = 1.1 * k.stats.boostMul; if (k === R.me) { sfx.item(); } }
+function useBoost(k) { if (!k || k.boosts <= 0 || !R.started) return; k.boosts--; k.boostT = 1.1 * k.stats.boostMul; if (k === R.me) { sfx.item(); R.wr.boost++; } }
 function swapItem() { const me = R.me; if (me.items.length > 1) { me.items.push(me.items.shift()); renderItems(); } }
 function useItem(k) {
   if (!k || !k.items.length || !R.started || k.stunT > 0) return;
@@ -1614,7 +1769,63 @@ function resetToTrack(k) {
 let raceQPool = [];
 function seedRng(str) { let h = 1779033703 ^ str.length; for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; } let a = h >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function shuffleR(arr, rnd) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-function allRaceQ() { const seen = new Set(); return RACE_Q.concat(RACE_Q2, RACE_Q3, ...Object.values(SHOP_Q), ...Object.values(PART_Q)).filter(q => !seen.has(q.q) && seen.add(q.q)); }
+// ===== 문제 더하기: 실제 자동차 구조(고등학교 자동차 내용 쉽게)·안전·자율 주행 =====
+const RACE_Q4 = [
+  // 엔진의 구조
+  {q:'4행정 엔진에서 피스톤의 위아래 움직임을 빙글빙글 도는 회전 운동으로 바꿔 주는 축은?', h:'"크랭크"는 꺾인 손잡이라는 뜻', a:'크랭크축', w:['캠축','추진축','조향축'], ex:'피스톤이 커넥팅 로드로 크랭크축을 밀어 돌려요. 왕복 운동이 회전 운동으로 바뀌어 바퀴까지 전달돼요.'},
+  {q:'엔진에서 흡기 밸브와 배기 밸브를 알맞은 때에 열고 닫아 주는 축은?', h:'달걀 모양 돌기(캠)가 밸브를 밀어요', a:'캠축', w:['크랭크축','추진축','바퀴 축'], ex:'캠축의 달걀 모양 캠이 돌면서 밸브를 눌러 열고, 스프링이 다시 닫아요.'},
+  {q:'4행정 엔진이 흡입·압축·폭발·배기를 한 번 마치는 동안 크랭크축은 몇 바퀴 돌까?', h:'행정 1번에 반 바퀴', a:'2바퀴', w:['1바퀴','4바퀴','반 바퀴'], ex:'행정 하나에 크랭크축이 반 바퀴(180°) 돌아요. 4행정이면 2바퀴(720°)예요.'},
+  {q:'가솔린 엔진에서 압축된 연료와 공기에 불꽃을 튀겨 불을 붙이는 부품은?', h:'번쩍! 전기 불꽃', a:'점화 플러그', w:['연료 분사기','라디에이터','배기 매니폴드'], ex:'점화 플러그가 전기 불꽃을 튀겨 압축된 혼합 기체를 폭발시켜요. 디젤 엔진에는 점화 플러그가 없어요.'},
+  {q:'가솔린 엔진에서 연료가 너무 일찍 저절로 터져 "딱딱" 소리가 나고 힘이 떨어지는 현상은?', h:'문을 두드리는 소리(knock)', a:'노킹', w:['베이퍼 록','수막 현상','페이드 현상'], ex:'노킹은 연료가 제때 아닌 때에 폭발하는 현상이에요. 엔진이 상하고 힘이 줄어들어요.'},
+  {q:'배기가스의 힘으로 바람개비를 돌려 공기를 엔진에 꾹꾹 밀어 넣어 힘을 키우는 장치는?', h:'"터보" = 빙글빙글 도는 날개', a:'터보차저', w:['머플러','라디에이터','쇼크 업소버'], ex:'터보차저는 버려지는 배기가스로 터빈을 돌려 공기를 더 많이 넣어 줘요. 작은 엔진도 큰 힘을 내요.'},
+  {q:'엔진 오일이 하는 일로 알맞지 않은 것은?', h:'오일은 미끈미끈', a:'타이어의 공기압을 높인다', w:['부품 사이의 마찰을 줄인다','엔진의 열을 식혀 준다','엔진 속 찌꺼기를 씻어 낸다'], ex:'엔진 오일은 마찰을 줄이고(윤활), 열을 식히고(냉각), 틈을 막고(밀봉), 찌꺼기를 씻어 내요(세척).'},
+  {q:'엔진이 너무 뜨거워지지 않도록 냉각수의 열을 바람으로 식혀 주는 장치는?', h:'차 앞쪽 그물 모양 판', a:'라디에이터', w:['머플러','변속기','연료 탱크'], ex:'뜨거워진 냉각수가 라디에이터의 얇은 관을 지나며 바람에 식고, 다시 엔진으로 돌아가요.'},
+  {q:'겨울에 냉각수가 얼지 않도록 섞어 넣는 액체는?', h:'얼지 않게(不凍)', a:'부동액', w:['요소수','엔진 오일','브레이크액'], ex:'부동액을 섞으면 냉각수가 영하에서도 얼지 않고, 여름에는 잘 끓지 않아요.'},
+  {q:'배기가스 속 해로운 물질을 화학 반응으로 덜 해로운 물질로 바꿔 주는 장치는?', h:'"촉매"는 반응을 돕는 물질', a:'촉매 변환기', w:['소음기(머플러)','터보차저','점화 플러그'], ex:'촉매 변환기는 일산화 탄소, 질소 산화물 같은 해로운 기체를 이산화 탄소, 물, 질소로 바꿔 줘요.'},
+  {q:'엔진 크기를 나타내는 "배기량 2000cc"는 무엇을 뜻할까?', h:'cc는 부피 단위', a:'엔진 실린더들의 부피를 모두 더한 크기', w:['연료 탱크에 넣을 수 있는 기름 양','자동차 전체의 무게','한 시간 동안 갈 수 있는 거리'], ex:'배기량은 피스톤이 움직이는 실린더 공간의 부피를 모두 더한 값이에요. 클수록 대체로 힘이 세요.'},
+  // 동력 전달
+  {q:'커브를 돌 때 바깥쪽 바퀴가 안쪽 바퀴보다 더 많이 돌 수 있게 해 주는 기어 장치는?', h:'양쪽 바퀴의 회전 "차이"를 만들어요', a:'차동 기어 장치', w:['조향 기어 장치','감속 기어 장치','유성 기어 장치'], ex:'커브에서는 바깥 바퀴가 더 먼 길을 가요. 차동 기어가 양쪽 바퀴가 서로 다르게 돌게 해 줘요.'},
+  {q:'수동 변속기 자동차에서 엔진의 힘을 잠깐 끊었다 이었다 해서 기어를 바꿀 수 있게 하는 장치는?', h:'왼발로 밟는 페달', a:'클러치', w:['액셀러레이터','브레이크','핸드 브레이크'], ex:'클러치를 밟으면 엔진과 변속기 사이가 끊겨 기어를 바꿀 수 있어요. 자동 변속기는 이걸 스스로 해요.'},
+  {q:'전기 자동차에 여러 단의 변속기가 거의 필요 없는 까닭은?', h:'모터는 넓은 속도에서 힘이 세요', a:'모터는 낮은 속도부터 높은 속도까지 힘을 잘 내서', w:['전기 자동차는 언제나 천천히 달려서','바퀴가 하나뿐이라서','배터리가 기어를 대신 돌려서'], ex:'엔진은 힘을 잘 내는 회전 구간이 좁아 변속기가 필요하지만, 모터는 거의 모든 속도에서 힘을 잘 내요.'},
+  {q:'엔진의 힘을 뒤쪽 바퀴까지 길게 전해 주는 막대 모양의 축은?', h:'앞으로 "추진"하는 힘을 전하는 축', a:'추진축', w:['캠축','조향축','크랭크축'], ex:'뒷바퀴 굴림 차는 추진축으로 엔진의 회전을 뒤쪽 차동 기어까지 보내요.'},
+  // 제동·조향·현가
+  {q:'브레이크 페달을 살짝 밟아도 네 바퀴에 큰 힘이 전해지는 것은 어떤 원리 덕분일까?', h:'밀폐된 액체에 준 압력은 골고루 전달돼요', a:'파스칼의 원리 (유압)', w:['아르키메데스의 원리 (부력)','베르누이의 원리 (양력)','관성의 법칙'], ex:'브레이크액이 든 관에 압력을 주면 그 압력이 모든 바퀴의 브레이크까지 똑같이 전달돼 큰 힘을 내요.'},
+  {q:'긴 내리막에서 브레이크를 계속 밟으면 브레이크가 뜨거워져 잘 듣지 않는 현상은?', h:'힘이 "희미해진다(fade)"', a:'페이드 현상', w:['노킹 현상','수막 현상','베이퍼 록 현상'], ex:'브레이크가 너무 뜨거워지면 마찰력이 줄어 잘 안 서요. 그래서 긴 내리막에서는 엔진 브레이크를 함께 써요.'},
+  {q:'긴 내리막에서 낮은 기어를 써서 엔진의 저항으로 속도를 줄이는 방법은?', h:'브레이크 페달 대신 엔진이 잡아 줘요', a:'엔진 브레이크', w:['주차 브레이크','급브레이크','회생 제동'], ex:'낮은 기어로 달리면 엔진이 바퀴를 붙잡아 속도가 줄어요. 브레이크가 뜨거워지는 것을 막아 줘요.'},
+  {q:'쇼크 업소버(출렁임 잡이) 안에 들어 있어 출렁임을 천천히 가라앉혀 주는 것은?', h:'좁은 구멍을 천천히 지나가는 액체', a:'오일(기름)', w:['공기뿐','모래','물감'], ex:'쇼크 업소버 속 오일이 좁은 구멍을 지나며 움직임을 붙잡아, 스프링이 통통 계속 튀는 것을 막아요.'},
+  {q:'자동차의 바퀴 각도가 틀어져 한쪽으로 쏠릴 때, 바퀴 각도를 바로잡는 정비는?', h:'바퀴를 줄 세우기(align)', a:'휠 얼라인먼트', w:['엔진 오일 교환','타이어 펑크 수리','배터리 충전'], ex:'휠 얼라인먼트는 바퀴의 각도를 바로잡아 차가 똑바로 가고 타이어가 고르게 닳게 해요.'},
+  // 타이어·점검·경고등
+  {q:'타이어 홈 깊이가 몇 mm보다 얕아지면 바꿔야 할까? (법으로 정한 한계)', h:'아주 얇아요', a:'1.6mm', w:['10mm','5cm','0.1mm'], ex:'홈이 1.6mm보다 얕으면 젖은 길에서 물을 못 빼서 위험해요. 타이어 옆의 마모 표시(▲)로 확인해요.'},
+  {q:'타이어 공기압이 너무 낮을 때 생기는 일은?', h:'바람 빠진 공을 굴려 봐요', a:'연료를 더 쓰고 타이어가 빨리 닳는다', w:['차가 더 가볍고 빨라진다','브레이크가 더 잘 든다','엔진 소리가 조용해진다'], ex:'바람이 빠지면 땅에 닿는 면이 넓어져 저항이 커지고, 타이어 옆이 휘어 빨리 닳고 터질 수도 있어요.'},
+  {q:'계기판에 빨간색 경고등이 켜졌을 때 알맞은 행동은?', h:'빨간 신호등과 같아요', a:'안전한 곳에 바로 멈추고 점검한다', w:['신경 쓰지 않고 계속 달린다','속도를 높여 빨리 집에 간다','노래를 크게 틀어 소리를 덮는다'], ex:'빨간 경고등은 위험, 노란 경고등은 빨리 점검, 초록·파랑 표시등은 기능이 작동 중이라는 뜻이에요.'},
+  {q:'자동차 계기판에서 동그라미 안에 느낌표 (!) 모양 경고등은 주로 어떤 장치와 관련 있을까?', h:'멈추는 장치', a:'제동 장치(브레이크)', w:['라디오','에어컨','창문'], ex:'(!) 경고등은 주차 브레이크가 걸려 있거나 브레이크액이 부족할 때 켜져요.'},
+  // 차체·안전·친환경
+  {q:'충돌할 때 차의 앞뒤 부분이 일부러 찌그러지면서 충격을 흡수하도록 만든 부분은?', h:'"구겨지는(crumple) 구역"', a:'크럼플 존', w:['선루프','트렁크 매트','사이드미러'], ex:'크럼플 존이 찌그러지며 충격을 먼저 받아 내고, 사람이 타는 공간은 단단하게 지켜요.'},
+  {q:'자동차가 빨리 달릴수록 크게 받는 공기의 저항을 줄이려고 차 모양을 어떻게 만들까?', h:'물고기·새의 몸 모양', a:'매끈한 유선형으로 만든다', w:['네모나고 각지게 만든다','지붕에 짐을 높이 쌓는다','창문을 모두 연다'], ex:'유선형은 공기가 부드럽게 흘러가게 해 공기 저항을 줄이고 연비를 높여요.'},
+  {q:'경주용 자동차 뒤쪽에 달린 날개(스포일러)는 어떤 일을 할까?', h:'비행기 날개를 거꾸로 단 모양', a:'공기가 차를 아래로 눌러 바퀴가 땅에 잘 붙게 한다', w:['차를 하늘로 띄워 날게 한다','비를 막아 주는 지붕 역할만 한다','엔진에 공기를 넣어 준다'], ex:'거꾸로 단 날개는 아래로 누르는 힘(다운포스)을 만들어 빠른 커브에서도 미끄러지지 않게 해 줘요.'},
+  {q:'자동차의 "연비 15km/L"는 무엇을 뜻할까?', h:'연료 1L로 갈 수 있는 거리', a:'연료 1L로 15km를 갈 수 있다', w:['한 시간에 15km를 간다','15L를 넣으면 1km를 간다','최고 속도가 시속 15km다'], ex:'연비가 높을수록 같은 연료로 더 멀리 가요. 전기차는 1kWh로 가는 거리(전비)로 나타내요.'},
+  {q:'집이나 충전소에서 전기를 충전할 수도 있고, 엔진도 함께 있는 자동차는?', h:'꽂는다(plug-in) + 하이브리드', a:'플러그인 하이브리드 자동차', w:['디젤 자동차','증기 자동차','태양광 비행기'], ex:'플러그인 하이브리드는 짧은 거리는 충전한 전기로만, 먼 거리는 엔진과 함께 달려요.'},
+  {q:'전기 자동차 충전에서 "급속 충전"의 특징은?', h:'빠른 대신…', a:'빨리 충전되지만 배터리에 부담이 조금 더 크다', w:['충전이 가장 느리다','전기가 전혀 필요 없다','휘발유로 충전한다'], ex:'급속 충전은 큰 전력으로 30분 안팎에 많이 채워요. 집에서 하는 완속 충전은 느리지만 배터리에 부담이 적어요.'},
+  {q:'수소 자동차의 연료 전지에서 나오는 것은?', h:'H₂O', a:'물', w:['검은 매연','이산화 탄소','휘발유'], ex:'수소와 산소가 만나 전기를 만들고 물만 나와요. 그래서 달리는 동안 배출 가스가 없어요.'},
+  // 자율 주행
+  {q:'자율 주행 자동차가 스스로 운전하는 순서로 알맞은 것은?', h:'보고 → 생각하고 → 움직이기', a:'인지 → 판단 → 제어', w:['제어 → 인지 → 판단','판단 → 제어 → 인지','인지 → 제어 → 판단'], ex:'센서로 주변을 알아보고(인지), 어떻게 갈지 정하고(판단), 운전대·브레이크·가속을 움직여요(제어).'},
+  {q:'전파를 쏴서 앞차까지의 거리와 속도를 재고, 비나 안개 속에서도 잘 작동하는 센서는?', h:'박쥐처럼 반사파를 들어요 (전파)', a:'레이더', w:['카메라','라이다','초음파 센서'], ex:'레이더는 전파를 써서 날씨에 강하고 먼 거리를 재요. 대신 물체의 모양은 자세히 알기 어려워요.'},
+  {q:'자율 주행 센서 중 신호등 색깔과 표지판 글자를 읽기에 가장 알맞은 것은?', h:'사람의 눈과 비슷해요', a:'카메라', w:['레이더','초음파 센서','GPS'], ex:'카메라는 색과 글자를 알아볼 수 있어요. 대신 어둡거나 안개가 끼면 잘 안 보여요. 그래서 여러 센서를 함께 써요.'},
+  {q:'주차할 때 "삐삐삐" 하고 가까운 벽까지의 거리를 알려 주는 센서는?', h:'사람 귀에 안 들리는 높은 소리', a:'초음파 센서', w:['라이다','GPS','온도 센서'], ex:'초음파 센서는 소리가 부딪혀 돌아오는 시간으로 가까운 거리를 재요. 범퍼의 작은 동그라미가 이 센서예요.'},
+  {q:'앞차와의 거리를 스스로 유지하며 속도를 맞춰 달리는 운전 보조 기능은?', h:'"크루즈" = 일정하게 순항', a:'스마트 크루즈 컨트롤', w:['차선 이탈 경고','후방 카메라','자동 주차'], ex:'스마트 크루즈 컨트롤은 레이더로 앞차 거리를 재고 스스로 가속·감속해요. 자율 주행 2단계의 핵심 기능이에요.'},
+  {q:'앞에 사람이나 차가 갑자기 나타나면 운전자보다 먼저 스스로 브레이크를 거는 기능은?', h:'긴급할 때 자동으로 제동', a:'자동 긴급 제동 장치', w:['스마트 키','전동 시트','자동 전조등'], ex:'자동 긴급 제동(AEB)은 센서로 충돌 위험을 알아채면 스스로 멈춰 사고를 줄여요.'},
+  {q:'자동차가 신호등, 다른 차, 도로와 무선으로 정보를 주고받는 기술은?', h:'Vehicle to Everything', a:'V2X 통신', w:['라디오 방송','블루투스 이어폰','바코드'], ex:'V2X로 보이지 않는 골목의 차나 곧 바뀔 신호 정보를 미리 받아 더 안전하게 달릴 수 있어요.'},
+  {q:'자율 주행 자동차가 차선 위치를 몇 cm 단위로 알기 위해 쓰는 아주 자세한 지도는?', h:'일반 지도보다 훨씬 정밀해요', a:'정밀 도로 지도 (HD 맵)', w:['종이 관광 지도','세계 지도','날씨 지도'], ex:'정밀 지도에는 차선, 표지판, 높이까지 들어 있어 GPS와 센서 정보와 함께 차의 정확한 위치를 찾아요.'},
+  {q:'자율 주행 2단계(부분 자동화)에서 운전자가 꼭 해야 하는 일은?', h:'아직은 사람이 책임져요', a:'항상 앞을 보며 운전대를 잡을 준비를 한다', w:['뒷자리에서 잠을 자도 된다','차에서 내려도 된다','운전석을 비워도 된다'], ex:'2단계는 차가 속도와 차선을 도와주지만, 운전 책임은 사람에게 있어서 늘 주변을 살펴야 해요.'},
+  {q:'자율 주행 4단계(고도 자동화)에 대한 설명으로 알맞은 것은?', h:'정해진 곳에서는 사람이 없어도 돼요', a:'정해진 구역 안에서는 사람이 개입하지 않아도 스스로 달린다', w:['사람이 모든 운전을 직접 한다','경고음만 울려 준다','어떤 길이든 날씨와 상관없이 완벽하게 달린다'], ex:'4단계는 정해진 구역·조건 안에서 스스로 운전해요. 어디서든 완전히 스스로 달리는 것은 5단계예요.'},
+  {q:'자율 주행 자동차가 사고를 피할 수 없을 때 누구를 보호할지 정하는 문제처럼, 기술과 함께 고민해야 하는 것은?', h:'옳고 그름을 따지는 문제', a:'윤리 문제', w:['연비 문제','색깔 문제','음악 문제'], ex:'자율 주행은 사고 책임, 판단 기준 같은 윤리·법 문제도 함께 해결해야 해요.'},
+  {q:'자율 주행 자동차가 인공지능으로 사람·차·신호를 알아보게 하려면 무엇이 많이 필요할까?', h:'AI도 공부가 필요해요', a:'많은 주행 영상과 데이터로 학습시키기', w:['엔진 크기를 키우기','타이어를 크게 바꾸기','차 색깔을 바꾸기'], ex:'인공지능은 수많은 도로 사진과 영상으로 학습해서 보행자, 차, 신호등을 구별하는 법을 배워요.'},
+  // 실제 수송 수단
+  {q:'바퀴 대신 자석의 힘으로 선로 위에 떠서 달리는 열차는?', h:'자석(磁)의 힘으로 떠요(浮)', a:'자기 부상 열차', w:['증기 기관차','디젤 기관차','케이블카'], ex:'자기 부상 열차는 선로와 닿지 않아 마찰과 소음이 적고 아주 빠르게 달릴 수 있어요.'},
+  {q:'진공에 가까운 튜브 속을 캡슐이 아주 빠르게 달리는 미래 수송 수단은?', h:'"하이퍼" = 아주 빠른', a:'하이퍼루프', w:['모노레일','트롤리버스','케이블카'], ex:'튜브 속 공기를 빼서 공기 저항을 줄이면 비행기만큼 빠르게 달릴 수 있어요. 아직 개발 중인 기술이에요.'},
+  {q:'도심의 하늘길로 사람을 실어 나르는 전기 수직 이착륙 비행체를 이용한 교통은?', h:'도시(Urban) + 하늘(Air) + 이동(Mobility)', a:'도심 항공 모빌리티 (UAM)', w:['고속 철도 (KTX)','시내버스','여객선'], ex:'UAM은 활주로 없이 수직으로 뜨고 내리는 전기 비행체로 도심 교통 체증을 줄이려는 미래 기술이에요.'},
+];
+function allRaceQ() { const seen = new Set(); return RACE_Q.concat(RACE_Q2, RACE_Q3, RACE_Q4, ...Object.values(SHOP_Q), ...Object.values(PART_Q)).filter(q => !seen.has(q.q) && seen.add(q.q)); }
 function nextRaceQ() {
   // 반 레이스에서 선생님이 "모두 같은 문제"를 고르면(기본) 같은 판의 모든 학생에게 같은 문제가 같은 순서·같은 보기 순서로 나와요
   if (R.online && R.raceId && !(NET.state && NET.state.qSame === false)) {
@@ -1627,7 +1838,8 @@ function nextRaceQ() {
 }
 function showRaceQ() {
   const q = R.q.cur = nextRaceQ(); R.q.phase = 'ask'; R.q.lim = Math.round(clamp(20 + (q.q.length + q.ch.join('').length - 60) / 6, 20, 30)); R.q.t = R.q.lim; R.q.answered = false;
-  $('#qq').innerHTML = gl(q.q) + (q.h ? `<span class="hint">💡 ${esc(q.h)}</span>` : '');
+  R.q.hintOn = false;
+  $('#qq').innerHTML = gl(q.q) + (q.h ? `<span class="hint" id="qHint" style="opacity:.55">💡 힌트는 시간이 절반 지나면 나와요 · 힌트 없이 맞히면 🪙+2</span>` : '');
   $('#qc').innerHTML = q.ch.map((c, i) => `<button data-i="${i}"><span class="n">${i + 1}</span><span>${esc(c)}</span></button>`).join('');
   $('#qbox').classList.add('on'); hudStyle('#qlock', 'display', 'none');
 }
@@ -1638,12 +1850,12 @@ function answerRace(i) {
   const btns = $('#qc').children; for (let j = 0; j < btns.length; j++) { if (q.ch[j] === q.a) btns[j].classList.add('ok'); else if (j === i) btns[j].classList.add('no'); }
   if (ok) {
     R.stat.qOk++; sfx.ok(); R.streak++; R.stat.bestStreak = Math.max(R.stat.bestStreak, R.streak);
-    const coin = 5 + 3 * Math.min(R.streak - 1, 3); R.stat.coinQ += coin;
+    const bonus = q.h && !R.q.hintOn ? 2 : 0, coin = 5 + 3 * Math.min(R.streak - 1, 3) + bonus; R.stat.coinQ += coin;
     const me = R.me, got = [];
     if (R.streak >= 3) { me.items.unshift('super'); got.push('super'); }
     else { const want = R.streak === 2 ? 2 : 1; for (let j = 0; j < want && me.items.length < 2; j++) { const it = rollItem(me.rank || 8, R.karts.length); me.items.push(it); got.push(it); } }
     me.items = me.items.slice(0, 2); R.stat.items += got.length; renderItems();
-    const pre = R.streak >= 2 ? `🔥 ${R.streak}연속 정답! ` : '정답! ';
+    const pre = (R.streak >= 2 ? `🔥 ${R.streak}연속 정답! ` : '정답! ') + (bonus ? '🧠 힌트 없이! ' : '');
     toast(pre + (got.length ? got.map(it => ITEMS[it].ic + ' ' + ITEMS[it].name).join(', ') : '(아이템 칸이 꽉 찼어요)') + ` · 🪙+${coin}`, R.streak >= 3 ? '#ffe08a' : '#c8f2d8');
   } else wrongRace(q);
   R.q.phase = 'show'; R.q.t = ok ? 1.0 : 2.2;
@@ -1672,6 +1884,7 @@ function updateRaceQ(dt) {
     }
   }
   else if (Q.phase === 'ask') {
+    if (!Q.hintOn && Q.cur && Q.cur.h && Q.t <= (Q.lim || 20) / 2) { Q.hintOn = true; const hEl = $('#qHint'); if (hEl) { hEl.textContent = '💡 힌트: ' + Q.cur.h; hEl.style.opacity = 1; } beep(1100, .07, 'triangle', .04); }
     hudStyle('#qtime i', 'width', Math.round(Q.t / (Q.lim || 20) * 200) / 2 + '%'); hudStyle('#qtime i', 'background', Q.t < 4 ? 'var(--red)' : 'var(--grn)');
     if (Q.t <= 0) { R.stat.qAll++; R.q.answered = true; const btns = $('#qc').children; for (let j = 0; j < btns.length; j++) if (Q.cur.ch[j] === Q.cur.a) btns[j].classList.add('ok'); wrongRace(Q.cur); toast('시간 초과! 엔진 정지 ⛔', '#ffd2cc'); Q.phase = 'show'; Q.t = 2.2; }
   } else if (Q.phase === 'show' && Q.t <= 0) { $('#qbox').classList.remove('on'); Q.phase = 'idle'; }
@@ -1701,7 +1914,7 @@ function drawMini() {
     const mini = cv.getContext('2d');
     mini.lineCap = 'round'; mini.lineJoin = 'round';
   mini.lineWidth = 10; mini.strokeStyle = '#4a2c1a'; mini.beginPath(); P.forEach((p, i) => i ? mini.lineTo(mx(p.x), mz(p.z)) : mini.moveTo(mx(p.x), mz(p.z))); mini.closePath(); mini.stroke();
-  mini.lineWidth = 6; for (let i = 0; i < N; i++) { const a = P[i], c = P[(i + 1) % N]; mini.strokeStyle = SURF[i] === 'dirt' ? '#c48a50' : SURF[i] === 'hill' ? '#7fd37a' : '#9aa0a8'; mini.beginPath(); mini.moveTo(mx(a.x), mz(a.z)); mini.lineTo(mx(c.x), mz(c.z)); mini.stroke(); }
+  mini.lineWidth = 6; for (let i = 0; i < N; i++) { const a = P[i], c = P[(i + 1) % N]; mini.strokeStyle = SURF[i] === 'dirt' ? '#c48a50' : SURF[i] === 'hill' ? '#7fd37a' : SURF[i] === 'snow' ? '#ffffff' : SURF[i] === 'wet' ? '#6f9be0' : '#9aa0a8'; mini.beginPath(); mini.moveTo(mx(a.x), mz(a.z)); mini.lineTo(mx(c.x), mz(c.z)); mini.stroke(); }
     mini.setLineDash([4, 3]); mini.lineWidth = 4; mini.strokeStyle = '#b07a45';
     for (const sc of TRACK.SC || []) { mini.beginPath(); mini.moveTo(mx(P[sc.a].x), mz(P[sc.a].z)); mini.lineTo(mx(P[sc.b].x), mz(P[sc.b].z)); mini.stroke(); }
     mini.setLineDash([]);
@@ -1850,7 +2063,7 @@ function bossSay(html) { $('#bossSay').innerHTML = html; }
 function renderGarage() {
   $('#hedgeImg').src = IMG.hedgehog_shop;
   const locked = lockedTotal(), total = SLOT_ORDER.reduce((n, s) => n + PARTS[s].opts.length, 0);
-  if (G.resetNote) { G.resetNote = false; bossSay('🔧 정비소 규칙이 바뀌었어! 이제 부품은 <b style="display:inline;font-size:inherit">① 개념 문제 → ② 원리 퍼즐 → ③ 레이스 미션</b>을 해내야 열려. 예전에 연 부품은 다시 잠겼으니 처음부터 도전해 봐! (무료 도전 3번)'); }
+  if (G.resetNote) { G.resetNote = false; bossSay('🔧 정비소 규칙이 바뀌었어! 이제 부품은 <b style="display:inline;font-size:inherit">① 개념 문제 → ② 원리 퍼즐</b>을 해내야 열려. 예전에 연 부품은 다시 잠겼으니 처음부터 도전해 봐! (무료 도전 3번)'); }
   else if (G.round === 1) bossSay(BOSS_LINES[0]);
   else if (G.lastRace && G.lastRace.tipHTML) bossSay(G.lastRace.tipHTML);
   else bossSay(BOSS_LINES[1]);
@@ -1860,7 +2073,7 @@ function renderGarage() {
     const P = PARTS[s], cur = optOf(s, G.parts[s]);
     const on = slotOpenN(s), all = P.opts.length;
     const st = on === all ? '<span class="st open">✅ 모두 열림</span>' : `<span class="st lock">🔓 ${on}/${all} 열림</span>`;
-    return `<button class="slot" data-s="${s}"><span class="ic">${P.ic}</span><span><span class="nm">${P.name}${G.up[s] ? ` <span class="stars">${'★'.repeat(G.up[s])}</span>` : ''}</span><br><span class="pt">지금: ${cur.name}</span></span>${st}</button>`;
+    return `<button class="slot" data-s="${s}"><span class="ic">${P.ic}</span><span><span class="nm">${P.name}${G.up[s] ? ` <span class="stars">${'★'.repeat(G.up[s])}</span>` : ''}</span> ${st}<br><span class="pt">${cur.name}</span></span></button>`;
   }).join('');
   renderCirc(); renderStats(); if (G.online) netGarageUI(); $('#classParts').innerHTML = G.online ? classPartsHTML() : '';
 }
@@ -1869,7 +2082,7 @@ function renderCirc() {
   const ci = curCircuit(), C = CIRCUITS[ci];
   $('#circRow').innerHTML = G.online
     ? `<b>🗺️ ${esc(C.name)}</b> <span>· 선생님이 고른 서킷</span><div class="ctip">${esc(C.tip)} → 유리한 부품: <b>${esc(C.good)}</b></div>`
-    : `<label for="circSel">🗺️ 서킷</label> <select id="circSel">${CIRCUITS.map((c, i) => `<option value="${i}" ${i === ci ? 'selected' : ''}>${i + 1}. ${esc(c.name)}</option>`).join('')}</select><div class="ctip">${esc(C.tip)} → 유리한 부품: <b>${esc(C.good)}</b></div>`;
+    : `<label for="circSel">🗺️ 서킷</label> <select id="circSel">${CIRCUITS.map((c, i) => c.hidden ? '' : `<option value="${i}" ${i === ci ? 'selected' : ''}>${i + 1}. ${esc(c.name)}</option>`).join('')}</select><div class="ctip">${esc(C.tip)} → 유리한 부품: <b>${esc(C.good)}</b></div>`;
   const sel = $('#circSel'); if (sel) sel.onchange = () => { G.circuit = +sel.value; store.set('circuit', G.circuit); renderCirc(); };
 }
 function renderStats(preview) {
@@ -1910,7 +2123,7 @@ addEventListener('keydown', e => { if (G.state === 'modal' && G.modalKey) G.moda
 const STUDY = { tab: 'book', slot: 'power', pool: [], q: null, ok: 0, all: 0, find: '' };
 function studyPool() {
   const seen = new Set();
-  return shuffle(RACE_Q.concat(RACE_Q2, RACE_Q3, ...Object.values(PART_Q), ...Object.values(SHOP_Q)).filter(q => !seen.has(q.q) && seen.add(q.q)));
+  return shuffle(RACE_Q.concat(RACE_Q2, RACE_Q3, RACE_Q4, ...Object.values(PART_Q), ...Object.values(SHOP_Q)).filter(q => !seen.has(q.q) && seen.add(q.q)));
 }
 function openStudy(tab) {
   if (tab) STUDY.tab = tab;
@@ -1963,6 +2176,13 @@ addEventListener('keydown', e => {
 
 // ================= 부품 열기 3단계: ① 개념 문제 → ② 원리 퍼즐/빈칸 → ③ 레이스 미션 (한 판에 한 단계) =================
 const UNLOCK = {
+  'tire.offroad': { p: { t: 'blank', q: '오프로드 타이어의 깍두기 무늬는 흙을 파고들어 [____]을 높여요.', a: '마찰력', w: ['부력', '공기 저항', '무게'], ex: '타이어와 땅 사이의 마찰력(접지력)이 커야 미끄러지지 않고 힘을 땅에 전할 수 있어요.' } },
+  'tire.slick': { p: { t: 'blank', q: '타이어의 홈(무늬)은 젖은 길에서 [____]을 빼내는 길이에요.', a: '물', w: ['공기', '기름', '먼지'], ex: '홈이 물을 빼내지 못하면 타이어가 물 위에 떠서 미끄러져요(수막 현상). 그래서 홈 없는 레이싱 타이어는 비 오는 날 위험해요.' } },
+  'drive.rwd': { p: { t: 'order', q: '뒷바퀴 굴림 차에서 엔진의 힘이 전달되는 순서대로 눌러요.', items: ['엔진이 힘을 만듦', '변속기(기어)', '뒤쪽으로 가는 축(추진축)', '뒷바퀴가 굴러 차를 밂'], ex: '뒷바퀴 굴림은 엔진의 힘을 추진축으로 뒤쪽까지 보내 뒷바퀴가 차를 밀어요.' } },
+  'drive.awd': { p: { t: 'blank', q: '네 바퀴 굴림은 엔진의 힘을 [____] 바퀴 모두에 나눠 줘서 미끄러운 길에 강해요.', a: '네', w: ['앞', '뒤', '한'], ex: '네 바퀴 모두 땅을 밀기 때문에 한두 바퀴가 미끄러져도 나아갈 수 있어요.' } },
+  'safety.abs': { p: { t: 'order', q: 'ABS가 작동하는 순서대로 눌러요.', items: ['급브레이크를 밟음', '센서가 바퀴가 잠기려는 것을 알아챔', '브레이크를 아주 빠르게 풀었다 잡았다 함', '바퀴가 구르며 멈춰서 방향도 꺾을 수 있음'], ex: 'ABS는 바퀴가 잠기지 않게 브레이크를 1초에 여러 번 풀었다 잡아요. 그래서 멈추면서도 운전대로 방향을 바꿀 수 있어요.' } },
+  'safety.airbag': { p: { t: 'order', q: '에어백이 사람을 보호하는 순서대로 눌러요.', items: ['차가 세게 부딪힘', '충돌 센서가 충격을 알아챔', '가스가 순식간에 공기주머니를 부풀림', '부푼 주머니가 몸의 충격을 줄임'], ex: '에어백은 아주 짧은 순간에 부풀어 몸이 멈추는 시간을 늘려 충격을 줄여요.' } },
+  'safety.lane': { p: { t: 'blank', q: '차선 이탈 경고 장치는 [____]로 차선을 보고, 차가 차선을 벗어나려 하면 알려 줘요.', a: '카메라', w: ['스프링', '배기관', '기어'], ex: '카메라와 센서로 주변을 알아채는 기술이 자율 주행 자동차의 바탕이 돼요.' } },
   'power.diesel': { p: { t: 'order', q: '디젤 엔진이 힘을 만드는 4단계를 순서대로 눌러요.', items: ['공기 빨아들이기 (흡입)', '공기를 세게 누르기 (압축)', '연료 뿜기 → 저절로 폭발', '다 탄 가스 내보내기 (배기)'], ex: '디젤 엔진은 공기를 세게 눌러 뜨겁게 만든 뒤 연료를 뿜어 저절로 불이 붙게 해요(압축 착화). 흡입 → 압축 → 폭발 → 배기를 계속 되풀이해요.' },
     m: { k: 'rank', max: 5, t: '힘차게 달려 5등 안에 골인하기' } },
   'power.hybrid': { p: { t: 'blank', q: '하이브리드 자동차는 천천히 출발할 때 [____]로 달리고, 빨리 달릴 때 엔진을 함께 써요.', a: '전동기(모터)', w: ['돛', '페달', '증기 기관'], ex: '하이브리드는 엔진과 전동기(모터)를 함께 써요. 힘이 많이 드는 출발과 저속은 모터가 맡아 연료를 아껴요.' },
@@ -1988,7 +2208,7 @@ const UNLOCK = {
   'susp.damper': { p: { t: 'blank', q: '쇼크 업소버(출렁임 잡이)는 스프링이 계속 [____] 것을 빨리 멈춰 줘요.', a: '출렁거리는', w: ['녹스는', '뜨거워지는', '헛도는'], ex: '쇼크 업소버는 스프링의 출렁임을 빨리 가라앉혀 차가 덜 흔들리고 바퀴가 땅에 잘 붙어 있게 해 줘요.' },
     m: { k: 'dirt', min: 50, t: '비포장 길에서 평균 50km/h 넘게 달리기' } },
 };
-const STEP_NAME = ['① 개념 문제', '② 원리 퍼즐', '③ 레이스 미션'];
+const STEP_NAME = ['① 개념 문제', '② 원리 퍼즐'];
 const progOf = key => (G.prog[key] = G.prog[key] || { s: 0, r: -1 });
 function missionVal(m, S, me) {
   const dirtAvg = S.dirtT ? S.dirtV / S.dirtT * 4 : 0, hillAvg = S.hillT ? S.hillV / S.hillT * 4 : 0;
@@ -1996,20 +2216,18 @@ function missionVal(m, S, me) {
 }
 const missionOK = (m, v) => m.min != null ? v >= m.min : v <= m.max;
 const missionFmt = (m, v) => m.k === 'rank' ? (v === 99 ? '완주 못 함' : v + '등') : m.k === 'grass' ? v.toFixed(1) + '초' : m.k === 'hill' || m.k === 'dirt' ? Math.round(v) + 'km/h' : m.k === 'walls' || m.k === 'picks' ? v + '번' : v + '개';
-function stepDots(p) { return [0, 1, 2].map(i => i < p.s ? '●' : '○').join(''); }
+function stepDots(p) { return [0, 1].map(i => i < p.s ? '●' : '○').join(''); }
 function unlockLabel(slot, id) {
   const key = slot + '.' + id, p = progOf(key);
-  if (p.s >= 2) return `🎯 ${stepDots(p)} 미션 중: 다음 레이스에서!`;
   if (p.r === G.raceN) return `${stepDots(p)} 다음 판에 ${STEP_NAME[p.s]}`;
   return `${stepDots(p)} ${STEP_NAME[p.s]} 도전 ${G.freeTries > 0 ? `(무료 ${G.freeTries}번)` : `🪙${TRY_COST}`}`;
 }
 function openUnlock(slot, id) {
   G.modalKey = null;
   const key = slot + '.' + id, p = progOf(key), o = optOf(slot, id), U = UNLOCK[key];
-  const rows = STEP_NAME.map((n, i) => `<div class="ust ${i < p.s ? 'done' : i === p.s ? 'now' : ''}"><b>${i < p.s ? '✅' : i === p.s ? '👉' : '🔒'} ${n}</b><span>${i === 0 ? `${esc(o.name)} 개념 문제 맞히기` : i === 1 ? (U.p.t === 'order' ? '원리 순서 맞추기' : '빈칸 채우기') : esc(U.m.t)}</span></div>`).join('');
+  const rows = STEP_NAME.map((n, i) => `<div class="ust ${i < p.s ? 'done' : i === p.s ? 'now' : ''}"><b>${i < p.s ? '✅' : i === p.s ? '👉' : '🔒'} ${n}</b><span>${i === 0 ? `${esc(o.name)} 개념 문제 맞히기` : (U.p.t === 'order' ? '원리 순서 맞추기' : '빈칸 채우기')}</span></div>`).join('');
   let act = '', canTry = false;
-  if (p.s >= 2) act = `<p class="umsg">🎯 이제 레이스를 달리며 미션을 해내면 <b>${esc(o.name)}</b>이(가) 열려요!<br>미션: <b>${esc(U.m.t)}</b></p>`;
-  else if (p.r === G.raceN) act = `<p class="umsg">✋ 이 부품은 이번 판에 이미 도전했어요. <b>레이스를 한 판 달리고 와서</b> ${STEP_NAME[p.s]}에 도전해요. (한 판에 한 단계씩, 천천히 제대로 익히기!)</p>`;
+  if (p.r === G.raceN) act = `<p class="umsg">✋ 이 부품은 이번 판에 이미 도전했어요. <b>레이스를 한 판 달리고 와서</b> ${STEP_NAME[p.s]}에 도전해요. (한 판에 한 단계씩, 천천히 제대로 익히기!)</p>`;
   else { canTry = true; act = `<p class="umsg">한 판에 한 단계씩 도전할 수 있어요. 틀리면 다음 판에 같은 단계를 다시 해요.</p>`; }
   openModal(`<h3>🔒 ${esc(o.name)} 열기 · ${stepDots(p)}</h3><div class="usteps">${rows}</div>${act}
     <div class="mfoot"><button id="ub">← ${esc(PARTS[slot].name)}로 돌아가기</button>${canTry ? `<button class="big" id="ugo">${STEP_NAME[p.s]} 시작 ${G.freeTries > 0 ? `(무료 ${G.freeTries}번)` : `🪙${TRY_COST}`}</button>` : ''}</div>`);
@@ -2024,8 +2242,9 @@ function openUnlock(slot, id) {
 function stepDone(slot, id, ok) {
   const key = slot + '.' + id, p = progOf(key);
   if (ok) p.s = Math.min(2, p.s + 1);
+  if (ok && p.s >= 2) G.unlocked[key] = true;
   saveProfile();
-  return ok ? (p.s >= 2 ? `⭕ 성공! 마지막 단계 <b>레이스 미션</b>이 열렸어요: <b>${esc(UNLOCK[key].m.t)}</b>` : `⭕ 성공! 다음 판에 <b>${STEP_NAME[p.s]}</b>에 도전해요.`) : '❌ 아쉬워요! 다음 판에 같은 단계에 다시 도전해요.';
+  return ok ? (p.s >= 2 ? `🎉 성공! <b>${esc(optOf(slot, id).name)}</b>이(가) 열렸어요! 바로 달고 달려 봐요.` : `⭕ 성공! 다음 판에 <b>${STEP_NAME[p.s]}</b>에 도전해요.`) : '❌ 아쉬워요! 다음 판에 같은 단계에 다시 도전해요.';
 }
 function openPuzzle(slot, id) {
   const key = slot + '.' + id, P = UNLOCK[key].p, o = optOf(slot, id);
@@ -2057,7 +2276,7 @@ function openPuzzle(slot, id) {
 function checkMissions(S, me) {
   const out = [];
   for (const [key, p] of Object.entries(G.prog)) {
-    if (p.s !== 2 || G.unlocked[key]) continue;
+    if (true) continue;
     const U = UNLOCK[key]; if (!U) continue;
     const [slot, id] = key.split('.'), o = optOf(slot, id), v = missionVal(U.m, S, me), ok = missionOK(U.m, v);
     if (ok) { p.s = 3; G.unlocked[key] = true; }
@@ -2066,7 +2285,7 @@ function checkMissions(S, me) {
   return out;
 }
 function missionListHTML() {
-  const list = Object.entries(G.prog).filter(([k, p]) => p.s === 2 && !G.unlocked[k] && UNLOCK[k]);
+  const list = [];
   if (!list.length) return '';
   return '🎯 진행 중인 미션: ' + list.map(([k]) => { const [s, id] = k.split('.'); return `<b>${esc(UNLOCK[k].m.t)}</b> (→ ${esc(optOf(s, id).name)})`; }).join(' · ');
 }
@@ -2077,7 +2296,7 @@ function openPartPicker(slot) {
   let sel = G.parts[slot];
   openModal(`<h3>${P.ic} ${P.name} 고르기</h3>${conceptHTML(slot)}<p style="margin:2px 0 6px">부품에 마우스를 올리면 왼쪽 아래 성능 막대에 미리 보여요.</p>
     <div class="opts" id="opts">${P.opts.map(o => { const open = isOpen(slot, o.id); return `<button class="opt ${open ? '' : 'locked'}" data-id="${o.id}" aria-pressed="${o.id === sel}"><span class="on2">${open ? '' : '🔒 '}${o.name}${o.basic ? ' <small style="font-size:13px">(기본)</small>' : ''}</span><span class="d">${/</.test(o.d) ? o.d : gl(o.d)}</span><span class="fx">${o.fx.map(([n, v]) => `${n} ${sign(v)}`).join(' · ')}</span>${open ? '' : `<span class="unl">${unlockLabel(slot, o.id)}</span>`}</button>`; }).join('')}</div>
-    <p class="small2" id="pickMsg" style="margin:8px 0 0">🔒 잠긴 부품은 ① 개념 문제 → ② 원리 퍼즐 → ③ 레이스 미션을 해내면 열려요. 한 판에 한 단계씩! · 🪙 ${G.coins}</p>
+    <p class="small2" id="pickMsg" style="margin:8px 0 0">🔒 잠긴 부품은 ① 개념 문제 → ② 원리 퍼즐을 해내면 열려요. 한 판에 한 단계씩! · 🪙 ${G.coins}</p>
     <div class="mfoot"><button class="big" id="mclose">달기 완료</button></div>`);
   $('#garage').classList.add('on');
   const opts = $('#opts');
@@ -2262,7 +2481,7 @@ const fmtS = s => s >= 60 ? `${Math.floor(s / 60)}분${s % 60 ? ' ' + (s % 60) +
 function netCountdown() { return ((NET.state.startAt || 0) - serverNow()) / 1000; }
 function myPlayerData() { return { nick: G.nick, ban: G.ban, char: G.charIdx, look: G.look || {}, parts: G.parts, online: true, seen: TS() }; }
 // ---------- 다른 친구 부품 보기 ----------
-const PART_SHORT = { gas: '가솔린', diesel: '디젤', hybrid: '하이브리드', elec: '전기', h2: '수소', same: '같은기어', reduce: '힘센기어', over: '빠른기어', basic: '기본핸들', rack: '정밀핸들', power: '가벼운핸들', drum: '드럼', disc: '디스크', regen: '충전브레이크', leaf: '판스프링', coil: '코일', damper: '출렁임잡이' };
+const PART_SHORT = { gas: '가솔린', diesel: '디젤', hybrid: '하이브리드', elec: '전기', h2: '수소', same: '같은기어', reduce: '힘센기어', over: '빠른기어', basic: '기본핸들', rack: '정밀핸들', power: '가벼운핸들', drum: '드럼', disc: '디스크', regen: '충전브레이크', leaf: '판스프링', coil: '코일', damper: '출렁임잡이', normal: '일반타이어', snow: '스노타이어', offroad: '오프로드타이어', slick: '레이싱타이어', fwd: '앞굴림', rwd: '뒷굴림', awd: '4륜', belt: '안전띠', abs: 'ABS', airbag: '에어백', lane: '차선경고' };
 function partsLine(parts) {
   if (!parts) return '';
   return SLOT_ORDER.map(sl => { const id = parts[sl]; const basic = (PARTS[sl].opts.find(o => o.id === id) || {}).basic; return `<span class="pt${basic ? ' b' : ''}">${PARTS[sl].ic}${PART_SHORT[id] || id}</span>`; }).join('');
@@ -2404,9 +2623,9 @@ function startRaceOnline() {
   const me = newKart({ name: G.nick, uid: NET.uid, img: ch.img, color: lookVal(G.look.color) || ch.color, look: G.look, isBot: false, parts: { ...G.parts }, up: G.up, stats: calcStats(G.parts, G.up) });
   R.karts.push(me); R.me = me; placeKart(me, gridSlotOf(NET.uid));
   R.stat = { dirtT: 0, dirtV: 0, hillT: 0, hillV: 0, walls: 0, grassT: 0, qOk: 0, qAll: 0, items: 0, stuns: 0, wrong: [], hits: 0, coinQ: 0, coinPick: 0, bestStreak: 0 };
-  R.streak = 0; placeTrackCoins(); R.q = newRaceQ(); R.camPos = null; NET.sendT = 0;
+  R.streak = 0; placeTrackCoins(); R.wr = { brk: 0, drift: 0, boost: 0, dist: 0 }; R.q = newRaceQ(); R.camPos = null; NET.sendT = 0;
   syncRemotes();
-  renderItems(); $('#partsHud').textContent = SLOT_ORDER.map(s => optOf(s, G.parts[s]).name).join(' · ');
+  renderItems(); $('#partsHud').textContent = (c => c.ic + ' ' + c.n)(carType(G.parts)) + ' · ' + SLOT_ORDER.filter(s => !optOf(s, G.parts[s]).basic).map(s => optOf(s, G.parts[s]).name).join(' · ');
   setState('race'); R.countdown = netCountdown(); $('#center').textContent = '';
   toast('출발선에 섰어요! 친구들을 기다려요 🚦', '#c8f2d8');
 }
@@ -2419,7 +2638,7 @@ function syncRemotes() {
   for (const [uid, p] of Object.entries(NET.players)) {
     if (uid === NET.uid || p.ready !== rid || R.remote[uid]) continue;
     const ch = CHARS[p.char] || CHARS[0], look = p.look || {};
-    const k = { isRemote: true, uid, parts: p.parts || null, name: p.nick || '친구', img: ch.img, x: 0, z: 0, y: 0, h: 0, v: 0, idx: 0, c: 0, prog: -1e9, finished: false, finishT: 0, snaps: [], spinT: 0, shieldT: 0, items: [], stats: calcStats({ power: 'gas', trans: 'same', steer: 'basic', brake: 'drum', susp: 'leaf' }) };
+    const k = { isRemote: true, uid, parts: p.parts || null, name: p.nick || '친구', img: ch.img, x: 0, z: 0, y: 0, h: 0, v: 0, idx: 0, c: 0, prog: -1e9, finished: false, finishT: 0, snaps: [], spinT: 0, shieldT: 0, items: [], stats: calcStats(DEF_PARTS) };
     k.mesh = bakeKart(makeKart(lookVal(look.color) || ch.color, ch.img, k.name, look, true)); race.scene.add(k.mesh);
     placeKart(k, gridSlotOf(uid)); k.mesh.position.set(k.x, 0, k.z); k.mesh.rotation.y = k.h;
     R.remote[uid] = k; R.karts.push(k);
@@ -2535,7 +2754,7 @@ openTitle(); resize(); requestAnimationFrame(loop);
 <script>
 // 새 버전 알림: version.json 번호가 이 화면 번호와 다르면 새로고침 안내 (레이스 중에는 끝난 뒤에 보여요)
 (function () {
-  var KEY = 'index', V = '772870f4f3', shown = false;
+  var KEY = 'index', V = '8fce80353f', shown = false;
   function busy() { var g = window.__G; return !!(g && /^(race|paused|spectate)$/.test(g.state)); }
   function check() {
     if (shown || !/^https?:/.test(location.protocol)) return;
