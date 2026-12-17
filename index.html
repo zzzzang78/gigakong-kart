@@ -1305,7 +1305,7 @@ function startRace() {
   });
   R.stat = { dirtT: 0, dirtV: 0, hillT: 0, hillV: 0, walls: 0, grassT: 0, qOk: 0, qAll: 0, items: 0, stuns: 0, wrong: [], hits: 0, coinQ: 0, coinPick: 0, bestStreak: 0 };
   R.streak = 0; placeTrackCoins();
-  R.q = { phase: 'wait', t: 8, cur: null };
+  R.q = newRaceQ();
   R.camPos = null;
   renderItems(); $('#partsHud').textContent = SLOT_ORDER.map(s => optOf(s, G.parts[s]).name).join(' · ');
   setState('race');
@@ -1487,7 +1487,7 @@ function updateTrackCoins(dt) {
 function finishKart(k) {
   k.finished = true; k.finishT = R.t;
   if (k === R.me && G.online) netFinish();
-  if (k === R.me) { center('골인!'); sfx.go(); R.endT = R.t; R.q.phase = 'off'; $('#qbox').classList.remove('on'); $('#qlock').style.display = 'none'; }
+  if (k === R.me) { center('골인!'); sfx.go(); R.endT = R.t; }
 }
 
 function botInput(k, dt) {
@@ -1619,11 +1619,11 @@ function showRaceQ() {
   const q = R.q.cur = nextRaceQ(); R.q.phase = 'ask'; R.q.lim = Math.round(clamp(20 + (q.q.length + q.ch.join('').length - 60) / 6, 20, 30)); R.q.t = R.q.lim; R.q.answered = false;
   $('#qq').innerHTML = gl(q.q) + (q.h ? `<span class="hint">💡 ${esc(q.h)}</span>` : '');
   $('#qc').innerHTML = q.ch.map((c, i) => `<button data-i="${i}"><span class="n">${i + 1}</span><span>${esc(c)}</span></button>`).join('');
-  $('#qbox').classList.add('on'); $('#qlock').style.display = 'none';
+  $('#qbox').classList.add('on'); hudStyle('#qlock', 'display', 'none');
 }
 $('#qc').addEventListener('click', e => { const b = e.target.closest('button'); if (b) answerRace(+b.dataset.i); });
 function answerRace(i) {
-  if (R.q.phase !== 'ask' || R.q.answered || R.me.finished) return;
+  if (R.q.phase !== 'ask' || R.q.answered) return;
   const q = R.q.cur, ok = q.ch[i] === q.a; R.q.answered = true; R.stat.qAll++;
   const btns = $('#qc').children; for (let j = 0; j < btns.length; j++) { if (q.ch[j] === q.a) btns[j].classList.add('ok'); else if (j === i) btns[j].classList.add('no'); }
   if (ok) {
@@ -1640,17 +1640,33 @@ function answerRace(i) {
 }
 function wrongRace(q) {
   sfx.no(); R.stat.stuns++; R.stat.wrong.push(q); R.streak = 0;
-  R.me.stunT = 2.5; toast('땡! 엔진 정지 2.5초 ⛔', '#ffd2cc');
+  if (!R.me.finished) { R.me.stunT = 2.5; toast('땡! 엔진 정지 2.5초 ⛔', '#ffd2cc'); } else toast('땡! 아쉬워요', '#ffd2cc');
 }
+// 문제 수는 모두 같게: 바퀴마다 정해진 지점 2곳을 지나면 문제가 나와요 (총 바퀴 수 × 2문제)
+const Q_SPOTS = [0.12, 0.6];
+const qTotal = () => LAPS * Q_SPOTS.length;
+function newRaceQ() { return { phase: 'idle', t: 0, cur: null, pend: 0, next: 0, asked: 0 }; }
+function qSpot(n) { return Math.floor(n / Q_SPOTS.length) + Q_SPOTS[n % Q_SPOTS.length]; }
 function updateRaceQ(dt) {
   const Q = R.q; if (Q.phase === 'off' || !R.started) return;
+  const me = R.me, total = qTotal();
+  const prog = me.finished ? LAPS : Math.max(0, (me.c - 1) + me.idx / TRACK.N);
+  while (Q.next < total && prog >= qSpot(Q.next)) { Q.pend++; Q.next++; }
   Q.t -= dt;
-  if (Q.phase === 'wait') { $('#qlock').style.display = 'block'; $('#qlock').textContent = `🔒 다음 문제까지 ${Math.ceil(Q.t)}초` + (R.streak ? ` · 🔥 ${R.streak}연속 중` : ''); if (Q.t <= 0) showRaceQ(); }
+  if (Q.phase === 'idle') {
+    if (Q.pend > 0) { Q.pend--; Q.asked++; showRaceQ(); }
+    else {
+      const nx = Q.next < total ? qSpot(Q.next) : null;
+      hudStyle('#qlock', 'display', 'block');
+      hudSet('qlock', Q.asked >= total ? `✅ 문제 ${total}개 모두 풀었어요!` : `📝 문제 ${Q.asked}/${total} · 다음 문제: ${Math.floor(nx) + 1}바퀴 ${nx % 1 < 0.3 ? '처음' : '중간'}` + (R.streak ? ` · 🔥 ${R.streak}연속 중` : ''));
+    }
+  }
   else if (Q.phase === 'ask') {
     hudStyle('#qtime i', 'width', Math.round(Q.t / (Q.lim || 20) * 200) / 2 + '%'); hudStyle('#qtime i', 'background', Q.t < 4 ? 'var(--red)' : 'var(--grn)');
     if (Q.t <= 0) { R.stat.qAll++; R.q.answered = true; const btns = $('#qc').children; for (let j = 0; j < btns.length; j++) if (Q.cur.ch[j] === Q.cur.a) btns[j].classList.add('ok'); wrongRace(Q.cur); toast('시간 초과! 엔진 정지 ⛔', '#ffd2cc'); Q.phase = 'show'; Q.t = 2.2; }
-  } else if (Q.phase === 'show' && Q.t <= 0) { $('#qbox').classList.remove('on'); Q.phase = 'wait'; Q.t = 15; }
+  } else if (Q.phase === 'show' && Q.t <= 0) { $('#qbox').classList.remove('on'); Q.phase = 'idle'; }
 }
+const raceQDone = () => R.q.asked >= qTotal() && R.q.phase === 'idle' && R.q.pend === 0;
 
 // ---------- HUD ----------
 let toastTO = 0, centerTO = 0;
@@ -1768,7 +1784,9 @@ function updateRace(dt) {
   // 끝
   if (me.finished && !R.done) {
     const allDone = R.karts.every(k => k.finished);
-    if (G.online ? (R.t - R.endT > 2.5 || netRaceOver()) : (allDone || R.t - R.endT > 9)) { R.done = true; setTimeout(showResult, 600); }
+    const qOk = raceQDone() || R.t - R.endT > 60;
+    if (!raceQDone() && R.t - R.endT > 1 && !R.qMsg) { R.qMsg = 1; center('📝 남은 문제를 풀고 결과를 봐요!', 1500); }
+    if (G.online ? (netRaceOver() || (qOk && R.t - R.endT > 2.5)) : (qOk && (allDone || R.t - R.endT > 9))) { R.done = true; setTimeout(showResult, 600); }
   }
 }
 
@@ -2354,7 +2372,7 @@ function startRaceOnline() {
   const me = newKart({ name: G.nick, uid: NET.uid, img: ch.img, color: lookVal(G.look.color) || ch.color, look: G.look, isBot: false, parts: { ...G.parts }, up: G.up, stats: calcStats(G.parts, G.up) });
   R.karts.push(me); R.me = me; placeKart(me, gridSlotOf(NET.uid));
   R.stat = { dirtT: 0, dirtV: 0, hillT: 0, hillV: 0, walls: 0, grassT: 0, qOk: 0, qAll: 0, items: 0, stuns: 0, wrong: [], hits: 0, coinQ: 0, coinPick: 0, bestStreak: 0 };
-  R.streak = 0; placeTrackCoins(); R.q = { phase: 'wait', t: 8, cur: null }; R.camPos = null; NET.sendT = 0;
+  R.streak = 0; placeTrackCoins(); R.q = newRaceQ(); R.camPos = null; NET.sendT = 0;
   syncRemotes();
   renderItems(); $('#partsHud').textContent = SLOT_ORDER.map(s => optOf(s, G.parts[s]).name).join(' · ');
   setState('race'); R.countdown = netCountdown(); $('#center').textContent = '';
@@ -2485,7 +2503,7 @@ openTitle(); resize(); requestAnimationFrame(loop);
 <script>
 // 새 버전 알림: version.json 번호가 이 화면 번호와 다르면 새로고침 안내 (레이스 중에는 끝난 뒤에 보여요)
 (function () {
-  var KEY = 'index', V = '0be9a60c82', shown = false;
+  var KEY = 'index', V = '0f8ca3c229', shown = false;
   function busy() { var g = window.__G; return !!(g && /^(race|paused|spectate)$/.test(g.state)); }
   function check() {
     if (shown || !/^https?:/.test(location.protocol)) return;
