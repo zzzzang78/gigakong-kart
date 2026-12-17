@@ -104,7 +104,7 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
   <div class="top"><img id="hedgeImg" alt="고슴도치 사장님"><div class="bub card"><b>고슴도치 정비소 사장님</b><span id="bossSay"></span></div></div>
   <div class="panel card">
     <div class="row" style="justify-content:space-between"><h2>🔧 내 카트 정비</h2><span class="row" style="gap:8px;align-items:center"><button class="stBtn" data-study="1">📒 개념 공부</button><span class="coin" id="coinTxt">🪙 0</span></span></div><span class="round" id="roundTxt" style="margin-top:-6px"></span><span class="round" id="missionTxt" style="margin-top:-4px;color:#b06a00"></span>
-    <div id="circRow" class="circ"></div>
+    <div id="circRow" class="circ"></div><div id="classParts"></div>
     <div id="slots" style="display:grid;gap:9px"></div>
     <div class="go row" style="flex-wrap:nowrap"><button class="big" id="goShop" style="width:auto;background:#fff">🛒 상점</button><button class="big" id="goRace">🏁 레이스 출발!</button></div>
   </div>
@@ -142,6 +142,9 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
 .scard .sfx{font-size:13px;color:#6b4a35}.scard .sex{font-size:14px;background:#fff7d6;border-radius:10px;padding:6px 8px}
 .sdict{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px;margin-top:8px}.sdict div{background:#fff;border:2px solid var(--line);border-radius:10px;padding:6px 10px;display:grid;gap:2px}.sdict b{font-family:Jua;font-weight:400;font-size:18px}
 .stBtn{padding:6px 12px;font-size:15px;background:#e8f4ff}
+.pl{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px}.pl .pt{font:700 11px "Noto Sans KR",sans-serif;background:#fff3c4;border-radius:6px;padding:0 4px;white-space:nowrap}.pl .pt.b{background:#eee;color:#888}
+#classParts .cp{margin-top:8px;background:#fff;border:3px solid var(--line);border-radius:12px;padding:6px 10px;font-size:13px;display:grid;gap:2px}
+#classParts .cp div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#classParts em{font-style:normal;font-weight:900;min-width:70px}#classParts i{font-style:normal;font-weight:900;color:#d2691e}
 .unl{margin-top:4px;font-weight:900;font-size:13px;padding:4px 8px;border-radius:99px;border:2px solid var(--line);background:#fff3c4;text-align:center}.unl.pend{background:var(--red);color:#fff}
 .opt:disabled{background:#eee}
 .concept{background:#eef6ff;border:3px solid var(--line);border-radius:14px;padding:9px 13px;font-size:15px;display:grid;gap:2px;margin:6px 0 4px}.concept .ct{font-family:Jua;font-weight:400;font-size:18px}.concept b{color:#1f55b8}
@@ -739,7 +742,7 @@ function loadProfile() {
   if (p.parts) G.parts = Object.assign({ power: 'gas', trans: 'same', steer: 'basic', brake: 'drum', susp: 'leaf' }, p.parts);
   for (const sl of SLOT_ORDER) if (!optOf(sl, G.parts[sl]) || !isOpen(sl, G.parts[sl])) G.parts[sl] = PARTS[sl].opts.find(o => o.basic).id;
 }
-function saveProfile() { if (G.nick) store.set(profKey(), { coins: G.coins, owned: G.owned, look: G.look, up: G.up, unlockedParts: G.unlocked, prog: G.prog, raceN: G.raceN, freeTries: G.freeTries, parts: G.parts, econ: 2 }); }
+function saveProfile() { syncMyParts(); if (G.nick) store.set(profKey(), { coins: G.coins, owned: G.owned, look: G.look, up: G.up, unlockedParts: G.unlocked, prog: G.prog, raceN: G.raceN, freeTries: G.freeTries, parts: G.parts, econ: 2 }); }
 function addCoins(n) { G.coins += n; saveProfile(); }
 
 // ================= Three.js 기본 =================
@@ -1853,7 +1856,7 @@ function renderGarage() {
     const st = on === all ? '<span class="st open">✅ 모두 열림</span>' : `<span class="st lock">🔓 ${on}/${all} 열림</span>`;
     return `<button class="slot" data-s="${s}"><span class="ic">${P.ic}</span><span><span class="nm">${P.name}${G.up[s] ? ` <span class="stars">${'★'.repeat(G.up[s])}</span>` : ''}</span><br><span class="pt">지금: ${cur.name}</span></span>${st}</button>`;
   }).join('');
-  renderCirc(); renderStats(); if (G.online) netGarageUI();
+  renderCirc(); renderStats(); if (G.online) netGarageUI(); $('#classParts').innerHTML = G.online ? classPartsHTML() : '';
 }
 function curCircuit() { return G.online ? (NET.state.circuit || 0) : G.circuit; }
 function renderCirc() {
@@ -2134,7 +2137,7 @@ function toastShop(t) { const p = $('#mbox .small2'); if (p) { p.textContent = '
 // ---------- 결과 ----------
 function rankTableHTML(ranked = rankOf()) {
   const me = R.me, fmt = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
-  return `<table class="rk"><tbody>${ranked.map(k => `<tr class="${k === me ? 'me' : ''}"><td>${k.finished ? k.rank : '-'}</td><td><img src="${k.img}" alt="">${esc(k.name)}</td><td style="text-align:right">${k.finished ? fmt(k.finishT) : '달리는 중'}</td></tr>`).join('')}</tbody></table>`;
+  return `<table class="rk"><tbody>${ranked.map(k => `<tr class="${k === me ? 'me' : ''}"><td>${k.finished ? k.rank : '-'}</td><td><img src="${k.img}" alt="">${esc(k.name)}${k.parts ? `<div class="pl">${partsLine(k.parts)}</div>` : ''}</td><td style="text-align:right">${k.finished ? fmt(k.finishT) : '달리는 중'}</td></tr>`).join('')}</tbody></table>`;
 }
 let resultLiveT = 0;
 function resultLive() {
@@ -2250,7 +2253,24 @@ const serverNow = () => Date.now() + NET.offset;
 const TS = () => firebase.database.ServerValue.TIMESTAMP;
 const fmtS = s => s >= 60 ? `${Math.floor(s / 60)}분${s % 60 ? ' ' + (s % 60) + '초' : ''}` : `${s}초`;
 function netCountdown() { return ((NET.state.startAt || 0) - serverNow()) / 1000; }
-function myPlayerData() { return { nick: G.nick, ban: G.ban, char: G.charIdx, look: G.look || {}, online: true, seen: TS() }; }
+function myPlayerData() { return { nick: G.nick, ban: G.ban, char: G.charIdx, look: G.look || {}, parts: G.parts, online: true, seen: TS() }; }
+// ---------- 다른 친구 부품 보기 ----------
+const PART_SHORT = { gas: '가솔린', diesel: '디젤', hybrid: '하이브리드', elec: '전기', h2: '수소', same: '같은기어', reduce: '힘센기어', over: '빠른기어', basic: '기본핸들', rack: '정밀핸들', power: '가벼운핸들', drum: '드럼', disc: '디스크', regen: '충전브레이크', leaf: '판스프링', coil: '코일', damper: '출렁임잡이' };
+function partsLine(parts) {
+  if (!parts) return '';
+  return SLOT_ORDER.map(sl => { const id = parts[sl]; const basic = (PARTS[sl].opts.find(o => o.id === id) || {}).basic; return `<span class="pt${basic ? ' b' : ''}">${PARTS[sl].ic}${PART_SHORT[id] || id}</span>`; }).join('');
+}
+let partsSyncT = 0;
+function syncMyParts() { if (!G.online || !NET.room || !NET.uid) return; clearTimeout(partsSyncT); partsSyncT = setTimeout(() => { try { NET.room.child('players/' + NET.uid).update({ parts: G.parts }); } catch (e) {} }, 600); }
+function classPartsHTML() {
+  const ps = Object.values(NET.players || {}).filter(p => p.online !== false && p.parts);
+  if (ps.length < 2) return '';
+  return `<div class="cp"><b>👥 우리 반 부품 (${ps.length}명)</b>` + SLOT_ORDER.map(sl => {
+    const cnt = {}; ps.forEach(p => { const id = p.parts[sl]; cnt[id] = (cnt[id] || 0) + 1; });
+    const row = PARTS[sl].opts.map(o => cnt[o.id] ? `<span>${PART_SHORT[o.id]} <i>${cnt[o.id]}</i></span>` : '').filter(Boolean).join('');
+    return `<div><em>${PARTS[sl].ic} ${PARTS[sl].name.replace(' 장치', '')}</em>${row}</div>`;
+  }).join('') + '</div>';
+}
 
 // ---------- 입장 ----------
 $('#goOnline').onclick = async () => {
@@ -2284,7 +2304,7 @@ function netJoin(code) {
     NET.players = s.val() || {};
     if (G.online && NET.joinedOK && !NET.players[NET.uid]) return kicked();
     if (NET.players[NET.uid]) NET.joinedOK = true;
-    syncRemotes(); netGarageUI();
+    syncRemotes(); netGarageUI(); if (G.state === 'garage') $('#classParts').innerHTML = classPartsHTML();
   });
   on(room.child('pos'), 'value', s => onPos(s.val() || {}));
   on(room.child('fx'), 'child_added', s => onFx(s.key, s.val()));
@@ -2389,7 +2409,7 @@ function syncRemotes() {
   for (const [uid, p] of Object.entries(NET.players)) {
     if (uid === NET.uid || p.ready !== rid || R.remote[uid]) continue;
     const ch = CHARS[p.char] || CHARS[0], look = p.look || {};
-    const k = { isRemote: true, uid, name: p.nick || '친구', img: ch.img, x: 0, z: 0, y: 0, h: 0, v: 0, idx: 0, c: 0, prog: -1e9, finished: false, finishT: 0, snaps: [], spinT: 0, shieldT: 0, items: [], stats: calcStats({ power: 'gas', trans: 'same', steer: 'basic', brake: 'drum', susp: 'leaf' }) };
+    const k = { isRemote: true, uid, parts: p.parts || null, name: p.nick || '친구', img: ch.img, x: 0, z: 0, y: 0, h: 0, v: 0, idx: 0, c: 0, prog: -1e9, finished: false, finishT: 0, snaps: [], spinT: 0, shieldT: 0, items: [], stats: calcStats({ power: 'gas', trans: 'same', steer: 'basic', brake: 'drum', susp: 'leaf' }) };
     k.mesh = bakeKart(makeKart(lookVal(look.color) || ch.color, ch.img, k.name, look, true)); race.scene.add(k.mesh);
     placeKart(k, gridSlotOf(uid)); k.mesh.position.set(k.x, 0, k.z); k.mesh.rotation.y = k.h;
     R.remote[uid] = k; R.karts.push(k);
@@ -2505,7 +2525,7 @@ openTitle(); resize(); requestAnimationFrame(loop);
 <script>
 // 새 버전 알림: version.json 번호가 이 화면 번호와 다르면 새로고침 안내 (레이스 중에는 끝난 뒤에 보여요)
 (function () {
-  var KEY = 'index', V = '4a3d1c1327', shown = false;
+  var KEY = 'index', V = 'bb66bdbdea', shown = false;
   function busy() { var g = window.__G; return !!(g && /^(race|paused|spectate)$/.test(g.state)); }
   function check() {
     if (shown || !/^https?:/.test(location.protocol)) return;
