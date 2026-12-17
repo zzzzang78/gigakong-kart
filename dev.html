@@ -1535,7 +1535,7 @@ function physics(k, dt, input) {
   const slope = (TRACK.H[i2] - TRACK.H[i1]) / Math.max(1, TRACK.C[i2] - TRACK.C[i1] + (i2 < i1 ? TRACK.L : 0));
   const fwdDot = Math.sin(k.h) * TRACK.T[k.idx].x + Math.cos(k.h) * TRACK.T[k.idx].z;
   const sl = slope * Math.sign(fwdDot);
-  if (sl > 0) { top *= clamp(1 - 1.7 * sl * s.hill, 0.35, 1); acc -= 22 * sl * s.hill; }
+  if (sl > 0) { top *= clamp(1 - 2.8 * sl * s.hill, 0.3, 1); acc -= 30 * sl * s.hill; }
   else top *= 1 - 0.9 * sl;
   if (surf === 'charge' && absLat <= TRACK.W && ['elec', 'h2', 'hybrid'].includes(k.parts && k.parts.power)) { const add = k.parts.power === 'hybrid' ? 0.12 : 0.25; if (k.boostT < add) k.boostT = add; if (k === R.me && !k.chargeMsg) { k.chargeMsg = 1; toast('⚡ 충전 구역! 모터가 힘을 내요', '#c8f2ff'); } }
   if (k.boostT > 0) { top += 11; acc += 22; k.boostT -= dt; }
@@ -2113,8 +2113,8 @@ function estLap(s, D) {
     const cls = surfCls(D.SURF[i]), gr = s.grip[cls];
     let top = s.top * surfTop(cls, gr, s), a = s.accel * (cls === 'dry' ? Math.min(1.06, gr) : clamp(gr, 0.35, 1.08));
     const sl = (D.H[i2] - D.H[i1]) / Math.max(1, D.C[i2] - D.C[i1] + (i2 < i1 ? D.L : 0));
-    if (sl > 0) { top *= clamp(1 - 1.7 * sl * s.hill, 0.35, 1); a -= 22 * sl * s.hill; } else top *= 1 - 0.9 * sl;
-    const tg = clamp(0.5 + 0.5 * gr, 0.45, 1.05) * s.steer / 1.9;
+    if (sl > 0) { top *= clamp(1 - 2.8 * sl * s.hill, 0.3, 1); a -= 30 * sl * s.hill; } else top *= 1 - 0.9 * sl;
+    const tg = clamp(0.5 + 0.5 * gr, 0.45, 1.05) * (0.8 + 0.2 * s.steer / 1.9);
     cap[j] = Math.min(top, s.top * clamp(1.08 - D.K[i] * 0.85 / tg, 0.42, 1.05)); acc[j] = Math.max(1, a);
     brk[j] = s.brake * (s.abs ? Math.max(gr, 0.88) : Math.min(1.05, gr));
   }
