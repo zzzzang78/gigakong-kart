@@ -84,6 +84,22 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
 .slot .pt{font-size:12.5px;color:#6b4a35}
 .slot .st{vertical-align:2px;font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;border:2px solid var(--line);white-space:nowrap}
 .st.lock{background:#ffe7a3}.st.open{background:#c8f2d8}.st.fail{background:#ffd2cc}
+#mapCard{position:absolute;left:18px;top:122px;width:min(430px,calc(100% - 620px));padding:9px 13px;font-size:13px;display:flex;flex-direction:column;gap:4px}
+#mapCard .mh{display:flex;justify-content:space-between;align-items:center}#mapCard .mh b{font:400 18px Jua,sans-serif}
+.stars2{color:#ffb400;font-size:20px;letter-spacing:1px;text-shadow:0 1px 0 #4a2c1a}
+.feat{display:flex;flex-wrap:wrap;gap:4px}.feat span{background:#fff7d6;border:2px solid #e0c48a;border-radius:99px;padding:0 8px;font-size:12px;font-weight:700}
+#mapCard .est small{color:#7a5a45}#mapCard .pv{color:#2a7ad6}
+#mapCard .chal{display:flex;flex-wrap:wrap;gap:3px 8px;font-size:12px}#mapCard .chal b{width:100%}#mapCard .chal .ok{color:#1f9a55;font-weight:700}
+.brd{font-size:12px;display:flex;flex-wrap:wrap;gap:2px 10px}.brd b{width:100%}.brd i{font-style:normal;font-weight:700}.brd .me{background:#fff0a8;border-radius:6px;padding:0 4px}.brd em{font-style:normal}
+.setFound{background:linear-gradient(135deg,#fff6c4,#ffe08a);border:3px solid var(--line);border-radius:14px;padding:8px 12px;margin:6px 0;animation:pop .4s}
+@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+.shead{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-bottom:2px}.shead .ct{font:400 17px Jua,sans-serif}
+.shead .sc{background:#fff0a8;border:2px solid var(--line);border-radius:99px;padding:0 8px;font-size:12px}
+.mm{grid-column:1/-1;color:#d23a2e;font-size:12.5px}
+.wl{display:inline-block;min-width:26px;text-align:center;border-radius:6px;padding:0 4px;font:900 13px "Noto Sans KR";color:#fff;margin-right:3px}.wl.r{background:#d23a2e}.wl.y{background:#e0a100}.wl.g{background:#1f9a55}
+.eng{display:flex;gap:10px;align-items:flex-start;background:#fffaf0;border:2px solid #e0c48a;border-radius:12px;padding:8px;margin:6px 0}
+.eng canvas{width:240px;height:184px;flex:none}.engR{display:flex;flex-direction:column;gap:6px;font-size:14px}.engBtns{display:flex;gap:6px;flex-wrap:wrap}.engBtns button{font-size:13px;padding:4px 10px}
+.engBtns button[aria-pressed=true]{background:var(--yel)}
 #stats{position:absolute;left:18px;bottom:16px;padding:12px 16px;width:min(430px,calc(100% - 620px));display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;font-size:14px;font-weight:700}
 .bar{height:14px;border:2px solid var(--line);border-radius:99px;background:#fff;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--yel);transition:width .35s}
@@ -104,11 +120,12 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
 </style>
 <section id="garage" class="scr">
   <div class="top"><img id="hedgeImg" alt="고슴도치 사장님"><div class="bub card"><b>고슴도치 정비소 사장님</b><span id="bossSay"></span></div></div>
+  <div id="mapCard" class="card"></div>
   <div class="panel card">
     <div class="row" style="justify-content:space-between"><h2>🔧 내 카트 정비</h2><span class="row" style="gap:8px;align-items:center"><button class="stBtn" data-study="1">📒 개념 공부</button><span class="coin" id="coinTxt">🪙 0</span></span></div><span class="round" id="roundTxt" style="margin-top:-6px"></span><span class="round" id="missionTxt" style="margin-top:-4px;color:#b06a00"></span>
     <div id="circRow" class="circ"></div><div id="classParts"></div>
-    <div id="slots" style="display:grid;gap:9px"></div>
-    <div class="go row" style="flex-wrap:nowrap"><button class="big" id="goShop" style="width:auto;background:#fff">🛒 상점</button><button class="big" id="goRace">🏁 레이스 출발!</button></div>
+    <div id="slots" style="display:grid;gap:9px"></div><div id="wearRow"></div>
+    <div class="go row" style="flex-wrap:nowrap"><button class="big" id="goShop" style="width:auto;background:#fff">🛒 상점</button><button class="big" id="goTest" style="width:auto;background:#fff">🛣️ 시험 주행</button><button class="big" id="goRace">🏁 레이스 출발!</button></div>
   </div>
   <div id="stats" class="card"></div>
 </section>
@@ -184,6 +201,15 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
 #hud .br{position:absolute;right:18px;bottom:14px;text-align:right;font-family:Jua;color:#fff;text-shadow:0 3px 0 var(--line),0 0 6px var(--line)}
 #spd{font-size:54px;line-height:1}#spd small{font-size:20px}
 #partsHud{font:700 13px "Noto Sans KR";margin-top:4px}
+#lights{display:flex;gap:4px;justify-content:flex-end;margin-bottom:4px;text-shadow:none}#lights .wl{font-size:14px;padding:2px 6px;border:2px solid #fff}
+#gearHud{font:400 22px Jua,sans-serif;display:flex;gap:6px;align-items:center;justify-content:flex-end}#gearHud small{font:700 12px "Noto Sans KR"}
+#gearHud .rpm{display:inline-block;width:70px;height:10px;border:2px solid #fff;border-radius:6px;overflow:hidden;background:rgba(0,0,0,.3)}#gearHud .rpm i{display:block;height:100%}
+#testBar{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:none;gap:10px;align-items:center;background:#fff;border:3px solid var(--line);border-radius:14px;padding:6px 10px;font:700 14px "Noto Sans KR";pointer-events:auto;white-space:nowrap}
+#testBar button{font-size:13px;padding:4px 10px}
+#wearRow{font-size:12.5px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}#wearRow .wok{color:#6b4a35}
+.wchip{font-size:12px;padding:2px 8px;border-radius:99px}.wchip.r{background:#ffd2cc}.wchip.y{background:#fff0a8}
+.wbar{height:12px;border:2px solid var(--line);border-radius:8px;overflow:hidden;background:#eee;margin:4px 0 8px}.wbar i{display:block;height:100%}
+.ttab th,.ttab td{padding:6px 10px;text-align:left}.ttab small{color:#7a5a45}
 #qbox{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:min(680px,62vw);padding:12px 16px;pointer-events:auto;display:none}
 #qbox.on{display:block}
 #qbox .qq{font-weight:900;font-size:17px;margin-bottom:8px;line-height:1.4}
@@ -211,7 +237,8 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
   </div>
   <button id="pauseBtn">⏸ 멈춤 (Esc)</button>
   <canvas id="mini" width="190" height="190"></canvas>
-  <div class="br"><div id="spd">0<small> km/h</small></div><div id="partsHud"></div></div>
+  <div class="br"><div id="lights"></div><div id="gearHud"></div><div id="spd">0<small> km/h</small></div><div id="partsHud"></div></div>
+  <div id="testBar"><span id="testInfo"></span><button id="testQuit">✕ 그만 타기</button></div>
   <div id="center"></div><div id="lineBtns" style="position:absolute;left:50%;top:64%;transform:translateX(-50%);pointer-events:auto;display:none;gap:10px;white-space:nowrap"><button id="lineStudy" class="stBtn" style="font:400 22px Jua,sans-serif;padding:10px 22px">📒 출발 기다리는 동안 개념 공부</button><button id="lineBack" style="font:400 22px Jua,sans-serif;padding:10px 22px">🔧 정비소로 돌아가기</button></div><div id="toast"></div><div id="warn"></div><div id="wrongWay">⛔ 역주행!<small>반대로 달리고 있어요 · 돌아서 가세요</small></div>
 </section>
 
@@ -867,7 +894,7 @@ const G = {
   state: 'title', nick: store.get('nick', ''), ban: store.get('ban', 1), charIdx: store.get('char', 0),
   parts: { ...DEF_PARTS },
   unlocked: {}, prog: {}, raceN: 0, tried: {}, round: 1, usedShopQ: {}, usedRaceQ: new Set(), lastRace: null,
-  coins: 0, owned: [], look: {}, up: {}, circuit: store.get('circuit', 0),
+  coins: 0, owned: [], look: {}, up: {}, circuit: Math.min(store.get('circuit', 0), 8), wear: {}, sets: {}, testLog: {}, medals: {}, best: {}, diag: {},
 };
 const profKey = () => `p_${G.ban}_${G.nick}`;
 function loadProfile() {
@@ -876,11 +903,10 @@ function loadProfile() {
   // 2026-12-17: 부품 열기가 쉬웠던 때 연 부품은 한 번 되돌려요 (3단계 열기로 다시 도전)
   if ((p.econ || 0) < 2) { const old = Object.keys(G.unlocked).filter(k => !(G.prog[k] && G.prog[k].s >= 3)); if (old.length) { old.forEach(k => delete G.unlocked[k]); G.freeTries = Math.max(G.freeTries, 3); G.resetNote = true; } }
   G.parts = Object.assign({ ...DEF_PARTS }, p.parts || {});
-  // 2026-12-17: 레이스 미션이 빠졌어요 → 퍼즐까지 끝낸 부품은 바로 열어 줘요
-  for (const [k, pr] of Object.entries(G.prog)) if (pr.s >= 2 && !G.unlocked[k]) { G.unlocked[k] = true; pr.s = 2; }
+  G.wear = p.wear || {}; G.sets = p.sets || {}; G.testLog = p.testLog || {}; G.medals = p.medals || {}; G.best = p.best || {}; G.diag = p.diag || {};
   for (const sl of SLOT_ORDER) if (!optOf(sl, G.parts[sl]) || !isOpen(sl, G.parts[sl])) G.parts[sl] = PARTS[sl].opts.find(o => o.basic).id;
 }
-function saveProfile() { syncMyParts(); if (G.nick) store.set(profKey(), { coins: G.coins, owned: G.owned, look: G.look, up: G.up, unlockedParts: G.unlocked, prog: G.prog, raceN: G.raceN, freeTries: G.freeTries, parts: G.parts, econ: 3 }); }
+function saveProfile() { syncMyParts(); if (G.nick) store.set(profKey(), { coins: G.coins, owned: G.owned, look: G.look, up: G.up, unlockedParts: G.unlocked, prog: G.prog, raceN: G.raceN, freeTries: G.freeTries, parts: G.parts, wear: G.wear, sets: G.sets, testLog: G.testLog, medals: G.medals, best: G.best, diag: G.diag, econ: 3 }); }
 function addCoins(n) { G.coins += n; saveProfile(); }
 
 // ================= Three.js 기본 =================
@@ -1186,7 +1212,7 @@ function buildTrack(ci = 0) {
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setIndex(idx); geo.computeVertexNormals();
     const m = new THREE.Mesh(geo, basic ? new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }) : new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); s.add(m); return m;
   }
-  const roadCol = k => SURF[k] === 'dirt' ? ((k >> 1) % 2 ? 0xb07a45 : 0xa87140) : SURF[k] === 'charge' ? ((k >> 1) % 2 ? 0x1f8fb0 : 0x2aa7c9) : SURF[k] === 'snow' ? ((k >> 2) % 2 ? 0xeef3fa : 0xdde7f2) : SURF[k] === 'wet' ? ((k >> 2) % 2 ? 0x3b4a63 : 0x44567a) : TH.road[(k >> 2) % 2];
+  const roadCol = k => SURF[k] === 'dirt' ? ((k >> 1) % 2 ? 0xb07a45 : 0xa87140) : SURF[k] === 'charge' ? ((k >> 1) % 2 ? 0x1f8fb0 : 0x2aa7c9) : SURF[k] === 'snow' ? ((k >> 2) % 2 ? 0xa9b8cc : 0xb6c4d6) : SURF[k] === 'wet' ? ((k >> 2) % 2 ? 0x3b4a63 : 0x44567a) : TH.road[(k >> 2) % 2];
   ribbon(-W, W, roadCol);
   const curb = k => TH.curb[(k >> 2) % 2];
   ribbon(W, W + 1.1, curb, i => H[i] + 0.04, undefined, TH.neon);
@@ -1426,7 +1452,7 @@ function startRace() {
   for (const k of R.karts) race.scene.remove(k.mesh);
   for (const o of R.oils) race.scene.remove(o.mesh); for (const r of R.rockets) race.scene.remove(r.mesh);
   if (TRACK.ci !== G.circuit) buildTrack(G.circuit);
-  Object.assign(R, { karts: [], oils: [], rockets: [], t: 0, started: false, done: false, endT: 0, online: false, remote: null }); dfxReset();
+  Object.assign(R, { karts: [], oils: [], rockets: [], t: 0, started: false, done: false, endT: 0, online: false, remote: null, laps: 0, test: null }); dfxReset();
   const ch = CHARS[G.charIdx];
   const bots = shuffle(BOT_POOL.filter(b => b.name !== ch.name)).slice(0, 7);
   const grid = shuffle([0, 1, 2, 3, 4, 5, 6, 7]);
@@ -1437,21 +1463,22 @@ function startRace() {
     const row = Math.floor(g / 4), lanes = [-7.5, -2.5, 2.5, 7.5], i = (TRACK.N - 6 - row * 6) % TRACK.N;
     const p = TRACK.P[i], n = TRACK.NR[i], T = TRACK.T[i];
     let k;
-    if (!b) k = newKart({ name: G.nick || '나', img: ch.img, color: lookVal(G.look.color) || ch.color, look: G.look, isBot: false, parts: { ...G.parts }, up: G.up, stats: calcStats(G.parts, G.up) });
+    if (!b) k = newKart({ name: G.nick || '나', img: ch.img, color: lookVal(G.look.color) || ch.color, look: G.look, isBot: false, parts: { ...G.parts }, up: G.up, stats: calcStats(G.parts, G.up, G.wear) });
     else {
       const bp = {}; SLOT_ORDER.forEach(sl => { bp[sl] = pick(PARTS[sl].opts).id; });
+      if (Math.random() < 0.45) { const bb = bestFor(G.circuit).p; SLOT_ORDER.forEach(sl => { if (Math.random() < 0.8) bp[sl] = bb[sl]; }); }
       const bu = {}; SLOT_ORDER.forEach(sl => { if (Math.random() < 0.35) bu[sl] = 1; });
       k = newKart({ name: b.name, img: b.img, color: b.color, isBot: true, parts: bp, up: bu, stats: calcStats(bp, bu), skill: rnd(0.9, 0.99) });
     }
     k.x = p.x + n.x * lanes[g % 4]; k.z = p.z + n.z * lanes[g % 4]; k.h = Math.atan2(T.x, T.z); k.idx = i; k.c = 0; k.half = true;
     R.karts.push(k); if (!b) R.me = k;
   });
-  R.stat = { dirtT: 0, dirtV: 0, hillT: 0, hillV: 0, walls: 0, grassT: 0, qOk: 0, qAll: 0, items: 0, stuns: 0, wrong: [], hits: 0, coinQ: 0, coinPick: 0, bestStreak: 0 };
+  R.stat = { dirtT: 0, dirtV: 0, hillT: 0, hillV: 0, walls: 0, grassT: 0, qOk: 0, qAll: 0, items: 0, stuns: 0, wrong: [], hits: 0, coinQ: 0, coinPick: 0, bestStreak: 0, snowT: 0, snowV: 0, wetT: 0, wetV: 0, maxV: 0, mini: 0, scUse: 0, bestLap: 0 }; R.lapT0 = null;
   R.streak = 0; placeTrackCoins(); R.wr = { brk: 0, drift: 0, boost: 0, dist: 0 };
   R.q = newRaceQ();
   R.camPos = null;
   renderItems(); $('#partsHud').textContent = (c => c.ic + ' ' + c.n)(carType(G.parts)) + ' · ' + SLOT_ORDER.filter(s => !optOf(s, G.parts[s]).basic).map(s => optOf(s, G.parts[s]).name).join(' · ');
-  setState('race');
+  setState('race'); renderLights();
   // 카운트다운
   R.countdown = 3.99; $('#center').textContent = '3'; sfx.tick();
 }
@@ -1534,7 +1561,7 @@ function physics(k, dt, input) {
   if (k.drifting) { turn *= 1.45; k.v -= 3 * dt; k.dT = (k.dT || 0) + dt; if (inCurve) k.driftG += dt * (0.5 + (s.regen ? 0.3 * s.regenMul : 0)) * s.driftMul; if (k === R.me) R.wr.drift += dt; }
   else if (wasDrift) {
     // 드리프트를 끝낼 때 미니 부스트 (오래 할수록 길게)
-    const t = k.dT || 0; if (t > 0.6 && k.boostT < 0.5) { k.boostT = t > 1.3 ? 0.5 : 0.28; if (k === R.me) center(t > 1.3 ? '🔥 미니 부스트!' : '💨 미니 부스트', 500); }
+    const t = k.dT || 0; if (t > 0.6 && k.boostT < 0.5) { k.boostT = t > 1.3 ? 0.5 : 0.28; if (k === R.me) { center(t > 1.3 ? '🔥 미니 부스트!' : '💨 미니 부스트', 500); if (R.stat) R.stat.mini = (R.stat.mini || 0) + 1; } }
     k.dT = 0;
   }
   if (!k.drifting) k.dT = 0;
@@ -1550,6 +1577,7 @@ function physics(k, dt, input) {
   k.idx = sca ? Math.round(lerp(sca.sc.a, sca.sc.b, sca.t)) : nearestIdx(k.x, k.z, k.idx);
   const info = trackInfo(k.x, k.z, k.idx);
   if (sca) info.y = lerp(sca.sc.ya, sca.sc.yb, sca.t);
+  if (k === R.me && sca && !onSC0 && R.stat) R.stat.scUse = (R.stat.scUse || 0) + 1;
   if (k === R.me && sca && !onSC0 && !k.scMsg) { k.scMsg = 1; toast(k.stats.dirt > 0.8 ? '🌀 지름길! 쇼크 업소버가 덜컹임을 잡아 줘요' : '🪨 지름길은 비포장! 현가 장치가 좋으면 더 빨라요', '#ffe3c0'); }
   // 부스트 발판
   for (const bp of TRACK.BOOST || []) if (Math.abs(k.idx - bp.i) <= 3 && Math.abs(info.lat - bp.lane) < 2.2 && !(k.air > 0)) { if (k.boostT < 0.7) { k.boostT = 0.7; if (k === R.me) beep(1500, .08, 'square', .04); } }
@@ -1582,12 +1610,17 @@ function physics(k, dt, input) {
   // 바퀴 수 계산
   const N = TRACK.N;
   if (k.idx > N * 0.45 && k.idx < N * 0.55) k.half = true;
-  if (prevIdx > N * 0.8 && k.idx < N * 0.2 && k.half) { k.c++; k.half = false; if (k.c >= LAPS + 1 && !k.finished) finishKart(k); else if (k === R.me && k.c > 1) toast(k.c === LAPS ? '마지막 바퀴!' : `${k.c}바퀴째!`, '#fff'); }
+  if (prevIdx > N * 0.8 && k.idx < N * 0.2 && k.half) { k.c++; k.half = false;
+    if (k === R.me && R.stat) { if (R.lapT0 != null && k.c >= 2) { const lt = R.t - R.lapT0; if (!R.stat.bestLap || lt < R.stat.bestLap) R.stat.bestLap = lt; } R.lapT0 = R.t; }
+    if (k.c >= (R.laps || LAPS) + 1 && !k.finished) finishKart(k); else if (k === R.me && k.c > 1) toast(k.c === LAPS ? '마지막 바퀴!' : `${k.c}바퀴째!`, '#fff'); }
   else if (prevIdx < N * 0.2 && k.idx > N * 0.8) { k.c = Math.max(0, k.c - 1); k.half = true; }
   k.prog = (k.c - 1) * TRACK.L + TRACK.C[k.idx];
   // 기록(나)
   if (k === R.me && R.started && !k.finished) {
     if (surf === 'dirt') { R.stat.dirtT += dt; R.stat.dirtV += k.v * dt; }
+    if (surf === 'snow') { R.stat.snowT += dt; R.stat.snowV += k.v * dt; }
+    if (surf === 'wet') { R.stat.wetT += dt; R.stat.wetV += k.v * dt; }
+    if (k.v > R.stat.maxV) R.stat.maxV = k.v;
     if (sl > 0.03) { R.stat.hillT += dt; R.stat.hillV += k.v * dt; }
     if (!sca && Math.abs(info.lat) > TRACK.W + 0.6) R.stat.grassT += dt;
   }
@@ -1637,7 +1670,7 @@ function drawTrackCoins(rot) {
   TCOINS.forEach((c, j) => { COIN_D.position.set(c.x, c.y, c.z); COIN_D.rotation.set(0, rot, 0); COIN_D.scale.setScalar(c.cd > 0 ? 0.0001 : 1); COIN_D.updateMatrix(); im.setMatrixAt(j, COIN_D.matrix); });
   im.instanceMatrix.needsUpdate = true;
 }
-function placeTrackCoins() { for (const c of TCOINS) c.cd = 0; drawTrackCoins(0); }
+function placeTrackCoins() { if (TCOINS.im) TCOINS.im.visible = true; for (const c of TCOINS) c.cd = 0; drawTrackCoins(0); }
 let coinRot = 0;
 function updateTrackCoins(dt) {
   const me = R.me;
@@ -1649,7 +1682,7 @@ function updateTrackCoins(dt) {
 }
 function finishKart(k) {
   k.finished = true; k.finishT = R.t;
-  if (k === R.me && G.online) netFinish();
+  if (k === R.me && G.online && !R.test) netFinish();
   if (k === R.me) { center('골인!'); sfx.go(); R.endT = R.t; }
 }
 
@@ -1930,8 +1963,8 @@ function drawMini() {
 function updateRace(dt) {
   R.t += dt;
   if (!R.started) {
-    if (G.online) R.countdown = netCountdown(); else R.countdown -= dt;
-    { const wait = G.online && R.countdown > 7; const lb = $('#lineBtns'); if (lb.style.display !== (wait ? 'flex' : 'none')) lb.style.display = wait ? 'flex' : 'none';
+    if (G.online && !R.test) R.countdown = netCountdown(); else R.countdown -= dt;
+    { const wait = G.online && !R.test && R.countdown > 7; const lb = $('#lineBtns'); if (lb.style.display !== (wait ? 'flex' : 'none')) lb.style.display = wait ? 'flex' : 'none';
       if (!wait && $('#study').classList.contains('on')) { closeStudy(); toast('🚦 곧 출발해요! 공부 창을 닫았어요', '#ffe08a'); } }
     const n = Math.ceil(R.countdown);
     if (n > 5) { if ($('#center').textContent) $('#center').textContent = ''; }
@@ -1985,12 +2018,12 @@ function updateRace(dt) {
     const bad = R.started && !me.finished && !me.onSC && !(me.stunT > 0) && Math.abs(me.v) > 3 && dot < -0.35;
     R.wrongT = bad ? Math.min(1.1, (R.wrongT || 0) + dt) : Math.max(0, (R.wrongT || 0) - dt * 3);
     const on = R.wrongT > 0.8; if (on !== !!R.wrongOn) { R.wrongOn = on; $('#wrongWay').style.display = on ? 'block' : 'none'; if (on) sfx.no(); } }
-  updateRaceQ(dt); updateTrackCoins(dt); if (G.online) netTick(dt);
+  if (!R.test) { updateRaceQ(dt); updateTrackCoins(dt); if (G.online) netTick(dt); } else testTick(me);
   // HUD
   hudSet('rank', `${me.rank}<small>/${n}</small>`);
   if ((R.lbT = (R.lbT || 0) - dt) <= 0) { R.lbT = 0.3; renderLB(ranked, me); }
-  hudSet('lap', me.finished ? '골인!' : `바퀴 ${clamp(me.c, 1, LAPS)}/${LAPS}`);
-  if ((R.spdT = (R.spdT || 0) - dt) <= 0) { R.spdT = 0.1; hudSet('spd', `${Math.round(Math.abs(me.v) * 4)}<small> km/h</small>`); }
+  hudSet('lap', me.finished ? '골인!' : `바퀴 ${clamp(me.c, 1, R.laps || LAPS)}/${R.laps || LAPS}`);
+  if ((R.spdT = (R.spdT || 0) - dt) <= 0) { R.spdT = 0.1; hudSet('spd', `${Math.round(Math.abs(me.v) * 4)}<small> km/h</small>`); hudSet('gearHud', gearHUD(me)); }
   hudStyle('#gauge i', 'width', Math.round(me.driftG * 50) * 2 + '%');
   hudStyle('#gauge', 'borderColor', me.drifting ? ((me.dT || 0) > 1.3 ? '#ff3b2f' : (me.dT || 0) > 0.6 ? '#ff9a1f' : '#3d8bff') : '');
   hudSet('boosts', '🔥'.repeat(me.boosts) || ' ');
@@ -2005,6 +2038,7 @@ function updateRace(dt) {
   race.cam.lookAt(me.x + fx * 6, me.y + 1.6, me.z + fz * 6);
   race.cam.fov = lerp(race.cam.fov, 68 + (me.boostT > 0 ? 10 : 0), Math.min(1, dt * 4)); race.cam.updateProjectionMatrix();
   // 끝
+  if (R.test) { if (me.finished && !R.done) { R.done = true; center('🏁 시험 주행 끝!', 900); setTimeout(showTestResult, 800); } return; }
   if (me.finished && !R.done) {
     const allDone = R.karts.every(k => k.finished);
     const qOk = raceQDone() || R.t - R.endT > 60;
@@ -2017,7 +2051,7 @@ function updateRace(dt) {
 function setState(s) {
   if (s !== 'garage') { const f = document.getElementById('readyFab'); if (f) f.style.display = 'none'; }
   if (s !== 'race' && typeof dfxSound === 'function') dfxSound(false);
-  G.state = s; MUSIC.play(s === 'race' || s === 'spectate' || s === 'paused' ? 'race' : 'garage'); if (s === 'race') closeStudy(); if (s !== 'race') $('#lineBtns').style.display = 'none';
+  G.state = s; MUSIC.play(s === 'race' || s === 'spectate' || s === 'paused' ? 'race' : 'garage'); if (s === 'race') closeStudy(); if (s !== 'race') $('#lineBtns').style.display = 'none'; if (s !== 'race' && s !== 'paused') $('#testBar').style.display = 'none';
   $('#title').classList.toggle('on', s === 'title');
   $('#garage').classList.toggle('on', s === 'garage' || (s === 'modal' && G.modalFrom === 'garage'));
   $('#hud').classList.toggle('on', s === 'race' || s === 'paused');
@@ -2056,14 +2090,323 @@ const BOSS_LINES = [
   '어서 와! 장치를 눌러서 🔒 잠긴 부품을 고르면 그 부품 문제가 나와. <b style="display:inline;font-size:inherit">맞히면 계속 쓸 수 있어!</b> 처음 3번은 공짜, 그다음은 레이스로 모은 코인 30개야.',
   '부품마다 장단점이 있어. 코스에 <b style="display:inline;font-size:inherit">비포장 길</b>과 <b style="display:inline;font-size:inherit">오르막</b>, 급커브가 있으니 잘 생각해 봐!',
 ];
+// ================= 🗺️ 맵 궁합: 트랙 모양만 계산해서 예상 한 바퀴 기록을 내요 =================
+const GEO = {};
+function trackGeo(ci) {
+  const CIR = CIRCUITS[ci] || CIRCUITS[0], key = JSON.stringify(CIR.secs);
+  if (GEO[ci] && GEO[ci].key === key) return GEO[ci];
+  const N = TRACK.N, { pts, k0 } = trackPoints(N, ci);
+  const toNew = u => CIR.orig ? ((u - k0 / N) % 1 + 1) % 1 : u;
+  const T = [], H = new Array(N).fill(0), C = [], SURF = new Array(N).fill('road'); let L = 0;
+  for (let i = 0; i < N; i++) { const a = pts[i], b = pts[(i + 1) % N], tx = b.x - a.x, tz = b.z - a.z, l = Math.hypot(tx, tz); T.push({ x: tx / l, z: tz / l }); C.push(L); L += l; }
+  const secs = CIR.secs.map(x => ({ ...x, a: toNew(x.a), b: toNew(x.b) }));
+  for (let i = 0; i < N; i++) { const u = i / N; for (const x of secs) { if (!(u > x.a && u < x.b)) continue; if (x.t === 'hill') { const t = (u - x.a) / (x.b - x.a); H[i] = x.h * Math.sin(Math.PI * t) ** 2; if (SURF[i] === 'road') SURF[i] = 'hill'; } else SURF[i] = x.t; } }
+  const K = []; for (let i = 0; i < N; i++) { const a = T[i], b = T[(i + 22) % N]; K.push(Math.abs(wrapA(Math.atan2(b.x, b.z) - Math.atan2(a.x, a.z)))); }
+  return GEO[ci] = { key, N, H, C, L, SURF, K, CIR };
+}
+function estLap(s, D) {
+  const N = D.N, st = 3, n = Math.floor(N / st), cap = new Float32Array(n), acc = new Float32Array(n), brk = new Float32Array(n), ds = new Float32Array(n);
+  for (let j = 0; j < n; j++) {
+    const i = j * st, i2 = (i + 3) % N, i1 = (i - 3 + N) % N;
+    let d = D.C[(i + st) % N] - D.C[i]; if (d <= 0) d += D.L; ds[j] = d;
+    const cls = surfCls(D.SURF[i]), gr = s.grip[cls];
+    let top = s.top * surfTop(cls, gr, s), a = s.accel * (cls === 'dry' ? Math.min(1.06, gr) : clamp(gr, 0.35, 1.08));
+    const sl = (D.H[i2] - D.H[i1]) / Math.max(1, D.C[i2] - D.C[i1] + (i2 < i1 ? D.L : 0));
+    if (sl > 0) { top *= clamp(1 - 1.7 * sl * s.hill, 0.35, 1); a -= 22 * sl * s.hill; } else top *= 1 - 0.9 * sl;
+    const tg = clamp(0.5 + 0.5 * gr, 0.45, 1.05) * s.steer / 1.9;
+    cap[j] = Math.min(top, s.top * clamp(1.08 - D.K[i] * 0.85 / tg, 0.42, 1.05)); acc[j] = Math.max(1, a);
+    brk[j] = s.brake * (s.abs ? Math.max(gr, 0.88) : Math.min(1.05, gr));
+  }
+  const v = new Float32Array(n); let x = cap[0];
+  for (let r = 0; r < 2; r++) for (let j = 0; j < n; j++) { x = Math.min(cap[j], Math.sqrt(x * x + 2 * acc[j] * ds[j])); v[j] = x; }
+  for (let r = 0; r < 2; r++) for (let j = n - 1; j >= 0; j--) { const nx = v[(j + 1) % n]; v[j] = Math.min(v[j], Math.sqrt(nx * nx + 2 * brk[j] * ds[j])); }
+  let t = 0; for (let j = 0; j < n; j++) t += ds[j] / Math.max(3, v[j]); return t;
+}
+const BEST = {};
+function bestFor(ci, up = {}) {
+  const D = trackGeo(ci), key = ci + '|' + D.key + '|' + JSON.stringify(up);
+  if (BEST[key]) return BEST[key];
+  const ev = q => estLap(calcStats(q, up), D);
+  let p = { ...DEF_PARTS }, t = ev(p);
+  for (let pass = 0; pass < 3; pass++) {
+    for (const sl of SLOT_ORDER) for (const o of PARTS[sl].opts) { const q = { ...p, [sl]: o.id }, tq = ev(q); if (tq < t - 1e-3) { p = q; t = tq; } }
+    for (let a = 0; a < SLOT_ORDER.length; a++) for (let b = a + 1; b < SLOT_ORDER.length; b++) { const A = SLOT_ORDER[a], B = SLOT_ORDER[b];
+      for (const oa of PARTS[A].opts) for (const ob of PARTS[B].opts) { const q = { ...p, [A]: oa.id, [B]: ob.id }, tq = ev(q); if (tq < t - 1e-3) { p = q; t = tq; } } }
+  }
+  return BEST[key] = { p, t };
+}
+const fmtT = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
+function fitStars(r) { return r >= 0.985 ? 5 : r >= 0.955 ? 4 : r >= 0.92 ? 3 : r >= 0.88 ? 2 : 1; }
+function mapFeatures(ci) {
+  const D = trackGeo(ci), N = D.N, cnt = {}; D.SURF.forEach(x => cnt[x] = (cnt[x] || 0) + 1);
+  const pct = k => Math.round((cnt[k] || 0) / N * 100), out = [];
+  if (pct('snow')) out.push(`❄️ 눈길 ${pct('snow')}%`);
+  if (pct('wet')) out.push(`💧 젖은 길 ${pct('wet')}%`);
+  if (pct('dirt')) out.push(`🪨 비포장 ${pct('dirt')}%`);
+  const hm = Math.max(0, ...D.CIR.secs.filter(x => x.t === 'hill').map(x => x.h)); if (hm >= 9) out.push(`⛰️ 오르막(높이 ${hm})`);
+  let sharp = 0; for (let i = 0; i < N; i += 10) if (D.K[i] > 0.55) sharp++; if (sharp >= 6) out.push('↩️ 급커브 많음');
+  if (pct('charge')) out.push('⚡ 충전 구역');
+  const fx = D.CIR.fx || { jump: 1, sc: 1 }; if (fx.jump >= 2) out.push(`🦘 점프대 ${fx.jump}`); if (fx.sc >= 2) out.push(`🛤️ 지름길 ${fx.sc}`);
+  if (!pct('snow') && !pct('wet') && !pct('dirt')) out.push('☀️ 마른 길');
+  return out;
+}
+// ---------- 🏅 서킷 도전 과제 (선택, 메달) ----------
+const CHAL = [
+  [{ k: 'rank', max: 3, t: '3등 안에 골인' }, { k: 'walls', max: 2, t: '벽에 2번 이하로 부딪히기' }, { k: 'dirt', min: 50, t: '비포장 평균 50km/h 넘기' }],
+  [{ k: 'dirt', min: 55, t: '비포장 평균 55km/h 넘기' }, { k: 'grass', max: 2, t: '잔디밭 2초 이하' }, { k: 'rank', max: 3, t: '3등 안에 골인' }],
+  [{ k: 'hill', min: 60, t: '오르막 평균 60km/h 넘기' }, { k: 'rank', max: 3, t: '3등 안에 골인' }, { k: 'walls', max: 2, t: '벽에 2번 이하로 부딪히기' }],
+  [{ k: 'wet', min: 80, t: '젖은 길 평균 80km/h 넘기' }, { k: 'walls', max: 1, t: '벽에 1번 이하로 부딪히기' }, { k: 'drift', min: 4, t: '미니 부스트 4번' }],
+  [{ k: 'maxv', min: 150, t: '최고 속도 150km/h 넘기' }, { k: 'rank', max: 2, t: '2등 안에 골인' }, { k: 'qOk', min: 6, t: '문제 6개 이상 맞히기' }],
+  [{ k: 'snow', min: 75, t: '눈길 평균 75km/h 넘기' }, { k: 'walls', max: 2, t: '벽에 2번 이하로 부딪히기' }, { k: 'rank', max: 3, t: '3등 안에 골인' }],
+  [{ k: 'wet', min: 75, t: '젖은 길 평균 75km/h 넘기' }, { k: 'dirt', min: 50, t: '비포장 평균 50km/h 넘기' }, { k: 'drift', min: 4, t: '미니 부스트 4번' }],
+  [{ k: 'sc', min: 4, t: '지름길 4번 지나가기' }, { k: 'walls', max: 2, t: '벽에 2번 이하로 부딪히기' }, { k: 'rank', max: 3, t: '3등 안에 골인' }],
+  [{ k: 'jumps', min: 8, t: '점프 착지 8번' }, { k: 'rank', max: 3, t: '3등 안에 골인' }, { k: 'dirt', min: 50, t: '비포장 평균 50km/h 넘기' }],
+];
+const MEDAL_COIN = 15;
+const medalCount = () => Object.keys(G.medals || {}).length;
+function checkChallenges(S, me, ci) {
+  const out = [], list = CHAL[ci] || [];
+  list.forEach((m, i) => {
+    const key = ci + '.' + i; if (G.medals[key]) return;
+    const v = missionVal(m, S, me); if (!missionOK(m, v)) return;
+    if (m.k === 'walls' || m.k === 'grass') { if (!me.finished) return; }
+    G.medals[key] = 1; out.push({ good: 1, i: '🏅', b: `도전 과제 성공! ${m.t}`, t: `이번 판 <b>${missionFmt(m, v)}</b> · 메달과 🪙+${MEDAL_COIN}` });
+  });
+  return out;
+}
+// ---------- 🏆 우리 반 맵 기록판 (한 바퀴 최고 기록) ----------
+function boardHTML(ci) {
+  const rows = [];
+  if (G.online) for (const [uid, p] of Object.entries(NET.players || {})) { const b = p.best && p.best['c' + ci]; if (b && b.t) rows.push({ me: uid === NET.uid, n: p.nick || '친구', t: b.t, p: b.p }); }
+  const mb = G.best['c' + ci]; if (mb && !rows.some(r => r.me)) rows.push({ me: true, n: G.nick || '나', t: mb.t, p: mb.p });
+  if (!rows.length) return '<div class="brd">🏆 아직 기록이 없어요. 한 바퀴 기록을 세워 봐요!</div>';
+  rows.sort((a, b) => a.t - b.t);
+  const show = rows.slice(0, 3), mi = rows.findIndex(r => r.me); if (mi >= 3) show.push(rows[mi]);
+  return `<div class="brd"><b>🏆 ${G.online ? '우리 반' : '내'} 최고 한 바퀴</b>${show.map(r => { const c = carType(r.p || {}); return `<span class="${r.me ? 'me' : ''}">${rows.indexOf(r) + 1}. ${esc(r.n)} <i>${fmtT(r.t)}</i> <em title="${esc(c.n)}">${c.ic}${r.p ? ' ' + esc(PART_SHORT[r.p.tire] || '') : ''}</em></span>`; }).join('')}</div>`;
+}
+function renderMapCard(preview) {
+  const box = $('#mapCard'); if (!box) return;
+  const ci = curCircuit(), C = CIRCUITS[ci], D = trackGeo(ci);
+  const parts = preview || G.parts, mine = estLap(calcStats(parts, G.up), D), best = bestFor(ci, G.up), st = fitStars(best.t / mine);
+  const lockBest = SLOT_ORDER.some(sl => !isOpen(sl, best.p[sl]));
+  const ch = (CHAL[ci] || []).map((m, i) => `<span class="${G.medals[ci + '.' + i] ? 'ok' : ''}">${G.medals[ci + '.' + i] ? '🏅' : '⬜'} ${esc(m.t)}</span>`).join('');
+  box.innerHTML = `<div class="mh"><b>🗺️ ${esc(C.name)}</b><span class="stars2" title="내 카트와 이 맵의 궁합">${'★'.repeat(st)}${'☆'.repeat(5 - st)}</span></div>
+    <div class="feat">${mapFeatures(ci).map(f => `<span>${f}</span>`).join('')}</div>
+    <div class="est">⏱ 예상 한 바퀴 <b>${fmtT(mine)}</b> <small>(가장 좋은 조합 ${fmtT(best.t)}${lockBest ? ' · 🔒 아직 잠긴 부품이 필요해요' : ''})</small>${preview ? ' <small class="pv">← 미리 보기</small>' : ''}</div>
+    <div class="chal"><b>🏅 도전 과제</b>${ch}</div>${boardHTML(ci)}`;
+}
+// ---------- ✨ 세트 발견 ----------
+function checkNewSets() {
+  const found = activeSets(G.parts).filter(x => !G.sets[x.id]);
+  found.forEach(x => G.sets[x.id] = 1); if (found.length) saveProfile();
+  return found;
+}
+function setFoundHTML(x) { return `<div class="setFound"><b>✨ 새 조합 발견! ${x.ic} ${esc(x.name)}</b><div>효과: ${esc(x.fx)}</div><div class="small2">💡 ${gl(x.ex)}</div></div>`; }
+// ---------- 📒 조합 도감·경고등 도감 ----------
+const CAR_TYPES = [['🚗', '기본 승용차형'], ['🔌', '전기 승용차형'], ['🚕', '하이브리드 택시형'], ['🚐', '디젤 승합차형'], ['💧', '수소 승용차형'], ['🚌', '수소 버스형'], ['🚛', '덤프트럭형'], ['🏎️', '스포츠카형'], ['🚙', '오프로드 SUV형'], ['🏔️', '눈길 구조차형']];
+function setsBookHTML() {
+  const ct = carType(G.parts);
+  return `<p class="small2" style="margin:0">부품을 함께 달면 서로 힘을 합치는 조합이 있어요. 정비소에서 달아 보면 발견돼요! (${Object.keys(G.sets).length}/${SETS.length})</p>
+    <div class="scards">${SETS.map(x => G.sets[x.id] ? `<div class="scard"><b>${x.ic} ${esc(x.name)}</b><div>효과: ${esc(x.fx)}</div><div class="sex">💡 ${gl(x.ex)}</div></div>` : `<div class="scard" style="opacity:.75"><b>❔ 아직 못 찾은 조합</b><div>힌트: ${esc(x.hint)}</div></div>`).join('')}</div>
+    <h4 style="margin:10px 0 4px">🚗 진짜 차 유형 · 지금 내 카트: ${ct.ic} ${esc(ct.n)}</h4><p class="small2" style="margin:0">${esc(ct.d)}</p>
+    <div class="feat" style="margin-top:6px">${CAR_TYPES.map(([i, n]) => `<span>${i} ${n}</span>`).join('')}</div>`;
+}
+const LIGHTS = [
+  ['r', '(!)', '브레이크 경고등', '주차 브레이크가 걸려 있거나 브레이크액이 부족해요. 바로 멈추고 점검!'],
+  ['r', '🛢', '엔진 오일 경고등', '엔진 오일의 압력이 낮아요. 그대로 달리면 엔진이 크게 상해요.'],
+  ['r', '🌡', '냉각수 온도 경고등', '엔진이 너무 뜨거워요. 냉각수와 라디에이터를 확인해요.'],
+  ['r', '🔋', '충전 경고등', '배터리가 충전되지 않고 있어요(발전기 이상).'],
+  ['r', '🎈', '에어백 경고등', '에어백 장치에 문제가 있어요. 사고 때 안 터질 수 있어요.'],
+  ['r', '🧷', '안전띠 경고등', '안전띠를 매지 않았어요. 삐삐 소리도 함께 나요.'],
+  ['y', '⚙', '엔진 점검 경고등', '엔진이나 배기가스 장치에 이상이 있어요. 빨리 정비소에 가요.'],
+  ['y', '(!)', '타이어 공기압 경고등', '타이어 바람이 빠졌어요. 말굽 모양 안에 느낌표가 있어요.'],
+  ['y', 'ABS', 'ABS 경고등', 'ABS가 고장 났어요. 보통 브레이크는 되지만 미끄러운 길에서 조심!'],
+  ['g', '⇆', '방향 지시등', '초록색은 "작동 중"이라는 뜻이에요. 깜빡이가 켜져 있어요.'],
+];
+function lightsBookHTML() {
+  return `<p class="small2" style="margin:0">계기판 불빛은 색깔로 위험도를 알려 줘요. <b style="color:#d23a2e">빨강</b> = 바로 멈춰 점검 · <b style="color:#c98a00">노랑</b> = 빨리 점검 · <b style="color:#1f9a55">초록·파랑</b> = 작동 중</p>
+    <div class="sdict">${LIGHTS.map(([c, i, n, d]) => `<div><b><span class="wl ${c}">${i}</span> ${n}</b><span>${d}</span></div>`).join('')}</div>`;
+}
+// ---------- ⚙️ 4행정 엔진 애니메이션 ----------
+const ENG = { kind: 'gas' };
+function engineAnimHTML() {
+  return `<div class="eng" id="engAnim"><canvas width="300" height="230"></canvas><div class="engR"><div class="engBtns"><button data-e="gas" aria-pressed="${ENG.kind === 'gas'}">가솔린 (불꽃 점화)</button><button data-e="diesel" aria-pressed="${ENG.kind === 'diesel'}">디젤 (압축 착화)</button></div><div class="engTxt"></div></div></div>`;
+}
+function startEngineAnim() {
+  const box = document.getElementById('engAnim'); if (!box || box.dataset.on) return; box.dataset.on = 1;
+  box.querySelector('.engBtns').onclick = e => { const b = e.target.closest('button'); if (!b) return; ENG.kind = b.dataset.e; box.querySelectorAll('.engBtns button').forEach(x => x.setAttribute('aria-pressed', x.dataset.e === ENG.kind)); };
+  const cv = box.querySelector('canvas'), x = cv.getContext('2d'), txt = box.querySelector('.engTxt'), t0 = performance.now();
+  const ST = [['① 흡입', '피스톤이 내려가며 흡기 밸브로 ', '을 빨아들여요.'], ['② 압축', '두 밸브가 닫히고 피스톤이 올라가며 꾹 눌러요. ', ''], ['③ 폭발(동력)', '', ' 피스톤을 힘차게 밀어 내려요. 이때 힘이 생겨요!'], ['④ 배기', '피스톤이 올라가며 배기 밸브로 다 탄 가스를 내보내요.', '']];
+  let lastS = -1, lastK = '';
+  const draw = now => {
+    if (!box.isConnected) return;
+    const th = ((now - t0) / 4200 * Math.PI * 4) % (Math.PI * 4), stroke = Math.floor(th / Math.PI), d = ENG.kind === 'diesel';
+    const r = 26, l = 70, cx = 110, cy = 175, ca = th;
+    const py = cy - (r * Math.cos(ca) + Math.sqrt(l * l - (r * Math.sin(ca)) ** 2)) - 18;
+    x.clearRect(0, 0 , 300, 230);
+    // 실린더
+    x.fillStyle = '#e9edf2'; x.fillRect(70, 20, 80, 120); x.strokeStyle = '#4a2c1a'; x.lineWidth = 4; x.strokeRect(70, 20, 80, 120);
+    // 기체
+    const gasTop = 24, gasBot = py - 10; const col = stroke === 0 ? (d ? '#bfe3ff' : '#cfe9b8') : stroke === 1 ? (d ? '#ffb38a' : '#a9d88a') : stroke === 2 ? '#ff7a2e' : '#9a9a9a';
+    x.globalAlpha = stroke === 1 ? 0.55 + 0.4 * ((th - Math.PI) / Math.PI) : 0.6; x.fillStyle = col; x.fillRect(73, gasTop, 74, Math.max(4, gasBot - gasTop)); x.globalAlpha = 1;
+    // 피스톤·커넥팅 로드·크랭크
+    x.fillStyle = '#8a8f98'; x.fillRect(74, py - 10, 72, 26); x.strokeRect(74, py - 10, 72, 26);
+    const kx = cx + r * Math.sin(ca), ky = cy - r * Math.cos(ca);
+    x.lineWidth = 8; x.strokeStyle = '#5b5f66'; x.beginPath(); x.moveTo(cx, py + 8); x.lineTo(kx, ky); x.stroke();
+    x.lineWidth = 3; x.strokeStyle = '#4a2c1a'; x.beginPath(); x.arc(cx, cy, r + 8, 0, 7); x.stroke(); x.fillStyle = '#ffd23f'; x.beginPath(); x.arc(kx, ky, 7, 0, 7); x.fill(); x.stroke();
+    // 밸브 (왼쪽 흡기, 오른쪽 배기)
+    const vin = stroke === 0 ? 10 : 0, vout = stroke === 3 ? 10 : 0;
+    x.fillStyle = '#3d7be0'; x.fillRect(82, 8 + vin, 18, 8); x.fillStyle = '#d23a2e'; x.fillRect(120, 8 + vout, 18, 8);
+    x.fillStyle = '#4a2c1a'; x.font = 'bold 12px "Noto Sans KR",sans-serif'; x.fillText('흡기', 74, 6 + 10); x.fillText('배기', 130, 16);
+    // 점화 플러그 / 연료 분사기
+    x.fillStyle = '#555'; x.fillRect(105, 2, 10, 16);
+    if (stroke === 2 && th - 2 * Math.PI < 0.5) { x.fillStyle = d ? '#ff9a1f' : '#fff36b'; x.beginPath(); x.arc(110, 30, d ? 12 : 9, 0, 7); x.fill(); if (!d) { x.strokeStyle = '#ffb400'; x.lineWidth = 2; for (let a = 0; a < 6; a++) { x.beginPath(); x.moveTo(110, 30); x.lineTo(110 + Math.cos(a) * 18, 30 + Math.sin(a) * 18); x.stroke(); } } }
+    if (d && stroke === 2 && th - 2 * Math.PI < 0.35) { x.fillStyle = '#ffe08a'; for (let k = 0; k < 8; k++) { x.beginPath(); x.arc(103 + k * 2, 22 + k * 2, 2, 0, 7); x.fill(); } }
+    // 크랭크축 각도
+    x.fillStyle = '#4a2c1a'; x.font = 'bold 13px "Noto Sans KR",sans-serif'; x.fillText(`크랭크축 ${Math.round(th / Math.PI * 180)}° / 720°`, 170, 212); x.fillText('크랭크축', 152, 182);
+    if (stroke !== lastS || lastK !== ENG.kind) {
+      lastS = stroke; lastK = ENG.kind; const S = ST[stroke];
+      const body = stroke === 0 ? S[1] + (d ? '공기만' : '공기와 연료(휘발유)') + S[2] : stroke === 1 ? S[1] + (d ? '공기를 아주 세게 눌러 뜨겁게(약 500℃ 이상) 만들어요.' : '혼합 기체를 눌러 터질 준비를 해요.') : stroke === 2 ? (d ? '뜨거운 공기에 연료(경유)를 뿜으면 저절로 불이 붙어(압축 착화)' : '점화 플러그가 불꽃을 튀겨 혼합 기체가 폭발하고(불꽃 점화)') + S[2] : S[1];
+      txt.innerHTML = `<b>${S[0]}</b><div>${body}</div><div class="small2">피스톤의 위아래 움직임 → 크랭크축이 회전 운동으로 바꿔요. 4행정 한 번에 크랭크축은 2바퀴(720°) 돌아요.</div>`;
+    }
+    requestAnimationFrame(draw);
+  };
+  requestAnimationFrame(draw);
+}
+// ================= 🛞 부품 닳음 · 🔧 진단 수리 =================
+const DEV_NAME = { power: '동력 장치', trans: '동력 전달 장치', steer: '조향 장치', brake: '제동 장치', susp: '현가 장치', tire: '타이어' };
+const DIAG = {
+  brake: [{ sy: '멈출 때 "끼이익" 쇳소리가 나고, 멈추는 거리가 점점 길어졌어요.', fix: '브레이크 패드(마찰재) 교체', ex: '브레이크는 마찰로 멈춰요. 쓸수록 패드(마찰재)가 닳고, 다 닳으면 쇠끼리 긁혀 소리가 나고 잘 안 서요.' },
+    { sy: '브레이크 페달을 밟아도 차가 바로 안 서고 쭉 밀려 나가요. 계기판에 (!) 경고등이 켜졌어요.', fix: '브레이크 패드(마찰재) 교체', ex: '마찰재가 닳으면 바퀴를 꽉 잡지 못해 멈추는 거리가 길어져요. (!) 경고등은 제동 장치 이상을 알려요.' }],
+  susp: [{ sy: '울퉁불퉁한 길에서 차가 통통 계속 튀고, 점프 뒤 착지할 때 "쿵" 하고 바닥이 닿아요.', fix: '쇼크 업소버·스프링 교체', ex: '스프링이 지치거나 쇼크 업소버(출렁임 잡이) 속 오일이 새면 충격을 못 받아 주고 계속 출렁거려요.' }],
+  trans: [{ sy: '오르막에서 엔진 소리는 커지는데 차가 힘을 못 쓰고, 기어 쪽에서 "드르륵" 소리가 나요.', fix: '기어 점검과 변속기 오일 교체', ex: '기어의 이가 닳거나 윤활유(변속기 오일)가 부족하면 힘이 바퀴까지 잘 전달되지 않아요.' }],
+  steer: [{ sy: '똑바로 가려고 운전대를 놓았는데 차가 한쪽으로 쏠리고, 운전대가 덜덜 떨려요.', fix: '바퀴 정렬(휠 얼라인먼트) 맞추기', ex: '벽에 부딪히거나 드리프트를 많이 하면 바퀴 각도가 틀어져요. 휠 얼라인먼트로 바퀴 각도를 바로잡아요.' }],
+  power: [{ sy: '출발할 때 힘이 없고 속도가 잘 안 붙어요. 계기판에 경고등이 켜졌어요.', fix: null, ex: '엔진은 엔진 오일이 부품 사이 마찰을 줄이고 열을 식혀 줘요. 오일이 낡으면 힘이 떨어져요. 전기차·수소차는 배터리와 모터 상태가 중요해요.' }],
+  tire: [{ sy: '타이어 무늬(홈)가 닳아 거의 보이지 않고, 젖은 길에서 쭉 미끄러져요.', fix: '새 타이어로 교체 (홈 깊이 확인)', ex: '타이어 홈은 물을 빼내고 길을 움켜쥐어요. 홈이 1.6mm보다 얕아지면 마찰력이 줄어 위험해요.' }],
+};
+const powerFix = () => ({ gas: '엔진 오일 교체와 엔진 점검', diesel: '엔진 오일 교체와 엔진 점검', hybrid: '엔진 오일 교체와 배터리 점검', elec: '배터리·모터 점검', h2: '연료 전지·배터리 점검' }[G.parts.power]);
+const FIX_ALL = ['브레이크 패드(마찰재) 교체', '쇼크 업소버·스프링 교체', '기어 점검과 변속기 오일 교체', '바퀴 정렬(휠 얼라인먼트) 맞추기', '엔진 오일 교체와 엔진 점검', '새 타이어로 교체 (홈 깊이 확인)', '배터리·모터 점검'];
+const repairCost = sl => Math.max(5, Math.ceil((G.wear[sl] || 0) * 0.5));
+const condOf = sl => 100 - Math.round(G.wear[sl] || 0);
+function applyWear() {
+  const W = R.wr || {}, S = R.stat, p = G.parts, laps = (W.dist || 0) / (TRACK.L || 1);
+  const add = {
+    brake: (W.brk || 0) * 1.4 * ({ disc: 0.6, regen: 0.7 }[p.brake] || 1),
+    susp: (S.dirtT * 0.4 + (S.jumps || 0) * 2.5) * ({ damper: 0.6, coil: 0.8 }[p.susp] || 1),
+    trans: (S.hillT * 0.4 + (W.boost || 0) * 1.2) * (p.trans === 'reduce' ? 0.8 : 1),
+    steer: ((W.drift || 0) * 0.6 + S.walls * 2) * (p.steer === 'rack' ? 0.85 : 1),
+    power: laps * 2.5 * ({ elec: 0.6, h2: 0.7, hybrid: 0.85 }[p.power] || 1),
+    tire: ((W.drift || 0) * 0.5 + laps * 1.8 + (S.snowT + S.wetT) * 0.08) * ({ offroad: 0.8, snow: 0.9, slick: 1.4 }[p.tire] || 1),
+  };
+  const out = [];
+  for (const sl of WEAR_SLOTS) { const a = Math.round(clamp(add[sl], 3, 20)); G.wear[sl] = Math.min(100, (G.wear[sl] || 0) + a); out.push([sl, a]); }
+  return out.sort((a, b) => b[1] - a[1]);
+}
+function wearRowHTML() {
+  const worn = WEAR_SLOTS.filter(sl => (G.wear[sl] || 0) >= 30).sort((a, b) => (G.wear[b] || 0) - (G.wear[a] || 0));
+  if (!worn.length) return '<span class="wok">🛠 부품 상태 좋아요 · 달릴수록 조금씩 닳아요</span>';
+  return '<b>🛠 점검이 필요해요:</b> ' + worn.map(sl => { const c = condOf(sl); return `<button class="wchip ${c <= 30 ? 'r' : 'y'}" data-w="${sl}">${PARTS[sl].ic} ${DEV_NAME[sl].replace(' 장치', '')} ${c}%</button>`; }).join('');
+}
+function openRepair(slot) {
+  G.modalKey = null;
+  const P = PARTS[slot], c = condOf(slot), cost = repairCost(slot), D = pick(DIAG[slot]), fix = D.fix || powerFix();
+  const canDiag = G.diag[slot] !== G.raceN && (G.wear[slot] || 0) >= 10;
+  const devCh = shuffle([DEV_NAME[slot], ...shuffle(Object.values(DEV_NAME).filter(n => n !== DEV_NAME[slot])).slice(0, 3)]);
+  const fixCh = shuffle([fix, ...shuffle(FIX_ALL.filter(f => f !== fix && !(slot === 'power' && /엔진 오일|배터리|연료 전지/.test(f)))).slice(0, 3)]);
+  openModal(`<h3>🔧 ${P.ic} ${DEV_NAME[slot]} 점검 · 상태 ${c}%</h3>
+    <div class="wbar"><i style="width:${c}%;background:${c <= 30 ? '#d23a2e' : c <= 60 ? '#e0a100' : '#2fb36d'}"></i></div>
+    <div class="q">🧾 손님(나)의 증상: "${esc(D.sy)}"</div>
+    ${canDiag ? `<p class="small2" style="margin:0 0 6px">증상을 보고 <b>어느 장치</b>가 문제인지, <b>무엇을 고칠지</b> 진단해요. 둘 다 맞히면 무료로 수리! (한 판에 한 번)</p>
+      <div id="dg1"><b>① 어느 장치가 문제일까?</b><div class="choices" id="dq1">${devCh.map((t, i) => `<button data-i="${i}"><span class="n">${i + 1}</span><span>${esc(t)}</span></button>`).join('')}</div></div>
+      <div id="dg2" style="display:none;margin-top:8px"><b>② 무엇을 하면 될까?</b><div class="choices" id="dq2">${fixCh.map((t, i) => `<button data-i="${i}"><span class="n">${i + 1}</span><span>${esc(t)}</span></button>`).join('')}</div></div>`
+      : `<p class="umsg">${(G.wear[slot] || 0) < 10 ? '아직 거의 안 닳았어요!' : '이 장치는 이번 판에 이미 진단했어요. 레이스를 한 판 달리고 오면 다시 무료 진단에 도전할 수 있어요.'}</p>`}
+    <div id="dgr"></div>
+    <div class="mfoot"><button id="rpBack">← 정비소로</button>${(G.wear[slot] || 0) > 0 ? `<button class="big" id="rpPay">🪙 ${cost} 내고 바로 수리</button>` : ''}</div>`);
+  $('#rpBack').onclick = closeModal;
+  const pay = $('#rpPay'); if (pay) pay.onclick = () => { if (G.coins < cost) { $('#dgr').innerHTML = `<p class="umsg">⚠ 코인이 부족해요! (지금 🪙${G.coins})</p>`; sfx.no(); return; } G.coins -= cost; G.wear[slot] = 0; saveProfile(); sfx.ok(); toast(`🔧 ${DEV_NAME[slot]} 수리 완료! 상태 100%`, '#c8f2d8'); closeModal(); };
+  if (!canDiag) return;
+  const fail = msg => { G.diag[slot] = G.raceN; saveProfile(); sfx.no(); $('#dgr').innerHTML = `<div class="ex"><b>❌ ${msg}</b><br>정답: <b>${esc(DEV_NAME[slot])}</b> → <b>${esc(fix)}</b><br>💡 ${gl(D.ex)}</div>`; };
+  const mark = (box, ch, ans, i) => [...box.children].forEach((b, j) => { if (ch[j] === ans) b.classList.add('ok'); else if (j === i) b.classList.add('no'); b.disabled = true; });
+  $('#dq1').onclick = e => { const b = e.target.closest('button'); if (!b || $('#dq1').dataset.done) return; $('#dq1').dataset.done = 1; const i = +b.dataset.i; mark($('#dq1'), devCh, DEV_NAME[slot], i);
+    if (devCh[i] !== DEV_NAME[slot]) return fail('진단이 틀렸어요! 고장 난 장치를 잘못 찾았어요.'); sfx.tick(); $('#dg2').style.display = ''; };
+  $('#dq2').onclick = e => { const b = e.target.closest('button'); if (!b || $('#dq2').dataset.done) return; $('#dq2').dataset.done = 1; const i = +b.dataset.i; mark($('#dq2'), fixCh, fix, i);
+    if (fixCh[i] !== fix) return fail('장치는 맞혔지만 고치는 방법이 틀렸어요.');
+    G.diag[slot] = G.raceN; G.wear[slot] = 0; saveProfile(); sfx.ok();
+    $('#dgr').innerHTML = `<div class="ex"><b>⭕ 정확한 진단! 무료로 수리했어요. 상태 100%</b><br>💡 ${gl(D.ex)}</div>`; $('#rpPay') && $('#rpPay').remove(); };
+}
+// ---------- 🚨 경고등 · 기어 단수 ----------
+function renderLights() {
+  const ev = ['elec', 'h2'].includes(G.parts.power), L = { brake: ['(!)', '브레이크'], power: ev ? ['🔋', '배터리'] : ['⚙', '엔진 점검'], tire: ['(!)', '타이어'], susp: ['🌀', '현가'], steer: ['🛞', '조향'], trans: ['⚙', '변속기'] };
+  const on = WEAR_SLOTS.filter(sl => (G.wear[sl] || 0) >= 40).map(sl => `<span class="wl ${(G.wear[sl] || 0) >= 70 ? 'r' : 'y'}" title="${DEV_NAME[sl]} 상태 ${condOf(sl)}%">${L[sl][0]} ${L[sl][1]}</span>`);
+  const el = $('#lights'); el.innerHTML = on.join(''); el.style.display = on.length ? '' : 'none';
+  if (WEAR_SLOTS.some(sl => (G.wear[sl] || 0) >= 70)) setTimeout(() => toast('🚨 빨간 경고등! 레이스가 끝나면 정비소에서 점검해요', '#ffd2cc'), 1200);
+}
+function gearHUD(me) {
+  if (['elec', 'h2'].includes(me.parts && me.parts.power)) return '<b>⚡ 1단</b> <small>전기 모터는 변속이 거의 없어요</small>';
+  if (me.v < -0.5) return '<b>R</b> <small>후진</small>';
+  const r = clamp(Math.abs(me.v) / (me.stats.top * 1.05), 0, 0.999), g = 1 + Math.floor(r * 5), rpm = Math.max(0.15, (r * 5) % 1);
+  return `<b>${g}단</b> <span class="rpm"><i style="width:${Math.round(rpm * 100)}%;background:${rpm > 0.85 ? '#ff5a4e' : '#ffd23f'}"></i></span>`;
+}
+// ================= 🛣️ 시험 주행장 =================
+const TEST_NAME = { snow: '❄️ 눈길', wet: '💧 젖은 길', dirt: '🪨 비포장', road: '🛣️ 마른 직선' };
+const TEST_HINT = { snow: '타이어·구동 방식·ABS', wet: '타이어·ABS', dirt: '현가 장치·타이어', road: '동력·동력 전달·타이어', hill: '동력 전달 장치(기어)·동력 장치', curve: '조향·제동 장치' };
+function startTest() {
+  if (G.online && NET.state && (NET.state.phase === 'countdown' || (NET.state.phase === 'race' && netCountdown() > 0))) { toast('⏰ 곧 반 레이스가 출발해요! 지금은 준비 완료를 눌러요', '#ffe08a'); return; }
+  saveProfile();
+  const ci = curCircuit(), D = trackGeo(ci), cnt = {}; D.SURF.forEach(x => cnt[x] = (cnt[x] || 0) + 1);
+  const top = ['snow', 'wet', 'dirt'].sort((a, b) => (cnt[b] || 0) - (cnt[a] || 0))[0], main = cnt[top] ? top : 'road';
+  const hm = clamp(Math.max(0, ...CIRCUITS[ci].secs.filter(x => x.t === 'hill').map(x => x.h)) || 12, 10, 20);
+  const T = CIRCUITS[TEST_CI]; T.theme = CIRCUITS[ci].theme; T.secs = (main === 'road' ? [] : [{ t: main, a: 0.05, b: 0.3 }]).concat([{ t: 'hill', a: 0.36, b: 0.56, h: hm }]);
+  clearRace(); buildTrack(TEST_CI);
+  const N = TRACK.N; let bi = Math.floor(N * 0.7), bk = 0; for (let i = Math.floor(N * 0.6); i < Math.floor(N * 0.95); i++) if (TRACK.K[i] > bk) { bk = TRACK.K[i]; bi = i; }
+  const secs = [{ n: TEST_NAME[main], k: main, a: 0.05, b: 0.3 }, { n: '⛰️ 오르막', k: 'hill', a: 0.36, b: 0.56 }, { n: '↩️ 급커브', k: 'curve', a: Math.max(0.58, bi / N - 0.07), b: Math.min(0.97, bi / N + 0.07) }];
+  Object.assign(R, { karts: [], oils: [], rockets: [], t: 0, started: false, done: false, endT: 0, online: false, remote: null, laps: 1, test: { ci, secs, inn: [], out: [], t0: null } }); dfxReset();
+  const ch = CHARS[G.charIdx], i0 = (N - 6) % N, p = TRACK.P[i0], Tn = TRACK.T[i0];
+  const k = newKart({ name: G.nick || '나', img: ch.img, color: lookVal(G.look.color) || ch.color, look: G.look, isBot: false, parts: { ...G.parts }, up: G.up, stats: calcStats(G.parts, G.up, G.wear) });
+  k.x = p.x; k.z = p.z; k.h = Math.atan2(Tn.x, Tn.z); k.idx = i0; k.c = 0; k.half = true; R.karts.push(k); R.me = k;
+  R.stat = { dirtT: 0, dirtV: 0, hillT: 0, hillV: 0, walls: 0, grassT: 0, qOk: 0, qAll: 0, items: 0, stuns: 0, wrong: [], hits: 0, coinQ: 0, coinPick: 0, bestStreak: 0, snowT: 0, snowV: 0, wetT: 0, wetV: 0, maxV: 0, mini: 0, scUse: 0, bestLap: 0 }; R.lapT0 = null;
+  R.wr = { brk: 0, drift: 0, boost: 0, dist: 0 }; R.streak = 0; R.q = { phase: 'off' }; R.camPos = null;
+  if (TCOINS.im) TCOINS.im.visible = false;
+  renderItems(); $('#partsHud').textContent = (c => c.ic + ' ' + c.n)(carType(G.parts));
+  setState('race'); renderLights(); hudStyle('#qlock', 'display', 'none'); $('#testBar').style.display = 'flex';
+  R.countdown = 2.99; $('#center').textContent = '3'; sfx.tick();
+  toast(`🛣️ 시험 주행: ${secs.map(x => x.n).join(' → ')} 구간 기록을 재요 (한 바퀴)`, '#e8f4ff');
+}
+function testTick(me) {
+  const T = R.test; if (!R.started || me.finished) return;
+  if (T.t0 == null && me.c >= 1) T.t0 = R.t;
+  if (me.c >= 1) { const fr = me.idx / TRACK.N; T.secs.forEach((x, j) => { if (T.inn[j] == null && fr >= x.a && fr < x.b) T.inn[j] = R.t; if (T.inn[j] != null && T.out[j] == null && fr >= x.b && fr < x.b + 0.15) T.out[j] = R.t; }); }
+  if ((R.tbT = (R.tbT || 0) - 1) <= 0) { R.tbT = 6; hudSet('testInfo', T.secs.map((x, j) => `${x.n} <b>${T.out[j] != null ? (T.out[j] - T.inn[j]).toFixed(1) + '초' : T.inn[j] != null ? '⏱…' : '-'}</b>`).join(' · ')); }
+}
+function showTestResult() {
+  const T = R.test, me = R.me, times = T.secs.map((x, j) => T.inn[j] != null && T.out[j] != null ? T.out[j] - T.inn[j] : null), total = me.finishT - (T.t0 || 0);
+  const key = 'c' + T.ci, prev = G.testLog[key];
+  const changed = prev ? SLOT_ORDER.filter(sl => prev.parts[sl] !== G.parts[sl] && optOf(sl, prev.parts[sl])).map(sl => `${PARTS[sl].ic} ${esc(optOf(sl, prev.parts[sl]).name)} → <b>${esc(optOf(sl, G.parts[sl]).name)}</b>`) : [];
+  const dcell = (a, b) => a == null || b == null ? '-' : Math.abs(a - b) < 0.05 ? '같아요' : a < b ? `<span style="color:#1f9a55">▼ ${(b - a).toFixed(1)}초 빨라짐</span>` : `<span style="color:#d23a2e">▲ ${(a - b).toFixed(1)}초 느려짐</span>`;
+  const rows = T.secs.map((x, j) => `<tr><td>${x.n}<br><small>영향: ${TEST_HINT[x.k]}</small></td><td>${prev && prev.times[j] != null ? prev.times[j].toFixed(1) + '초' : '-'}</td><td><b>${times[j] != null ? times[j].toFixed(1) + '초' : '-'}</b></td><td>${dcell(times[j], prev && prev.times[j])}</td></tr>`).join('')
+    + `<tr><td><b>⏱ 한 바퀴</b></td><td>${prev ? fmtT(prev.total) : '-'}</td><td><b>${fmtT(total)}</b></td><td>${dcell(total, prev && prev.total)}</td></tr>`;
+  let tip = '';
+  if (prev && changed.length) { let bj = -1, bd = 0; times.forEach((t, j) => { if (t != null && prev.times[j] != null && prev.times[j] - t > bd) { bd = prev.times[j] - t; bj = j; } }); if (bj >= 0) tip = `🦔 사장님: "${T.secs[bj].n} 구간이 ${bd.toFixed(1)}초나 빨라졌네! 이 구간에는 <b>${TEST_HINT[T.secs[bj].k]}</b>이(가) 중요해."`; else tip = '🦔 사장님: "이번 부품은 이 코스에서 큰 차이가 없었어. 다른 장치를 바꿔 볼까?"'; }
+  else if (!prev) tip = '🦔 사장님: "첫 기록이야! 이제 부품을 바꾸고 다시 타 보면 어느 구간이 빨라지는지 비교할 수 있어."';
+  else tip = '🦔 사장님: "부품을 바꾸지 않고 다시 탔구나. 운전 실력만큼의 차이야! 부품을 바꿔서 비교해 봐."';
+  G.testLog[key] = { parts: { ...G.parts }, times, total }; saveProfile();
+  $('#resBox').innerHTML = `<div style="grid-column:1/-1"><h2>🛣️ 시험 주행 기록 · ${esc(CIRCUITS[T.ci].name)} 특징 코스</h2>
+    ${changed.length ? `<p style="margin:4px 0">바꾼 부품: ${changed.join(' · ')}</p>` : ''}
+    <table class="rk ttab"><thead><tr><th>구간</th><th>지난번</th><th>이번</th><th>차이</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="tip" style="margin-top:10px"><span class="i">🔧</span><span>${tip}</span></div>
+    <div class="row" style="margin-top:14px;justify-content:flex-end;gap:10px"><button id="tAgain">🔁 같은 부품으로 다시 타기</button><button class="big" id="tGarage">🔧 정비소에서 부품 바꾸기</button></div></div>`;
+  $('#tAgain').onclick = startTest; $('#tGarage').onclick = openGarage;
+  setState('result');
+}
 function openGarage() {
+  if (R.test) { R.test = null; R.laps = 0; }
   G.tried = {}; refreshGarageKart(); renderGarage(); setState('garage');
 }
 function bossSay(html) { $('#bossSay').innerHTML = html; }
 function renderGarage() {
   $('#hedgeImg').src = IMG.hedgehog_shop;
   const locked = lockedTotal(), total = SLOT_ORDER.reduce((n, s) => n + PARTS[s].opts.length, 0);
-  if (G.resetNote) { G.resetNote = false; bossSay('🔧 정비소 규칙이 바뀌었어! 이제 부품은 <b style="display:inline;font-size:inherit">① 개념 문제 → ② 원리 퍼즐</b>을 해내야 열려. 예전에 연 부품은 다시 잠겼으니 처음부터 도전해 봐! (무료 도전 3번)'); }
+  if (G.resetNote) { G.resetNote = false; bossSay('🔧 정비소 규칙이 바뀌었어! 이제 부품은 <b style="display:inline;font-size:inherit">① 개념 문제 → ② 원리 퍼즐 → ③ 서킷 미션</b>을 해내야 열려. 예전에 연 부품은 다시 잠겼으니 처음부터 도전해 봐! (무료 도전 3번)'); }
   else if (G.round === 1) bossSay(BOSS_LINES[0]);
   else if (G.lastRace && G.lastRace.tipHTML) bossSay(G.lastRace.tipHTML);
   else bossSay(BOSS_LINES[1]);
@@ -2073,9 +2416,9 @@ function renderGarage() {
     const P = PARTS[s], cur = optOf(s, G.parts[s]);
     const on = slotOpenN(s), all = P.opts.length;
     const st = on === all ? '<span class="st open">✅ 모두 열림</span>' : `<span class="st lock">🔓 ${on}/${all} 열림</span>`;
-    return `<button class="slot" data-s="${s}"><span class="ic">${P.ic}</span><span><span class="nm">${P.name}${G.up[s] ? ` <span class="stars">${'★'.repeat(G.up[s])}</span>` : ''}</span> ${st}<br><span class="pt">${cur.name}</span></span></button>`;
+    return `<button class="slot" data-s="${s}"><span class="ic">${P.ic}</span><span><span class="nm">${P.name}${G.up[s] ? ` <span class="stars">${'★'.repeat(G.up[s])}</span>` : ''}</span> ${st}<br><span class="pt">${cur.name}${WEAR_SLOTS.includes(s) && (G.wear[s] || 0) >= 30 ? ` · <b style="color:${condOf(s) <= 30 ? '#d23a2e' : '#b06a00'}">🔧${condOf(s)}%</b>` : ''}</span></span></button>`;
   }).join('');
-  renderCirc(); renderStats(); if (G.online) netGarageUI(); $('#classParts').innerHTML = G.online ? classPartsHTML() : '';
+  renderCirc(); renderStats(); renderMapCard(); $('#wearRow').innerHTML = wearRowHTML(); if (G.online) netGarageUI(); $('#classParts').innerHTML = G.online ? classPartsHTML() : '';
 }
 function curCircuit() { return G.online ? (NET.state.circuit || 0) : G.circuit; }
 function renderCirc() {
@@ -2083,15 +2426,17 @@ function renderCirc() {
   $('#circRow').innerHTML = G.online
     ? `<b>🗺️ ${esc(C.name)}</b> <span>· 선생님이 고른 서킷</span><div class="ctip">${esc(C.tip)} → 유리한 부품: <b>${esc(C.good)}</b></div>`
     : `<label for="circSel">🗺️ 서킷</label> <select id="circSel">${CIRCUITS.map((c, i) => c.hidden ? '' : `<option value="${i}" ${i === ci ? 'selected' : ''}>${i + 1}. ${esc(c.name)}</option>`).join('')}</select><div class="ctip">${esc(C.tip)} → 유리한 부품: <b>${esc(C.good)}</b></div>`;
-  const sel = $('#circSel'); if (sel) sel.onchange = () => { G.circuit = +sel.value; store.set('circuit', G.circuit); renderCirc(); };
+  const sel = $('#circSel'); if (sel) sel.onchange = () => { G.circuit = +sel.value; store.set('circuit', G.circuit); renderCirc(); renderMapCard(); };
 }
 function renderStats(preview) {
-  const cur = calcStats(G.parts, G.up), pv = preview ? calcStats(preview.parts || preview, preview.up || G.up) : null;
-  $('#stats').innerHTML = STAT_VIEW.map(([n, f]) => {
+  const cur = calcStats(G.parts, G.up, G.wear), pv = preview ? calcStats(preview.parts || preview, preview.up || G.up, G.wear) : null;
+  const pp = preview ? (preview.parts || preview) : G.parts, ct = carType(pp), ss = activeSets(pp);
+  if (typeof renderMapCard === 'function' && $('#mapCard')) renderMapCard(preview ? pp : null);
+  $('#stats').innerHTML = `<div class="shead"><span class="ct">${ct.ic} ${esc(ct.n)}</span>${ss.map(x => `<span class="sc" title="${esc(x.fx)}">${x.ic} ${esc(x.name)}</span>`).join('')}<button class="stBtn" data-study="sets" style="font-size:12px;padding:2px 8px;margin-left:auto">✨ 조합 도감 ${Object.keys(G.sets || {}).length}/${SETS.length}</button></div>` + STAT_VIEW.map(([n, f]) => {
     const a = clamp(f(cur), 0.04, 1); let b = pv ? clamp(f(pv), 0.04, 1) : a;
     const cls = pv && b > a + 0.005 ? 'up' : pv && b < a - 0.005 ? 'dn' : '';
     return `<span>${n}</span><div class="bar"><i class="${cls}" style="width:${(pv ? b : a) * 100}%"></i></div><span>${Math.round((pv ? b : a) * 10)}</span>`;
-  }).join('') + (G.parts.brake === 'regen' && G.parts.power === 'gas' ? '<span style="grid-column:1/-1;color:#d23a2e">⚠ 충전 브레이크는 모터가 있어야 작동해요! (가솔린 엔진 ✕)</span>' : '');
+  }).join('') + mismatches(pp).map(m => `<span class="mm">⚠️ 엇박자: ${esc(m.t)}</span>`).join('');
 }
 $('#slots').addEventListener('click', e => { const b = e.target.closest('.slot'); if (!b || b.disabled) return; openPartPicker(b.dataset.s); });
 
@@ -2131,14 +2476,16 @@ function openStudy(tab) {
 }
 function closeStudy() { $('#study').classList.remove('on'); }
 function renderStudy() {
-  const tabs = [['book', '📒 개념 도감'], ['quiz', '✏️ 연습 퀴즈'], ['dict', '📖 용어 사전']];
+  const tabs = [['book', '📒 개념 도감'], ['sets', '✨ 조합 도감'], ['lights', '🚨 경고등'], ['quiz', '✏️ 연습 퀴즈'], ['dict', '📖 용어 사전']];
   let body = '';
   if (STUDY.tab === 'book') {
     const sl = STUDY.slot, C = CONCEPT[sl], P = PARTS[sl];
     body = `<div class="stabs2">${SLOT_ORDER.map(s => `<button data-slot="${s}" aria-pressed="${s === sl}">${PARTS[s].ic} ${PARTS[s].name}</button>`).join('')}</div>
-      <div class="sbook"><div class="concept"><b class="ct">📒 ${P.name}${josa(P.name, '이란', '란')}?</b><div>${C.one}</div><div>🤸 ${C.like}</div><div>🔧 이런 부품이 있어요: ${C.ex}</div><div>💬 ${C.more}</div></div>
+      <div class="sbook"><div class="concept"><b class="ct">📒 ${P.name}${josa(P.name, '이란', '란')}?</b><div>${C.one}</div><div>🤸 ${C.like}</div><div>🔧 이런 부품이 있어요: ${C.ex}</div><div>💬 ${C.more}</div></div>${sl === 'power' ? engineAnimHTML() : ''}
       <div class="scards">${P.opts.map(o => { const U = UNLOCK[sl + '.' + o.id];
         return `<div class="scard"><b>${o.name}${o.basic ? ' <small>(기본)</small>' : ''}</b><div>${/</.test(o.d) ? o.d : gl(o.d)}</div><div class="sfx">${o.fx.map(([n, v]) => `${n} ${v.includes('+') ? '▲'.repeat(v.length) : v.includes('-') ? '▼'.repeat(v.length) : '—'}`).join(' · ')}</div>${U ? `<div class="sex">💡 ${gl(U.p.ex)}</div>` : ''}</div>`; }).join('')}</div></div>`;
+  } else if (STUDY.tab === 'sets') { body = setsBookHTML();
+  } else if (STUDY.tab === 'lights') { body = lightsBookHTML();
   } else if (STUDY.tab === 'quiz') {
     if (!STUDY.q) { if (!STUDY.pool.length) STUDY.pool = studyPool(); const q = STUDY.pool.pop(); STUDY.q = { ...q, ch: shuffle([q.a, ...q.w]), done: -1 }; }
     const q = STUDY.q;
@@ -2159,6 +2506,7 @@ function renderStudy() {
   const st2 = box.querySelector('.stabs2'); if (st2) st2.onclick = e => { const b = e.target.closest('button'); if (b) { STUDY.slot = b.dataset.slot; renderStudy(); } };
   const stq = $('#stq'); if (stq) stq.onclick = e => { const b = e.target.closest('button'); if (b) studyAnswer(+b.dataset.i); };
   const nx = $('#stNext'); if (nx) nx.onclick = () => { STUDY.q = null; renderStudy(); };
+  startEngineAnim();
   const fi = $('#stFind'); if (fi) { fi.oninput = () => { STUDY.find = fi.value; const pos = fi.selectionStart; renderStudy(); const f2 = $('#stFind'); f2.focus(); f2.setSelectionRange(pos, pos); }; }
 }
 function studyAnswer(i) {
@@ -2208,26 +2556,37 @@ const UNLOCK = {
   'susp.damper': { p: { t: 'blank', q: '쇼크 업소버(출렁임 잡이)는 스프링이 계속 [____] 것을 빨리 멈춰 줘요.', a: '출렁거리는', w: ['녹스는', '뜨거워지는', '헛도는'], ex: '쇼크 업소버는 스프링의 출렁임을 빨리 가라앉혀 차가 덜 흔들리고 바퀴가 땅에 잘 붙어 있게 해 줘요.' },
     m: { k: 'dirt', min: 50, t: '비포장 길에서 평균 50km/h 넘게 달리기' } },
 };
-const STEP_NAME = ['① 개념 문제', '② 원리 퍼즐'];
+const STEP_NAME = ['① 개념 문제', '② 원리 퍼즐', '③ 서킷 미션'];
+UNLOCK['tire.offroad'].m = { k: 'dirt', min: 45, t: '비포장 길에서 평균 45km/h 넘게 달리기' };
+UNLOCK['tire.slick'].m = { k: 'maxv', min: 125, t: '최고 속도 125km/h 넘기기' };
+UNLOCK['drive.rwd'].m = { k: 'drift', min: 3, t: '드리프트 미니 부스트 3번 터뜨리기' };
+UNLOCK['drive.awd'].m = { k: 'grass', max: 3, t: '잔디밭에 3초 넘게 나가지 않기' };
+UNLOCK['safety.abs'].m = { k: 'walls', max: 2, t: '벽에 2번 이하로 부딪히며 달리기' };
+UNLOCK['safety.airbag'].m = { k: 'rank', max: 6, t: '6등 안에 골인하기' };
+UNLOCK['safety.lane'].m = { k: 'qOk', min: 5, t: '레이스 문제 5개 이상 맞히기' };
 const progOf = key => (G.prog[key] = G.prog[key] || { s: 0, r: -1 });
 function missionVal(m, S, me) {
   const dirtAvg = S.dirtT ? S.dirtV / S.dirtT * 4 : 0, hillAvg = S.hillT ? S.hillV / S.hillT * 4 : 0;
-  return { rank: me.finished ? me.rank : 99, picks: S.picks || 0, qOk: S.qOk, grass: S.grassT, walls: S.walls, streak: S.bestStreak, hill: hillAvg, dirt: dirtAvg }[m.k];
+  const avg = (t, v) => t > 1 ? v / t * 4 : 0;
+  return { rank: me.finished ? me.rank : 99, picks: S.picks || 0, qOk: S.qOk, grass: S.grassT, walls: S.walls, streak: S.bestStreak, hill: hillAvg, dirt: dirtAvg,
+    snow: avg(S.snowT, S.snowV), wet: avg(S.wetT, S.wetV), maxv: Math.round((S.maxV || 0) * 4), drift: S.mini || 0, sc: S.scUse || 0, jumps: S.jumps || 0 }[m.k];
 }
 const missionOK = (m, v) => m.min != null ? v >= m.min : v <= m.max;
-const missionFmt = (m, v) => m.k === 'rank' ? (v === 99 ? '완주 못 함' : v + '등') : m.k === 'grass' ? v.toFixed(1) + '초' : m.k === 'hill' || m.k === 'dirt' ? Math.round(v) + 'km/h' : m.k === 'walls' || m.k === 'picks' ? v + '번' : v + '개';
-function stepDots(p) { return [0, 1].map(i => i < p.s ? '●' : '○').join(''); }
+const missionFmt = (m, v) => m.k === 'rank' ? (v === 99 ? '완주 못 함' : v + '등') : m.k === 'grass' ? v.toFixed(1) + '초' : ['hill', 'dirt', 'snow', 'wet', 'maxv'].includes(m.k) ? Math.round(v) + 'km/h' : ['walls', 'picks', 'drift', 'sc', 'jumps'].includes(m.k) ? v + '번' : v + '개';
+function stepDots(p) { return [0, 1, 2].map(i => i < p.s ? '●' : '○').join(''); }
 function unlockLabel(slot, id) {
   const key = slot + '.' + id, p = progOf(key);
+  if (p.s >= 2) return `🎯 ${stepDots(p)} 미션 중: 다음 레이스에서!`;
   if (p.r === G.raceN) return `${stepDots(p)} 다음 판에 ${STEP_NAME[p.s]}`;
   return `${stepDots(p)} ${STEP_NAME[p.s]} 도전 ${G.freeTries > 0 ? `(무료 ${G.freeTries}번)` : `🪙${TRY_COST}`}`;
 }
 function openUnlock(slot, id) {
   G.modalKey = null;
   const key = slot + '.' + id, p = progOf(key), o = optOf(slot, id), U = UNLOCK[key];
-  const rows = STEP_NAME.map((n, i) => `<div class="ust ${i < p.s ? 'done' : i === p.s ? 'now' : ''}"><b>${i < p.s ? '✅' : i === p.s ? '👉' : '🔒'} ${n}</b><span>${i === 0 ? `${esc(o.name)} 개념 문제 맞히기` : (U.p.t === 'order' ? '원리 순서 맞추기' : '빈칸 채우기')}</span></div>`).join('');
+  const rows = STEP_NAME.map((n, i) => `<div class="ust ${i < p.s ? 'done' : i === p.s ? 'now' : ''}"><b>${i < p.s ? '✅' : i === p.s ? '👉' : '🔒'} ${n}</b><span>${i === 0 ? `${esc(o.name)} 개념 문제 맞히기` : i === 1 ? (U.p.t === 'order' ? '원리 순서 맞추기' : '빈칸 채우기') : esc(U.m.t)}</span></div>`).join('');
   let act = '', canTry = false;
-  if (p.r === G.raceN) act = `<p class="umsg">✋ 이 부품은 이번 판에 이미 도전했어요. <b>레이스를 한 판 달리고 와서</b> ${STEP_NAME[p.s]}에 도전해요. (한 판에 한 단계씩, 천천히 제대로 익히기!)</p>`;
+  if (p.s >= 2) act = `<p class="umsg">🎯 이제 레이스를 달리며 서킷 미션을 해내면 <b>${esc(o.name)}</b>이(가) 열려요!<br>미션: <b>${esc(U.m.t)}</b></p>`;
+  else if (p.r === G.raceN) act = `<p class="umsg">✋ 이 부품은 이번 판에 이미 도전했어요. <b>레이스를 한 판 달리고 와서</b> ${STEP_NAME[p.s]}에 도전해요. (한 판에 한 단계씩, 천천히 제대로 익히기!)</p>`;
   else { canTry = true; act = `<p class="umsg">한 판에 한 단계씩 도전할 수 있어요. 틀리면 다음 판에 같은 단계를 다시 해요.</p>`; }
   openModal(`<h3>🔒 ${esc(o.name)} 열기 · ${stepDots(p)}</h3><div class="usteps">${rows}</div>${act}
     <div class="mfoot"><button id="ub">← ${esc(PARTS[slot].name)}로 돌아가기</button>${canTry ? `<button class="big" id="ugo">${STEP_NAME[p.s]} 시작 ${G.freeTries > 0 ? `(무료 ${G.freeTries}번)` : `🪙${TRY_COST}`}</button>` : ''}</div>`);
@@ -2242,9 +2601,8 @@ function openUnlock(slot, id) {
 function stepDone(slot, id, ok) {
   const key = slot + '.' + id, p = progOf(key);
   if (ok) p.s = Math.min(2, p.s + 1);
-  if (ok && p.s >= 2) G.unlocked[key] = true;
   saveProfile();
-  return ok ? (p.s >= 2 ? `🎉 성공! <b>${esc(optOf(slot, id).name)}</b>이(가) 열렸어요! 바로 달고 달려 봐요.` : `⭕ 성공! 다음 판에 <b>${STEP_NAME[p.s]}</b>에 도전해요.`) : '❌ 아쉬워요! 다음 판에 같은 단계에 다시 도전해요.';
+  return ok ? (p.s >= 2 ? `⭕ 성공! 마지막 단계 <b>서킷 미션</b>이 열렸어요: <b>${esc(UNLOCK[key].m.t)}</b>` : `⭕ 성공! 다음 판에 <b>${STEP_NAME[p.s]}</b>에 도전해요.`) : '❌ 아쉬워요! 다음 판에 같은 단계에 다시 도전해요.';
 }
 function openPuzzle(slot, id) {
   const key = slot + '.' + id, P = UNLOCK[key].p, o = optOf(slot, id);
@@ -2276,7 +2634,7 @@ function openPuzzle(slot, id) {
 function checkMissions(S, me) {
   const out = [];
   for (const [key, p] of Object.entries(G.prog)) {
-    if (true) continue;
+    if (p.s !== 2 || G.unlocked[key]) continue;
     const U = UNLOCK[key]; if (!U) continue;
     const [slot, id] = key.split('.'), o = optOf(slot, id), v = missionVal(U.m, S, me), ok = missionOK(U.m, v);
     if (ok) { p.s = 3; G.unlocked[key] = true; }
@@ -2285,7 +2643,7 @@ function checkMissions(S, me) {
   return out;
 }
 function missionListHTML() {
-  const list = [];
+  const list = Object.entries(G.prog).filter(([k, p]) => p.s === 2 && !G.unlocked[k] && UNLOCK[k]);
   if (!list.length) return '';
   return '🎯 진행 중인 미션: ' + list.map(([k]) => { const [s, id] = k.split('.'); return `<b>${esc(UNLOCK[k].m.t)}</b> (→ ${esc(optOf(s, id).name)})`; }).join(' · ');
 }
@@ -2294,9 +2652,9 @@ function openPartPicker(slot) {
   G.modalKey = null;
   const P = PARTS[slot]; const sign = v => v.includes('+') ? `<span class="p">▲${v.length > 1 ? '▲' : ''}</span>` : v.includes('-') ? `<span class="m2">▼${v.length > 1 ? '▼' : ''}</span>` : '—';
   let sel = G.parts[slot];
-  openModal(`<h3>${P.ic} ${P.name} 고르기</h3>${conceptHTML(slot)}<p style="margin:2px 0 6px">부품에 마우스를 올리면 왼쪽 아래 성능 막대에 미리 보여요.</p>
+  openModal(`<h3>${P.ic} ${P.name} 고르기</h3>${conceptHTML(slot)}${slot === 'power' ? engineAnimHTML() : ''}<div id="setMsg"></div><p style="margin:2px 0 6px">부품에 마우스를 올리면 왼쪽 아래 성능 막대에 미리 보여요.</p>
     <div class="opts" id="opts">${P.opts.map(o => { const open = isOpen(slot, o.id); return `<button class="opt ${open ? '' : 'locked'}" data-id="${o.id}" aria-pressed="${o.id === sel}"><span class="on2">${open ? '' : '🔒 '}${o.name}${o.basic ? ' <small style="font-size:13px">(기본)</small>' : ''}</span><span class="d">${/</.test(o.d) ? o.d : gl(o.d)}</span><span class="fx">${o.fx.map(([n, v]) => `${n} ${sign(v)}`).join(' · ')}</span>${open ? '' : `<span class="unl">${unlockLabel(slot, o.id)}</span>`}</button>`; }).join('')}</div>
-    <p class="small2" id="pickMsg" style="margin:8px 0 0">🔒 잠긴 부품은 ① 개념 문제 → ② 원리 퍼즐을 해내면 열려요. 한 판에 한 단계씩! · 🪙 ${G.coins}</p>
+    <p class="small2" id="pickMsg" style="margin:8px 0 0">🔒 잠긴 부품은 ① 개념 문제 → ② 원리 퍼즐 → ③ 서킷 미션을 해내면 열려요. 한 판에 한 단계씩! · 🪙 ${G.coins}</p>
     <div class="mfoot"><button class="big" id="mclose">달기 완료</button></div>`);
   $('#garage').classList.add('on');
   const opts = $('#opts');
@@ -2305,16 +2663,22 @@ function openPartPicker(slot) {
     if (b.classList.contains('locked')) {
       return openUnlock(slot, b.dataset.id);
     }
-    sel = b.dataset.id; G.parts[slot] = sel; [...opts.children].forEach(x => x.setAttribute('aria-pressed', x.dataset.id === sel)); refreshGarageKart(); renderStats(); sfx.tick(); };
+    sel = b.dataset.id; G.parts[slot] = sel; [...opts.children].forEach(x => x.setAttribute('aria-pressed', x.dataset.id === sel)); refreshGarageKart(); renderStats(); sfx.tick();
+    const nf = checkNewSets(), mm = mismatches(G.parts);
+    $('#setMsg').innerHTML = nf.map(setFoundHTML).join('') + (mm.length ? `<div class="umsg" style="color:#b3402e">🦔 사장님: "음… 이 조합은 궁합이 별로인데? ${esc(mm[0].t)}"</div>` : '');
+    if (nf.length) { sfx.ok(); $('#setMsg').scrollIntoView({ block: 'nearest' }); } };
   opts.onmouseover = e => { const b = e.target.closest('.opt'); if (!b) return; renderStats({ ...G.parts, [slot]: b.dataset.id }); };
   opts.onmouseleave = () => renderStats();
-  $('#mclose').onclick = closeModal;
+  $('#mclose').onclick = closeModal; startEngineAnim();
 }
 $('#goRace').onclick = () => { saveProfile(); if (G.online) netReady(); else startRace(); };
 $('#goShop').onclick = () => openShop('color');
+$('#goTest').onclick = e => { e.currentTarget.blur(); startTest(); };
+$('#testQuit').onclick = e => { e.currentTarget.blur(); openGarage(); };
+$('#wearRow').addEventListener('click', e => { const b = e.target.closest('.wchip'); if (b) openRepair(b.dataset.w); });
 $('#readyFab').onclick = e => { e.currentTarget.blur(); $('#readyFab').style.display = 'none'; $('#goRace').click(); };
 $('#lineBack').onclick = e => { e.currentTarget.blur(); netUnready(); };
-document.addEventListener('click', e => { const b = e.target.closest('.stBtn'); if (b) openStudy(); });
+document.addEventListener('click', e => { const b = e.target.closest('.stBtn'); if (b) openStudy(b.dataset.study && b.dataset.study !== '1' ? b.dataset.study : null); });
 let shopPending = null;
 function openShop(tab) {
   G.modalKey = null;
@@ -2363,7 +2727,7 @@ function toastShop(t) { const p = $('#mbox .small2'); if (p) { p.textContent = '
 // ---------- 결과 ----------
 function rankTableHTML(ranked = rankOf()) {
   const me = R.me, fmt = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
-  return `<table class="rk"><tbody>${ranked.map(k => `<tr class="${k === me ? 'me' : ''}"><td>${k.finished ? k.rank : '-'}</td><td><img src="${k.img}" alt="">${esc(k.name)}${k.parts ? `<div class="pl">${partsLine(k.parts)}</div>` : ''}</td><td style="text-align:right">${k.finished ? fmt(k.finishT) : '달리는 중'}</td></tr>`).join('')}</tbody></table>`;
+  return `<table class="rk"><tbody>${ranked.map(k => `<tr class="${k === me ? 'me' : ''}"><td>${k.finished ? k.rank : '-'}</td><td><img src="${k.img}" alt="">${esc(k.name)}${(md => md ? ` <small>🏅${md}</small>` : '')(k === me ? medalCount() : (k.uid && NET.players && NET.players[k.uid] && NET.players[k.uid].medals) || 0)}${k.parts ? `<div class="pl">${partsLine(k.parts)}</div>` : ''}</td><td style="text-align:right">${k.finished ? fmt(k.finishT) : '달리는 중'}</td></tr>`).join('')}</tbody></table>`;
 }
 let resultLiveT = 0;
 function resultLive() {
@@ -2392,12 +2756,16 @@ function showResult() {
   const ecoMsg = { gas: '가솔린 엔진은 달리는 동안 이산화 탄소와 배출 가스를 내뿜어요. 하이브리드·전기·수소 동력으로 바꾸면 지구가 좋아해요!', hybrid: '하이브리드는 엔진과 전동기를 함께 써서 연료와 배출 가스를 줄여요. 완전한 무배출은 전기·수소 동력이에요.', elec: '전기 모터는 달리는 동안 배출 가스가 0! 대신 충전 시간과 충전소가 중요해요.', h2: '수소 연료 전지는 달리는 동안 물만 나와요! 충전은 빠르지만 수소 충전소가 아직 많지 않아요.' }[G.parts.power];
   tips.push({ good: G.parts.power === 'elec' || G.parts.power === 'h2', i: '🌏', b: `친환경 점수 ${Math.round(st.eco * 10)}/10`, t: ecoMsg });
   if (S.grassT > 6) tips.push({ i: '🌱', b: '잔디밭 주의', t: `잔디밭에서 ${Math.round(S.grassT)}초나 달렸어요. 잔디에서는 속도가 반으로 줄어요.` });
-  tips.unshift(...checkMissions(S, me)); G.raceN++;
+  const ciNow = R.online ? (NET.state.circuit || 0) : G.circuit, chalTips = R.test ? [] : checkChallenges(S, me, ciNow);
+  if (S.bestLap && !R.test) { const kb = 'c' + ciNow, ob = G.best[kb]; if (!ob || S.bestLap < ob.t) { G.best[kb] = { t: Math.round(S.bestLap * 10) / 10, p: { ...G.parts } }; tips.unshift({ good: 1, i: '🏆', b: `새 최고 한 바퀴 기록! ${fmtT(S.bestLap)}`, t: ob ? `지난 기록 ${fmtT(ob.t)}보다 ${(ob.t - S.bestLap).toFixed(1)}초 빨라졌어요.` : '이 맵의 첫 한 바퀴 기록이에요.' }); } }
+  const worn = applyWear().slice(0, 2), bad = WEAR_SLOTS.filter(sl => (G.wear[sl] || 0) >= 70);
+  tips.push({ i: '🛠', b: '이번 판에 많이 닳은 부품', t: worn.map(([sl, a]) => `${PARTS[sl].ic} ${DEV_NAME[sl]} -${a}% (상태 ${condOf(sl)}%)`).join(' · ') + (bad.length ? ` · <b style="color:#d23a2e">🚨 ${bad.map(sl => DEV_NAME[sl]).join('·')} 점검이 필요해요! 정비소에서 진단하면 무료 수리</b>` : '') });
+  tips.unshift(...checkMissions(S, me), ...chalTips); G.raceN++;
   const rate = S.qAll ? Math.round(S.qOk / S.qAll * 100) : 0;
   const lockedN = lockedTotal();
   G.lastRace = { rank: me.rank, tipHTML: tips.filter(t => !t.good)[0] ? `지난 판 ${me.rank}등! ${tips.filter(t => !t.good)[0].b} 쪽을 손보면 더 빨라질 거야. ${lockedN ? `아직 잠긴 부품이 ${lockedN}개 있어! 코인으로 문제에 도전해 봐.` : ''}` : `지난 판 ${me.rank}등! 정비가 아주 훌륭했어. 부품 조합을 바꿔 실험해 봐!` };
   G.round++;
-  const rankCoin = me.finished ? (RANK_COIN[me.rank - 1] || 10) : 5, earned = S.coinQ + S.coinPick + rankCoin; addCoins(earned);
+  const rankCoin = me.finished ? (RANK_COIN[me.rank - 1] || 10) : 5, medalCoin = chalTips.length * MEDAL_COIN, earned = S.coinQ + S.coinPick + rankCoin + medalCoin; addCoins(earned);
   $('#resBox').innerHTML = `
     <div>
       <h2>${!me.finished ? '⏱ 레이스 끝!' : me.rank === 1 ? '🏆 우승!' : `🏁 ${me.rank}등으로 골인!`}</h2>
@@ -2409,7 +2777,7 @@ function showResult() {
         <div class="num"><b>${S.qOk}/${S.qAll}</b><span>맞힌 문제 (${rate}%)</span></div>
         <div class="num"><b>🔥${S.bestStreak}</b><span>최고 연속 정답</span></div>
         <div class="num"><b>${S.walls}</b><span>벽 충돌</span></div>
-        <div class="num coin"><b>🪙+${earned}</b><span>문제 ${S.coinQ} · 순위 ${rankCoin} · 줍기 ${S.coinPick}</span></div>
+        <div class="num coin"><b>🪙+${earned}</b><span>문제 ${S.coinQ} · 순위 ${rankCoin} · 줍기 ${S.coinPick}${medalCoin ? ` · 메달 ${medalCoin}` : ''}</span></div>
       </div>
       <h3 style="font-size:22px;margin:4px 0 8px">🔧 고슴도치 사장님의 정비 분석</h3>
       ${tips.map(t => `<div class="tip ${t.good ? 'good' : ''}"><span class="i">${t.i}</span><span><b>${t.b}</b><br>${t.t}</span></div>`).join('')}
@@ -2479,7 +2847,7 @@ const serverNow = () => Date.now() + NET.offset;
 const TS = () => firebase.database.ServerValue.TIMESTAMP;
 const fmtS = s => s >= 60 ? `${Math.floor(s / 60)}분${s % 60 ? ' ' + (s % 60) + '초' : ''}` : `${s}초`;
 function netCountdown() { return ((NET.state.startAt || 0) - serverNow()) / 1000; }
-function myPlayerData() { return { nick: G.nick, ban: G.ban, char: G.charIdx, look: G.look || {}, parts: G.parts, online: true, seen: TS() }; }
+function myPlayerData() { return { nick: G.nick, ban: G.ban, char: G.charIdx, look: G.look || {}, parts: G.parts, best: G.best || {}, medals: medalCount(), online: true, seen: TS() }; }
 // ---------- 다른 친구 부품 보기 ----------
 const PART_SHORT = { gas: '가솔린', diesel: '디젤', hybrid: '하이브리드', elec: '전기', h2: '수소', same: '같은기어', reduce: '힘센기어', over: '빠른기어', basic: '기본핸들', rack: '정밀핸들', power: '가벼운핸들', drum: '드럼', disc: '디스크', regen: '충전브레이크', leaf: '판스프링', coil: '코일', damper: '출렁임잡이', normal: '일반타이어', snow: '스노타이어', offroad: '오프로드타이어', slick: '레이싱타이어', fwd: '앞굴림', rwd: '뒷굴림', awd: '4륜', belt: '안전띠', abs: 'ABS', airbag: '에어백', lane: '차선경고' };
 function partsLine(parts) {
@@ -2487,7 +2855,7 @@ function partsLine(parts) {
   return SLOT_ORDER.map(sl => { const id = parts[sl]; const basic = (PARTS[sl].opts.find(o => o.id === id) || {}).basic; return `<span class="pt${basic ? ' b' : ''}">${PARTS[sl].ic}${PART_SHORT[id] || id}</span>`; }).join('');
 }
 let partsSyncT = 0;
-function syncMyParts() { if (!G.online || !NET.room || !NET.uid) return; clearTimeout(partsSyncT); partsSyncT = setTimeout(() => { try { NET.room.child('players/' + NET.uid).update({ parts: G.parts }); } catch (e) {} }, 600); }
+function syncMyParts() { if (!G.online || !NET.room || !NET.uid) return; clearTimeout(partsSyncT); partsSyncT = setTimeout(() => { try { NET.room.child('players/' + NET.uid).update({ parts: G.parts, best: G.best || {}, medals: medalCount() }); } catch (e) {} }, 600); }
 function classPartsHTML() {
   const ps = Object.values(NET.players || {}).filter(p => p.online !== false && p.parts);
   if (ps.length < 2) return '';
@@ -2551,6 +2919,7 @@ function kicked() { netLeave(); openTitle(); $('#joinMsg').textContent = '선생
 function isReady(st = NET.state) { const p = NET.players[NET.uid]; return !!(p && st.raceId && p.ready === st.raceId); }
 function onState(st) {
   if (st.phase === 'countdown' && NET.state && NET.state.phase !== 'countdown' && $('#study').classList.contains('on')) { closeStudy(); toast('⏰ 출발 준비! 정비를 마치고 준비 완료를 눌러요', '#ffe08a'); }
+  if (R.test && st.phase === 'countdown' && ['race', 'paused', 'result'].includes(G.state)) { openGarage(); toast('⏰ 반 레이스 출발 준비! 시험 주행을 멈추고 정비소로 왔어요', '#ffe08a'); }
   NET.state = st;
   const mine = R.online && R.raceId === st.raceId && R.me;
   if (st.phase === 'lobby' || st.phase === 'done') {
@@ -2618,15 +2987,15 @@ function gridPos(g) {
 function placeKart(k, g) { const gp = gridPos(g); Object.assign(k, { x: gp.x, z: gp.z, h: gp.h, idx: gp.idx, c: 0, half: true, v: 0, slot: g }); k.prog = (k.c - 1) * TRACK.L + TRACK.C[k.idx]; }
 function startRaceOnline() {
   clearRace(); const ci = NET.state.circuit || 0; if (TRACK.ci !== ci) buildTrack(ci);
-  Object.assign(R, { karts: [], oils: [], rockets: [], t: 0, started: false, done: false, endT: 0, online: true, raceId: NET.state.raceId, remote: {} }); dfxReset();
+  Object.assign(R, { karts: [], oils: [], rockets: [], t: 0, started: false, done: false, endT: 0, online: true, raceId: NET.state.raceId, remote: {}, laps: 0, test: null }); dfxReset();
   const ch = CHARS[G.charIdx];
-  const me = newKart({ name: G.nick, uid: NET.uid, img: ch.img, color: lookVal(G.look.color) || ch.color, look: G.look, isBot: false, parts: { ...G.parts }, up: G.up, stats: calcStats(G.parts, G.up) });
+  const me = newKart({ name: G.nick, uid: NET.uid, img: ch.img, color: lookVal(G.look.color) || ch.color, look: G.look, isBot: false, parts: { ...G.parts }, up: G.up, stats: calcStats(G.parts, G.up, G.wear) });
   R.karts.push(me); R.me = me; placeKart(me, gridSlotOf(NET.uid));
-  R.stat = { dirtT: 0, dirtV: 0, hillT: 0, hillV: 0, walls: 0, grassT: 0, qOk: 0, qAll: 0, items: 0, stuns: 0, wrong: [], hits: 0, coinQ: 0, coinPick: 0, bestStreak: 0 };
+  R.stat = { dirtT: 0, dirtV: 0, hillT: 0, hillV: 0, walls: 0, grassT: 0, qOk: 0, qAll: 0, items: 0, stuns: 0, wrong: [], hits: 0, coinQ: 0, coinPick: 0, bestStreak: 0, snowT: 0, snowV: 0, wetT: 0, wetV: 0, maxV: 0, mini: 0, scUse: 0, bestLap: 0 }; R.lapT0 = null;
   R.streak = 0; placeTrackCoins(); R.wr = { brk: 0, drift: 0, boost: 0, dist: 0 }; R.q = newRaceQ(); R.camPos = null; NET.sendT = 0;
   syncRemotes();
   renderItems(); $('#partsHud').textContent = (c => c.ic + ' ' + c.n)(carType(G.parts)) + ' · ' + SLOT_ORDER.filter(s => !optOf(s, G.parts[s]).basic).map(s => optOf(s, G.parts[s]).name).join(' · ');
-  setState('race'); R.countdown = netCountdown(); $('#center').textContent = '';
+  setState('race'); renderLights(); R.countdown = netCountdown(); $('#center').textContent = '';
   toast('출발선에 섰어요! 친구들을 기다려요 🚦', '#c8f2d8');
 }
 
@@ -2754,7 +3123,7 @@ openTitle(); resize(); requestAnimationFrame(loop);
 <script>
 // 새 버전 알림: version.json 번호가 이 화면 번호와 다르면 새로고침 안내 (레이스 중에는 끝난 뒤에 보여요)
 (function () {
-  var KEY = 'index', V = '772870f4f3', shown = false;
+  var KEY = 'index', V = '8fce80353f', shown = false;
   function busy() { var g = window.__G; return !!(g && /^(race|paused|spectate)$/.test(g.state)); }
   function check() {
     if (shown || !/^https?:/.test(location.protocol)) return;
