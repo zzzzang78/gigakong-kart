@@ -146,6 +146,9 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
 .pl{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px}.pl .pt{font:700 11px "Noto Sans KR",sans-serif;background:#fff3c4;border-radius:6px;padding:0 4px;white-space:nowrap}.pl .pt.b{background:#eee;color:#888}
 #classParts .cp{margin-top:8px;background:#fff;border:3px solid var(--line);border-radius:12px;padding:6px 10px;font-size:13px;display:grid;gap:2px}
 #classParts .cp div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#classParts em{font-style:normal;font-weight:900;min-width:70px}#classParts i{font-style:normal;font-weight:900;color:#d2691e}
+#readyFab{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:40;display:none;flex-direction:column;align-items:center;gap:2px;padding:14px 46px 12px;font:400 34px Jua,sans-serif;background:#3ccf6e;color:#fff;border:5px solid var(--line);border-radius:24px;box-shadow:0 7px 0 var(--line);cursor:pointer;animation:fabPulse 1s ease-in-out infinite}
+#readyFab small{font:800 15px "Noto Sans KR",sans-serif;color:#eafff0}
+@keyframes fabPulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.06)}}
 .unl{margin-top:4px;font-weight:900;font-size:13px;padding:4px 8px;border-radius:99px;border:2px solid var(--line);background:#fff3c4;text-align:center}.unl.pend{background:var(--red);color:#fff}
 .opt:disabled{background:#eee}
 .concept{background:#eef6ff;border:3px solid var(--line);border-radius:14px;padding:9px 13px;font-size:15px;display:grid;gap:2px;margin:6px 0 4px}.concept .ct{font-family:Jua;font-weight:400;font-size:18px}.concept b{color:#1f55b8}
@@ -226,6 +229,7 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
 <section id="study"><div class="card" id="studyBox"></div></section>
 <section id="spec" class="scr"><div class="box card">👀 관전 중이에요 · 다음 판에 참가하려면 준비 완료를 눌러요 <button id="specGarage">🔧 정비소에서 문제 풀기</button> <button class="stBtn" data-study="1">📒 개념 공부</button></div><div class="rk2 card" id="specRank"></div></section>
 <button id="musicBtn" style="position:fixed;right:110px;bottom:10px;z-index:30;font-size:13px;padding:5px 12px;box-shadow:0 3px 0 var(--line);opacity:.9">🔊 음악 켬</button>
+<button id="readyFab"><span>✅ 준비 완료!</span><small>⏰ <b id="readyFabT"></b> 뒤 출발 · 정비를 마쳤으면 눌러요</small></button>
 <a id="helpT" class="jua" href="teacher.html" style="text-decoration:none;color:var(--ink);background:#fff;border:3px solid var(--line);border-radius:12px">👩‍🏫 선생님</a>
 
 <!-- ===== 결과 ===== -->
@@ -1798,6 +1802,7 @@ function updateRace(dt) {
 
 // ================= 화면 전환 =================
 function setState(s) {
+  if (s !== 'garage') { const f = document.getElementById('readyFab'); if (f) f.style.display = 'none'; }
   if (s !== 'race' && typeof dfxSound === 'function') dfxSound(false);
   G.state = s; MUSIC.play(s === 'race' || s === 'spectate' || s === 'paused' ? 'race' : 'garage'); if (s === 'race') closeStudy(); if (s !== 'race') $('#lineBtns').style.display = 'none';
   $('#title').classList.toggle('on', s === 'title');
@@ -2088,6 +2093,7 @@ function openPartPicker(slot) {
 }
 $('#goRace').onclick = () => { saveProfile(); if (G.online) netReady(); else startRace(); };
 $('#goShop').onclick = () => openShop('color');
+$('#readyFab').onclick = e => { e.currentTarget.blur(); $('#readyFab').style.display = 'none'; $('#goRace').click(); };
 $('#lineBack').onclick = e => { e.currentTarget.blur(); netUnready(); };
 document.addEventListener('click', e => { const b = e.target.closest('.stBtn'); if (b) openStudy(); });
 let shopPending = null;
@@ -2338,7 +2344,8 @@ function onState(st) {
   netGarageUI(); if (G.state === 'garage') renderCirc();
 }
 function netGarageUI() {
-  if (!G.online) return;
+  if (!G.online) { $('#readyFab').style.display = 'none'; return; }
+  let fabOn = false;
   const st = NET.state, ps = Object.values(NET.players), onlineN = ps.filter(p => p.online !== false).length;
   const readyN = ps.filter(p => st.raceId && p.ready === st.raceId).length;
   const btn = $('#goRace'), bar = $('#netbar'); bar.classList.remove('cd');
@@ -2349,6 +2356,7 @@ function netGarageUI() {
   } else if (st.phase === 'countdown' || (st.phase === 'race' && cd > 0)) {
     bar.classList.add('cd'); bar.textContent = `⏰ ${fmtS(cd)} 뒤 「${CIRCUITS[st.circuit || 0].name}」 레이싱이 시작됩니다! 정비를 마치고 [준비 완료]를 누르세요 · 준비 ${readyN}/${onlineN}`;
     btn.disabled = false; btn.textContent = '✅ 준비 완료!';
+    fabOn = G.state === 'garage'; $('#readyFabT').textContent = fmtS(cd);
   } else if (st.phase === 'race') {
     bar.textContent = '🏁 레이스 진행 중이에요 · 정비하면서 다음 판을 기다려요';
     btn.disabled = true; btn.textContent = '⏳ 레이스 진행 중';
@@ -2357,6 +2365,7 @@ function netGarageUI() {
     btn.disabled = true; btn.textContent = '⏳ 선생님을 기다려요';
   }
   if (G.state !== 'title' && G.state !== 'result') bar.style.display = 'block';
+  $('#readyFab').style.display = fabOn ? 'flex' : 'none';
 }
 
 // ---------- 준비 완료 → 출발선 ----------
@@ -2526,7 +2535,7 @@ openTitle(); resize(); requestAnimationFrame(loop);
 <script>
 // 새 버전 알림: version.json 번호가 이 화면 번호와 다르면 새로고침 안내 (레이스 중에는 끝난 뒤에 보여요)
 (function () {
-  var KEY = 'index', V = '296a780a22', shown = false;
+  var KEY = 'index', V = '772870f4f3', shown = false;
   function busy() { var g = window.__G; return !!(g && /^(race|paused|spectate)$/.test(g.state)); }
   function check() {
     if (shown || !/^https?:/.test(location.protocol)) return;
