@@ -76,11 +76,12 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
 #garage .bub b{font-family:Jua;font-weight:400;font-size:19px;display:block}
 #garage .panel{position:absolute;right:14px;top:14px;bottom:14px;width:560px;padding:16px 18px;display:flex;flex-direction:column;gap:9px}
 #garage .panel h2{font-size:28px}
-#slots{grid-template-columns:1fr 1fr;flex:1 1 auto;min-height:0;overflow-y:auto;align-content:start;padding:2px 4px 6px 2px}
+#slots{grid-template-columns:1fr 1fr;gap:6px!important;flex:0 1 auto;min-height:0;overflow-y:auto;align-content:start;padding:2px 4px 4px 2px}
+.slot .sl1{line-height:1.25;min-width:0}.slot .pt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block;max-width:100%;vertical-align:bottom}
 #garage .panel{gap:7px}
-.slot{display:grid;grid-template-columns:30px 1fr;gap:4px 8px;align-items:center;padding:6px 9px;border:3px solid var(--line);border-radius:14px;background:#fff;text-align:left;box-shadow:0 3px 0 var(--line)}
+.slot{display:grid;grid-template-columns:26px 1fr;gap:4px 7px;align-items:center;padding:4px 8px;border:3px solid var(--line);border-radius:14px;background:#fff;text-align:left;box-shadow:0 3px 0 var(--line)}
 .slot .ic{font-size:22px;text-align:center}
-.slot .nm{font-family:Jua;font-size:17px}
+.slot .nm{font-family:Jua;font-size:16px}
 .slot .pt{font-size:12.5px;color:#6b4a35}
 .slot .st{vertical-align:2px;font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;border:2px solid var(--line);white-space:nowrap}
 .st.lock{background:#ffe7a3}.st.open{background:#c8f2d8}.st.fail{background:#ffd2cc}
@@ -144,10 +145,12 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
 .choices button.ok{background:#c8f2d8}.choices button.no{background:#ffd2cc}
 .hint{display:block;font-size:.8em;font-weight:700;color:#b06a00;margin-top:4px}
 .ex{margin-top:14px;padding:12px 14px;border-radius:14px;border:3px dashed var(--line);background:#fff;font-size:16px}
-.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:8px}
-.opt{display:grid;gap:6px;padding:12px;text-align:left;align-content:start}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:6px}
+.ptabs{display:flex;flex-wrap:wrap;gap:5px;margin:-6px 0 6px}.ptabs button{font-size:13px;padding:4px 9px;border-radius:99px}.ptabs button[aria-pressed=true]{background:var(--yel)}
+.cdet{margin-top:8px}.cdet summary{cursor:pointer;font-weight:700;color:#1f55b8;padding:4px 0}
+.opt{display:grid;gap:4px;padding:10px;text-align:left;align-content:start}
 .opt .on2{font-family:Jua;font-size:19px}
-.opt .d{font-size:13.5px;line-height:1.45;color:#5a3c2a}
+.opt .d{font-size:12.5px;line-height:1.4;color:#5a3c2a}
 .opt .fx{font-size:13px;font-weight:700}
 .opt .fx .p{color:#1d8a50}.opt .fx .m2{color:#d23a2e}
 .opt[aria-pressed=true]{background:var(--yel)}
@@ -210,7 +213,7 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
 #wearRow{font-size:12.5px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}#wearRow .wok{color:#6b4a35}
 .wchip{font-size:12px;padding:2px 8px;border-radius:99px}.wchip.r{background:#ffd2cc}.wchip.y{background:#fff0a8}
 .wbar{height:12px;border:2px solid var(--line);border-radius:8px;overflow:hidden;background:#eee;margin:4px 0 8px}.wbar i{display:block;height:100%}
-.ttab th,.ttab td{padding:6px 10px;text-align:left}.ttab small{color:#7a5a45}
+.ttab{width:100%;border-collapse:collapse;font-size:16px;background:#fff;border:3px solid var(--line);border-radius:12px}.ttab th,.ttab td{padding:7px 12px;text-align:left;border-bottom:1px dashed #d9c3a0;white-space:nowrap}.ttab th{background:#fff3c4}.ttab small{color:#7a5a45;font-size:12px}
 #qbox{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:min(680px,62vw);padding:12px 16px;pointer-events:auto;display:none}
 #qbox.on{display:block}
 #qbox .qq{font-weight:900;font-size:17px;margin-bottom:8px;line-height:1.4}
@@ -2394,7 +2397,7 @@ function showTestResult() {
   G.testLog[key] = { parts: { ...G.parts }, times, total }; saveProfile();
   $('#resBox').innerHTML = `<div style="grid-column:1/-1"><h2>🛣️ 시험 주행 기록 · ${esc(CIRCUITS[T.ci].name)} 특징 코스</h2>
     ${changed.length ? `<p style="margin:4px 0">바꾼 부품: ${changed.join(' · ')}</p>` : ''}
-    <table class="rk ttab"><thead><tr><th>구간</th><th>지난번</th><th>이번</th><th>차이</th></tr></thead><tbody>${rows}</tbody></table>
+    <table class="ttab"><thead><tr><th>구간</th><th>지난번</th><th>이번</th><th>차이</th></tr></thead><tbody>${rows}</tbody></table>
     <div class="tip" style="margin-top:10px"><span class="i">🔧</span><span>${tip}</span></div>
     <div class="row" style="margin-top:14px;justify-content:flex-end;gap:10px"><button id="tAgain">🔁 같은 부품으로 다시 타기</button><button class="big" id="tGarage">🔧 정비소에서 부품 바꾸기</button></div></div>`;
   $('#tAgain').onclick = startTest; $('#tGarage').onclick = openGarage;
@@ -2418,7 +2421,7 @@ function renderGarage() {
     const P = PARTS[s], cur = optOf(s, G.parts[s]);
     const on = slotOpenN(s), all = P.opts.length;
     const st = on === all ? '<span class="st open">✅ 모두 열림</span>' : `<span class="st lock">🔓 ${on}/${all} 열림</span>`;
-    return `<button class="slot" data-s="${s}"><span class="ic">${P.ic}</span><span><span class="nm">${P.name}${G.up[s] ? ` <span class="stars">${'★'.repeat(G.up[s])}</span>` : ''}</span> ${st}<br><span class="pt">${cur.name}${WEAR_SLOTS.includes(s) && (G.wear[s] || 0) >= 30 ? ` · <b style="color:${condOf(s) <= 30 ? '#d23a2e' : '#b06a00'}">🔧${condOf(s)}%</b>` : ''}</span></span></button>`;
+    return `<button class="slot" data-s="${s}"><span class="ic">${P.ic}</span><span class="sl1"><span class="nm">${P.name}${G.up[s] ? ` <span class="stars">${'★'.repeat(G.up[s])}</span>` : ''}</span> ${st}<br><span class="pt">${cur.name}${WEAR_SLOTS.includes(s) && (G.wear[s] || 0) >= 30 ? ` · <b style="color:${condOf(s) <= 30 ? '#d23a2e' : '#b06a00'}">🔧${condOf(s)}%</b>` : ''}</span></span></button>`;
   }).join('');
   renderCirc(); renderStats(); renderMapCard(); $('#wearRow').innerHTML = wearRowHTML(); if (G.online) netGarageUI(); $('#classParts').innerHTML = G.online ? classPartsHTML() : '';
 }
@@ -2654,8 +2657,11 @@ function openPartPicker(slot) {
   G.modalKey = null;
   const P = PARTS[slot]; const sign = v => v.includes('+') ? `<span class="p">▲${v.length > 1 ? '▲' : ''}</span>` : v.includes('-') ? `<span class="m2">▼${v.length > 1 ? '▼' : ''}</span>` : '—';
   let sel = G.parts[slot];
-  openModal(`<h3>${P.ic} ${P.name} 고르기</h3>${conceptHTML(slot)}${slot === 'power' ? engineAnimHTML() : ''}<div id="setMsg"></div><p style="margin:2px 0 6px">부품에 마우스를 올리면 왼쪽 아래 성능 막대에 미리 보여요.</p>
+  openModal(`<div class="ptabs">${SLOT_ORDER.map(sl => `<button data-ps="${sl}" aria-pressed="${sl === slot}">${PARTS[sl].ic} ${PARTS[sl].name.replace(' 장치', '').replace('·보조', '')}</button>`).join('')}</div>
+    <div class="row" style="justify-content:space-between;align-items:center;margin:4px 0 2px"><h3 style="margin:0">${P.ic} ${P.name} 고르기</h3><span class="small2">누르면 바로 달려요 · 마우스를 올리면 성능 미리 보기</span></div>
     <div class="opts" id="opts">${P.opts.map(o => { const open = isOpen(slot, o.id); return `<button class="opt ${open ? '' : 'locked'}" data-id="${o.id}" aria-pressed="${o.id === sel}"><span class="on2">${open ? '' : '🔒 '}${o.name}${o.basic ? ' <small style="font-size:13px">(기본)</small>' : ''}</span><span class="d">${/</.test(o.d) ? o.d : gl(o.d)}</span><span class="fx">${o.fx.map(([n, v]) => `${n} ${sign(v)}`).join(' · ')}</span>${open ? '' : `<span class="unl">${unlockLabel(slot, o.id)}</span>`}</button>`; }).join('')}</div>
+    <div id="setMsg"></div>
+    <details class="cdet"><summary>📒 ${P.name} 개념 설명 보기${slot === 'power' ? ' · ⚙️ 4행정 엔진 움직이는 그림' : ''}</summary>${conceptHTML(slot)}${slot === 'power' ? engineAnimHTML() : ''}</details>
     <p class="small2" id="pickMsg" style="margin:8px 0 0">🔒 잠긴 부품은 ① 개념 문제 → ② 원리 퍼즐 → ③ 서킷 미션을 해내면 열려요. 한 판에 한 단계씩! · 🪙 ${G.coins}</p>
     <div class="mfoot"><button class="big" id="mclose">달기 완료</button></div>`);
   $('#garage').classList.add('on');
@@ -2672,6 +2678,7 @@ function openPartPicker(slot) {
   opts.onmouseover = e => { const b = e.target.closest('.opt'); if (!b) return; renderStats({ ...G.parts, [slot]: b.dataset.id }); };
   opts.onmouseleave = () => renderStats();
   $('#mclose').onclick = closeModal; startEngineAnim();
+  $('#mbox').querySelector('.ptabs').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.ps !== slot) openPartPicker(b.dataset.ps); };
 }
 $('#goRace').onclick = () => { saveProfile(); if (G.online) netReady(); else startRace(); };
 $('#goShop').onclick = () => openShop('color');
@@ -3125,7 +3132,7 @@ openTitle(); resize(); requestAnimationFrame(loop);
 <script>
 // 새 버전 알림: version.json 번호가 이 화면 번호와 다르면 새로고침 안내 (레이스 중에는 끝난 뒤에 보여요)
 (function () {
-  var KEY = 'index', V = '8fce80353f', shown = false;
+  var KEY = 'index', V = 'fd899257dd', shown = false;
   function busy() { var g = window.__G; return !!(g && /^(race|paused|spectate)$/.test(g.state)); }
   function check() {
     if (shown || !/^https?:/.test(location.protocol)) return;
