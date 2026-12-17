@@ -149,6 +149,7 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
 .ex{margin-top:14px;padding:12px 14px;border-radius:14px;border:3px dashed var(--line);background:#fff;font-size:16px}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:6px}
 .ptabs{display:flex;flex-wrap:wrap;gap:5px;margin:-6px 0 6px}.ptabs button{font-size:13px;padding:4px 9px;border-radius:99px}.ptabs button[aria-pressed=true]{background:var(--yel)}
+.pcard summary{cursor:pointer;list-style:none}.pcard summary small{color:#1f55b8}.pcard[open]{background:#fffdf4}.pcard div{margin-top:4px}
 .cdet{margin-top:8px}.cdet summary{cursor:pointer;font-weight:700;color:#1f55b8;padding:4px 0}
 .opt{display:grid;gap:4px;padding:10px;text-align:left;align-content:start}
 .opt .on2{font-family:Jua;font-size:19px}
@@ -777,6 +778,9 @@ const SETS = [
   { id: 'snowking', ic: '❄️', name: '눈길 왕 세트', need: p => p.tire === 'snow' && p.drive === 'awd', hint: '눈을 움켜쥐는 타이어 + 네 바퀴 모두 굴리기', fx: '눈길에서도 마른 길처럼 달려요', ex: '스노 타이어가 눈을 움켜쥐고, 네 바퀴 굴림이 힘을 네 바퀴로 나눠서 한 바퀴가 미끄러져도 나머지가 밀어 줘요. 눈 오는 산길 구조차가 쓰는 조합이에요.' },
   { id: 'future', ic: '🌟', name: '미래차 세트', need: p => p.power === 'h2' && p.brake === 'regen' && p.safety === 'lane', hint: '물만 나오는 동력 + 에너지 재활용 + 자율 주행 기술 한 조각 (부품 3개!)', fx: '부스터 시간 1.2배', ex: '수소 연료 전지, 회생 제동, 차선 유지 보조는 모두 앞으로의 자동차에 꼭 들어갈 기술이에요. 배출 가스 없이 스스로 안전하게 달리는 차에 한 걸음 가까워졌어요!' },
 ];
+// ⚖️ 부품 무게(kg): 무거우면 덜 밀리지만 가속이 느려요 (F = ma)
+const PART_KG = { gas: 30, diesel: 90, hybrid: 80, elec: 120, h2: 90, coil: 5, damper: 10, offroad: 8, slick: -4, rwd: 10, awd: 45, airbag: 4, abs: 3, lane: 2 };
+const massOf = p => { p = { ...DEF_PARTS, ...p }; return 300 + SLOT_ORDER.reduce((m, sl) => m + (PART_KG[p[sl]] || 0), 0); };
 const activeSets = p => { p = { ...DEF_PARTS, ...p }; return SETS.filter(x => x.need(p)); };
 // ⚠️ 엇박자 조합: 벌칙은 없지만 장점이 사라져요
 const MISMATCH = [
@@ -842,6 +846,7 @@ function calcStats(p0, up = {}, wear = null) {
   if (p.drive === 'rwd') { g.wet *= 0.88; g.snow *= 0.86; s.driftMul = 1.4; s.stab = 0.85; }
   if (p.drive === 'fwd') s.stab = 1.15;
   s.grip = g;
+  s.mass = massOf(p); s.accel *= clamp(1 - (s.mass - 330) / 900, 0.84, 1.04);
   s.abs = p.safety === 'abs'; s.airbag = p.safety === 'airbag'; s.lane = p.safety === 'lane';
   const u = k => (up && up[k]) || 0;
   s.accel += 0.8 * u('power'); s.top += 0.6 * u('power');
@@ -1483,7 +1488,7 @@ function startRace() {
     k.x = p.x + n.x * lanes[g % 4]; k.z = p.z + n.z * lanes[g % 4]; k.h = Math.atan2(T.x, T.z); k.idx = i; k.c = 0; k.half = true;
     R.karts.push(k); if (!b) R.me = k;
   });
-  R.stat = { dirtT: 0, dirtV: 0, hillT: 0, hillV: 0, walls: 0, grassT: 0, qOk: 0, qAll: 0, items: 0, stuns: 0, wrong: [], hits: 0, coinQ: 0, coinPick: 0, bestStreak: 0, snowT: 0, snowV: 0, wetT: 0, wetV: 0, maxV: 0, mini: 0, scUse: 0, bestLap: 0 }; R.lapT0 = null;
+  R.stat = { dirtT: 0, dirtV: 0, hillT: 0, hillV: 0, walls: 0, grassT: 0, qOk: 0, qAll: 0, items: 0, stuns: 0, wrong: [], hits: 0, coinQ: 0, coinPick: 0, bestStreak: 0, snowT: 0, snowV: 0, wetT: 0, wetV: 0, maxV: 0, mini: 0, scUse: 0, bestLap: 0 }; R.lapT0 = null; R.bumpMsgT = R.slipMsgT = R.cfMsgT = 0; R.stuckT = 0;
   R.streak = 0; placeTrackCoins(); R.wr = { brk: 0, drift: 0, boost: 0, dist: 0 };
   R.q = newRaceQ();
   R.camPos = null;
@@ -1548,6 +1553,9 @@ function physics(k, dt, input) {
   else top *= 1 - 0.9 * sl;
   if (surf === 'charge' && absLat <= TRACK.W && ['elec', 'h2', 'hybrid'].includes(k.parts && k.parts.power)) { const add = k.parts.power === 'hybrid' ? 0.12 : 0.25; if (k.boostT < add) k.boostT = add; if (k === R.me && !k.chargeMsg) { k.chargeMsg = 1; toast('⚡ 충전 구역! 모터가 힘을 내요', '#c8f2ff'); } }
   if (k.boostT > 0) { top += 11; acc += 22; k.boostT -= dt; }
+  if (k.slipOn && k.slipT > 0.6) { top += 2.4; acc += 4; }
+  // ⛰️ 내리막: 회생 제동이 위치 에너지를 전기로 (부스터 충전)
+  if (s.regen && sl < -0.015 && k.v > 8 && R.started) { k.driftG += dt * Math.min(0.5, -sl * 10) * s.regenMul; if (k === R.me && !k.hillMsg) { k.hillMsg = 1; toast('⛰️ 내리막! 회생 제동이 위치 에너지를 전기로 바꿔 부스터를 채워요', '#c8f2d8'); } }
   if (k.stunT > 0 || !R.started) { input = { thr: 0, brk: 0, str: 0, drift: false }; if (k.stunT > 0) { k.v *= Math.pow(0.02, dt); k.stunT -= dt; } }
   if (k.spinT > 0) { k.spinT -= dt; input = { thr: 0, brk: 0, str: 0, drift: false }; k.v *= Math.pow(0.15, dt); }
   // 가감속
@@ -1582,6 +1590,12 @@ function physics(k, dt, input) {
   k.mh += wrapA(k.h - k.mh) * Math.min(1, dt * (k.drifting ? 2.6 : 14 * clamp(gr * gr, 0.13, 1.15) * s.stab));
   k.x += Math.sin(k.mh) * k.v * dt; k.z += Math.cos(k.mh) * k.v * dt;
   if (k === R.me && R.started && !k.finished) R.wr.dist += Math.abs(k.v) * dt;
+  // 🌀 원심력: 커브를 너무 빨리 돌면 바깥으로 밀려요
+  { const Kc = TRACK.K[k.idx] || 0; if (!k.drifting && !(k.air > 0) && !onSC0 && Kc > 0.12 && k.v > 12) {
+    const tg = clamp(0.5 + 0.5 * gr, 0.45, 1.05) * (0.8 + 0.2 * s.steer / 1.9), lim = s.top * clamp(1.08 - Kc * 0.85 / tg, 0.42, 1.05), over = k.v - lim * 1.06;
+    if (over > 0) { const T0 = TRACK.T[k.idx], T1 = TRACK.T[(k.idx + 22) % TRACK.N], sIn = Math.sign(T1.x * T0.z - T1.z * T0.x) || 1, nr = TRACK.NR[k.idx], push = Math.min(over, 10) * 0.42 * dt;
+      k.x -= nr.x * sIn * push; k.z -= nr.z * sIn * push;
+      if (k === R.me && over > 2.5 && (R.cfMsgT || 0) <= R.t) { R.cfMsgT = R.t + 9; toast('🌀 원심력! 너무 빨라서 커브 바깥으로 밀려요 · 미리 속도를 줄이거나 드리프트!', '#ffe3c0'); } } } }
   // 트랙 정보 갱신 (지름길 위에서는 진행 위치를 샛길 비율로 계산)
   const prevIdx = k.idx, sca = scAt(k.x, k.z); k.onSC = sca;
   k.idx = sca ? Math.round(lerp(sca.sc.a, sca.sc.b, sca.t)) : nearestIdx(k.x, k.z, k.idx);
@@ -1651,7 +1665,9 @@ function physics(k, dt, input) {
 function flipSprites(cam) {
   for (const k of R.karts) {
     const dx = k.mesh.position.x - cam.position.x, dz = k.mesh.position.z - cam.position.z;
-    if (k.mesh.userData.tag) k.mesh.userData.tag.visible = dx * dx + dz * dz > 120;
+    const d2 = dx * dx + dz * dz;
+    if (k.isRemote) { const vis = d2 < 150 * 150; if (k.mesh.visible !== vis) k.mesh.visible = vis; if (!vis) continue; }
+    if (k.mesh.userData.tag) k.mesh.userData.tag.visible = d2 > 120;
     const f = k.mesh.userData.flip; if (!f) continue;
     const back = Math.sin(k.mesh.rotation.y) * dx + Math.cos(k.mesh.rotation.y) * dz > 0;
     const want = back ? 'b' : 'f'; if (f.cur === want) continue; f.cur = want;
@@ -2000,9 +2016,33 @@ function updateRace(dt) {
   }
   // 카트끼리 충돌
   for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
-    const a = R.karts[i], b = R.karts[j], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz);
-    if (d < 2.3 && d > 0.001) { const push = (2.3 - d) / 2, ux = dx / d, uz = dz / d; a.x -= ux * push; a.z -= uz * push; b.x += ux * push; b.z += uz * push; a.v *= 0.985; b.v *= 0.985; }
+    const a = R.karts[i], b = R.karts[j]; if (!R.started || (a.isRemote && b.isRemote)) continue;
+    const dx = b.x - a.x, dz = b.z - a.z; if (Math.abs(dx) > 2.4 || Math.abs(dz) > 2.4) continue;
+    const d = Math.hypot(dx, dz), o = a === me ? b : b === me ? a : null;
+    if (o && o.ghostT > 0) continue;
+    if (d < 2.3 && d > 0.001) {
+      // 오래 겹쳐 있으면 잠깐 통과 (끼임 방지)
+      if (o) { o.olT = (o.olT || 0) + dt; if (o.olT > 0.6) { o.ghostT = 2.5; o.olT = 0; continue; } }
+      const ma = a.stats.mass || 330, mb = b.stats.mass || 330, ov = 2.3 - d, ux = dx / d, uz = dz / d;
+      const ra = a.isRemote ? 0 : b.isRemote ? 1 : mb / (ma + mb), rb = b.isRemote ? 0 : a.isRemote ? 1 : ma / (ma + mb);
+      a.x -= ux * ov * ra; a.z -= uz * ov * ra; b.x += ux * ov * rb; b.z += uz * ov * rb;
+      if (Math.abs(a.v - b.v) > 2.5 && (a.bumpCD || 0) <= 0 && (b.bumpCD || 0) <= 0) {
+        a.bumpCD = b.bumpCD = 0.5;
+        if (!a.isRemote) a.v *= 1 - 0.12 * (b.isRemote ? mb / (ma + mb) * 2 : rb === 0 ? 0 : mb / (ma + mb)); if (!b.isRemote) b.v *= 1 - 0.12 * (a.isRemote ? ma / (ma + mb) * 2 : ma / (ma + mb));
+        if (o) { sfx.hit(); const mm = me.stats.mass || 330, om = o.stats.mass || 330;
+          if ((R.bumpMsgT || 0) <= R.t) { R.bumpMsgT = R.t + 6; toast(om > mm + 15 ? `⚖️ 쿵! 더 무거운 카트(${om}kg)에 밀렸어요 · 질량이 클수록 관성이 커서 덜 밀려요` : mm > om + 15 ? `⚖️ 쿵! 내 카트(${mm}kg)가 더 무거워서 덜 밀렸어요` : '⚖️ 쿵! 무게가 비슷해서 똑같이 밀렸어요', '#e8f4ff'); } }
+      }
+    } else if (o) o.olT = 0;
   }
+  for (const k of R.karts) { if (k.bumpCD > 0) k.bumpCD -= dt; if (k.ghostT > 0) k.ghostT -= dt; }
+  // 🛟 끼여서 못 움직이면 자동으로 꺼내 주기
+  if (R.started && !me.finished && !(me.stunT > 0) && !(me.spinT > 0) && !(me.air > 0) && (keys.ArrowUp || keys.KeyW) && Math.abs(me.v) < 2) { R.stuckT = (R.stuckT || 0) + dt; if (R.stuckT > 2.5) { R.stuckT = 0; me.idx = (me.idx + 6) % TRACK.N; resetToTrack(me); me.ghostAll = 2; toast('🛟 끼어서 꺼내 줬어요! (R 키를 눌러도 길 위로 돌아와요)', '#c8f2d8'); } } else R.stuckT = 0;
+  // 🌬️ 슬립스트림: 앞차 바로 뒤에서는 공기 저항이 줄어요
+  me.slipOn = false;
+  if (R.started && !me.finished && me.v > 15) { const fx0 = Math.sin(me.h), fz0 = Math.cos(me.h);
+    for (const k of R.karts) { if (k === me) continue; const rx = k.x - me.x, rz = k.z - me.z, al = rx * fx0 + rz * fz0, la = Math.abs(rx * fz0 - rz * fx0); if (al > 3 && al < 15 && la < 2.4 && k.v > 10) { me.slipOn = true; break; } }
+    me.slipT = me.slipOn ? (me.slipT || 0) + dt : 0;
+    if (me.slipT > 0.6 && (R.slipMsgT || 0) <= R.t) { R.slipMsgT = R.t + 12; toast('🌬️ 슬립스트림! 앞차가 공기를 막아 줘서 공기 저항이 줄었어요', '#e8f4ff'); } }
   // 기름
   for (let i = R.oils.length - 1; i >= 0; i--) {
     const o = R.oils[i]; o.t += dt; o.mesh.rotation.z += dt;
@@ -2028,7 +2068,7 @@ function updateRace(dt) {
     const bad = R.started && !me.finished && !me.onSC && !(me.stunT > 0) && Math.abs(me.v) > 3 && dot < -0.35;
     R.wrongT = bad ? Math.min(1.1, (R.wrongT || 0) + dt) : Math.max(0, (R.wrongT || 0) - dt * 3);
     const on = R.wrongT > 0.8; if (on !== !!R.wrongOn) { R.wrongOn = on; $('#wrongWay').style.display = on ? 'block' : 'none'; if (on) sfx.no(); } }
-  if (!R.test) { updateRaceQ(dt); updateTrackCoins(dt); if (G.online) netTick(dt); } else testTick(me);
+  if (!R.test) { updateRaceQ(dt); updateTrackCoins(dt); if (G.online) netTick(dt); } else testTick(me, dt);
   // HUD
   hudSet('rank', `${me.rank}<small>/${n}</small>`);
   if ((R.lbT = (R.lbT || 0) - dt) <= 0) { R.lbT = 0.3; renderLB(ranked, me); }
@@ -2215,6 +2255,20 @@ function checkNewSets() {
 function setFoundHTML(x) { return `<div class="setFound"><b>✨ 새 조합 발견! ${x.ic} ${esc(x.name)}</b><div>효과: ${esc(x.fx)}</div><div class="small2">💡 ${gl(x.ex)}</div></div>`; }
 // ---------- 📒 조합 도감·경고등 도감 ----------
 const CAR_TYPES = [['🚗', '기본 승용차형'], ['🔌', '전기 승용차형'], ['🚕', '하이브리드 택시형'], ['🚐', '디젤 승합차형'], ['💧', '수소 승용차형'], ['🚌', '수소 버스형'], ['🚛', '덤프트럭형'], ['🏎️', '스포츠카형'], ['🚙', '오프로드 SUV형'], ['🏔️', '눈길 구조차형']];
+const PHYS = [
+  { ic: '⚖️', t: '질량과 관성', p: '무거운 물체일수록 움직이던 상태를 그대로 이어 가려는 성질(관성)이 커요. 그래서 무거운 물체는 밀어도 잘 안 밀리고, 출발시키기도 어려워요. 힘 = 질량 × 가속도 (F = ma)', g: '부품마다 무게가 있어요. 디젤 엔진·전기차 배터리·네 바퀴 굴림은 무거워요. 무거운 카트는 부딪혀도 덜 밀리지만 가속이 조금 느려요.', r: '전기차는 큰 배터리 때문에 같은 크기의 엔진 차보다 수백 kg 더 무거워요. 그래서 가벼운 소재로 차체를 만들려고 노력해요.' },
+  { ic: '🌬️', t: '공기 저항과 슬립스트림', p: '달리는 물체는 공기를 밀어내야 해서 공기 저항을 받아요. 공기 저항은 속도가 빠를수록 훨씬 커져요(속도의 제곱에 비례).', g: '앞차 바로 뒤를 따라가면 앞차가 공기를 먼저 밀어 줘서 공기 저항이 줄고 속도가 붙어요(슬립스트림).', r: '자동차 경주와 사이클 경기에서 앞사람 뒤에 바짝 붙어 달리는 것도, 화물 트럭이 줄지어 달리면 연료를 아끼는 것도 같은 원리예요. 그래서 자동차는 매끈한 유선형으로 만들어요.' },
+  { ic: '🌀', t: '원심력과 구심력', p: '커브를 돌 때 차는 원래 가던 방향으로 계속 가려고 해요(관성). 그래서 바깥으로 밀려나는 것처럼 느껴져요(원심력). 타이어의 마찰력이 안쪽으로 당겨 주는 힘(구심력)이 되어 커브를 돌아요.', g: '커브를 너무 빨리 돌면 바깥으로 밀려나요. 속도가 2배면 필요한 구심력은 4배! 미끄러운 길에서는 마찰력이 작아서 더 잘 밀려요.', r: '도로의 급커브 앞에 속도 제한 표지판이 있고, 커브 길 바깥쪽을 조금 높게(경사지게) 만들어 차가 덜 밀리게 해요.' },
+  { ic: '🛑', t: '운동 에너지와 제동 거리', p: '움직이는 물체가 가진 에너지(운동 에너지)는 속도의 제곱에 비례해요. 브레이크는 이 에너지를 마찰로 열로 바꿔 멈춰요.', g: '시험 주행장에서 급정거하면 제동 거리를 재 줘요. 속도가 2배면 제동 거리는 약 4배가 돼요. 젖은 길·눈길에서는 마찰력이 작아 더 길어져요.', r: '그래서 빗길·눈길에서는 속도를 줄이고 앞차와의 거리를 더 넓혀야 해요. ABS는 바퀴가 잠기지 않게 해서 멈추는 동안에도 방향을 바꿀 수 있게 해요.' },
+  { ic: '⛰️', t: '위치 에너지와 회생 제동', p: '높은 곳에 있는 물체는 위치 에너지를 가져요. 내리막을 내려가면 위치 에너지가 운동 에너지로 바뀌어 빨라져요.', g: '충전 브레이크(회생 제동) 차는 내리막에서 남는 에너지를 전기로 바꿔 부스터를 채워요.', r: '전기차·하이브리드차는 내리막과 감속 때 모터를 발전기로 써서 배터리를 충전해요. 버려지던 에너지를 되살리는 기술이에요.' },
+  { ic: '🛞', t: '마찰력과 접지력', p: '두 물체가 닿아 비빌 때 움직임을 방해하는 힘이 마찰력이에요. 자동차는 타이어와 땅 사이의 마찰력(접지력) 덕분에 달리고, 꺾고, 멈출 수 있어요.', g: '타이어와 노면에 따라 접지력이 달라요. 레이싱 타이어는 마른 길에서 최고지만 눈길에서는 쭉 미끄러져요.', r: '겨울에 스노 타이어나 체인을 쓰고, 타이어 홈이 1.6mm보다 얕아지면 바꿔야 하는 까닭이에요.' },
+  { ic: '🦘', t: '포물선 운동 (점프)', p: '비스듬히 던진 물체는 앞으로 가면서 중력 때문에 아래로 휘어져 떨어져요(포물선 운동). 빠를수록 더 멀리 날아가요.', g: '점프대를 빠르게 지날수록 더 높고 멀리 날아요. 착지 충격은 현가 장치가 받아 줘요.', r: '착지 때의 큰 충격을 스프링과 쇼크 업소버가 흡수해서 차체와 사람을 보호해요.' },
+  { ic: '↔️', t: '작용과 반작용', p: '한 물체가 다른 물체에 힘을 주면, 다른 물체도 똑같은 크기의 힘을 반대 방향으로 돌려줘요.', g: '카트끼리 부딪히면 두 카트 모두 힘을 받아요. 같은 힘을 받아도 가벼운 카트가 더 많이 밀려나요.', r: '로켓은 가스를 뒤로 세게 내뿜는 힘의 반작용으로 앞으로 나아가요. 바퀴가 땅을 뒤로 밀면 땅이 차를 앞으로 밀어 줘요.' },
+];
+function physBookHTML() {
+  return `<p class="small2" style="margin:0">게임 속 움직임에는 진짜 물리 법칙이 숨어 있어요. 궁금한 것부터 읽어 봐요!</p>
+    <div class="scards" style="grid-template-columns:1fr 1fr;align-items:start">${PHYS.map(x => `<details class="scard pcard"><summary><b>${x.ic} ${x.t}</b> <small>더 보기 ▾</small></summary><div>💡 ${x.p}</div><div class="sex">🎮 게임에서는: ${x.g}</div><div class="sex">🚗 진짜 자동차에서는: ${x.r}</div></details>`).join('')}</div>`;
+}
 function setsBookHTML() {
   const ct = carType(G.parts);
   return `<p class="small2" style="margin:0">부품을 함께 달면 서로 힘을 합치는 조합이 있어요. 정비소에서 달아 보면 발견돼요! (${Object.keys(G.sets).length}/${SETS.length})</p>
@@ -2375,19 +2429,22 @@ function startTest() {
   const ch = CHARS[G.charIdx], i0 = (N - 6) % N, p = TRACK.P[i0], Tn = TRACK.T[i0];
   const k = newKart({ name: G.nick || '나', img: ch.img, color: lookVal(G.look.color) || ch.color, look: G.look, isBot: false, parts: { ...G.parts }, up: G.up, stats: calcStats(G.parts, G.up, G.wear) });
   k.x = p.x; k.z = p.z; k.h = Math.atan2(Tn.x, Tn.z); k.idx = i0; k.c = 0; k.half = true; R.karts.push(k); R.me = k;
-  R.stat = { dirtT: 0, dirtV: 0, hillT: 0, hillV: 0, walls: 0, grassT: 0, qOk: 0, qAll: 0, items: 0, stuns: 0, wrong: [], hits: 0, coinQ: 0, coinPick: 0, bestStreak: 0, snowT: 0, snowV: 0, wetT: 0, wetV: 0, maxV: 0, mini: 0, scUse: 0, bestLap: 0 }; R.lapT0 = null;
+  R.stat = { dirtT: 0, dirtV: 0, hillT: 0, hillV: 0, walls: 0, grassT: 0, qOk: 0, qAll: 0, items: 0, stuns: 0, wrong: [], hits: 0, coinQ: 0, coinPick: 0, bestStreak: 0, snowT: 0, snowV: 0, wetT: 0, wetV: 0, maxV: 0, mini: 0, scUse: 0, bestLap: 0 }; R.lapT0 = null; R.bumpMsgT = R.slipMsgT = R.cfMsgT = 0; R.stuckT = 0;
   R.wr = { brk: 0, drift: 0, boost: 0, dist: 0 }; R.streak = 0; R.q = { phase: 'off' }; R.camPos = null;
   if (TCOINS.im) TCOINS.im.visible = false;
   renderItems(); $('#partsHud').textContent = (c => c.ic + ' ' + c.n)(carType(G.parts));
   setState('race'); renderLights(); hudStyle('#qlock', 'display', 'none'); $('#testBar').style.display = 'flex';
   R.countdown = 2.99; $('#center').textContent = '3'; sfx.tick();
-  toast(`🛣️ 시험 주행: ${secs.map(x => x.n).join(' → ')} 구간 기록을 재요 (한 바퀴)`, '#e8f4ff');
+  toast(`🛣️ 시험 주행: ${secs.map(x => x.n).join(' → ')} 구간 기록을 재요 · 🛑 빨리 달리다 ↓를 꾹 누르면 제동 거리도 재요`, '#e8f4ff');
 }
-function testTick(me) {
+function testTick(me, dt) {
   const T = R.test; if (!R.started || me.finished) return;
+  const brk = keys.ArrowDown || keys.KeyS;
+  if (brk && !T.bk && me.v > 15) T.bk = { v0: me.v, d: 0 };
+  if (T.bk) { if (!brk) T.bk = null; else { T.bk.d += Math.max(0, me.v) * dt; if (me.v < 1.2) { const r = { km: Math.round(T.bk.v0 * 4), m: +(T.bk.d * 1.1).toFixed(1) }; if (!T.brake || r.km > T.brake.km) T.brake = r; T.bk = null; center(`🛑 ${r.km}km/h에서 ${r.m}m 만에 멈췄어요!`, 1600); } } }
   if (T.t0 == null && me.c >= 1) T.t0 = R.t;
   if (me.c >= 1) { const fr = me.idx / TRACK.N; T.secs.forEach((x, j) => { if (T.inn[j] == null && fr >= x.a && fr < x.b) T.inn[j] = R.t; if (T.inn[j] != null && T.out[j] == null && fr >= x.b && fr < x.b + 0.15) T.out[j] = R.t; }); }
-  if ((R.tbT = (R.tbT || 0) - 1) <= 0) { R.tbT = 6; hudSet('testInfo', T.secs.map((x, j) => `${x.n} <b>${T.out[j] != null ? (T.out[j] - T.inn[j]).toFixed(1) + '초' : T.inn[j] != null ? '⏱…' : '-'}</b>`).join(' · ')); }
+  if ((R.tbT = (R.tbT || 0) - 1) <= 0) { R.tbT = 6; hudSet('testInfo', T.secs.map((x, j) => `${x.n} <b>${T.out[j] != null ? (T.out[j] - T.inn[j]).toFixed(1) + '초' : T.inn[j] != null ? '⏱…' : '-'}</b>`).join(' · ') + ` · 🛑 <b>${T.brake ? T.brake.m + 'm' : '↓로 급정거!'}</b>`); }
 }
 function showTestResult() {
   const T = R.test, me = R.me, times = T.secs.map((x, j) => T.inn[j] != null && T.out[j] != null ? T.out[j] - T.inn[j] : null), total = me.finishT - (T.t0 || 0);
@@ -2400,11 +2457,15 @@ function showTestResult() {
   if (prev && changed.length) { let bj = -1, bd = 0; times.forEach((t, j) => { if (t != null && prev.times[j] != null && prev.times[j] - t > bd) { bd = prev.times[j] - t; bj = j; } }); if (bj >= 0) tip = `🦔 사장님: "${T.secs[bj].n} 구간이 ${bd.toFixed(1)}초나 빨라졌네! 이 구간에는 <b>${TEST_HINT[T.secs[bj].k]}</b>이(가) 중요해."`; else tip = '🦔 사장님: "이번 부품은 이 코스에서 큰 차이가 없었어. 다른 장치를 바꿔 볼까?"'; }
   else if (!prev) tip = '🦔 사장님: "첫 기록이야! 이제 부품을 바꾸고 다시 타 보면 어느 구간이 빨라지는지 비교할 수 있어."';
   else tip = '🦔 사장님: "부품을 바꾸지 않고 다시 탔구나. 운전 실력만큼의 차이야! 부품을 바꿔서 비교해 봐."';
-  G.testLog[key] = { parts: { ...G.parts }, times, total }; saveProfile();
+  const st = calcStats(G.parts, G.up, G.wear), bd = c => { const v = 25, a = st.brake * (st.abs ? Math.max(st.grip[c], 0.88) : Math.min(1.05, st.grip[c])); return (v * v / (2 * a) * 1.1).toFixed(1); };
+  const pb = prev && prev.brake, br = T.brake;
+  const brakeHTML = `<div class="tip" style="margin-top:10px"><span class="i">🛑</span><span><b>제동 거리</b> ${br ? `이번에 <b>${br.km}km/h에서 ${br.m}m</b> 만에 멈췄어요 → 100km/h였다면 약 <b>${(br.m * (100 / br.km) ** 2).toFixed(1)}m</b> (속도가 2배면 제동 거리는 4배!)` : '이번에는 급정거를 안 했어요. 빨리 달리다 ↓를 꾹 눌러 보세요.'}${pb ? ` · 지난번 ${pb.km}km/h에서 ${pb.m}m` : ''}
+    <br>내 카트로 100km/h에서 멈추면 → ☀️ 마른 길 <b>${bd('dry')}m</b> · 💧 젖은 길 <b>${bd('wet')}m</b> · ❄️ 눈길 <b>${bd('snow')}m</b> <small>(브레이크·타이어·ABS가 바꿔요)</small></span></div>`;
+  G.testLog[key] = { parts: { ...G.parts }, times, total, brake: br || null }; saveProfile();
   $('#resBox').innerHTML = `<div style="grid-column:1/-1"><h2>🛣️ 시험 주행 기록 · ${esc(CIRCUITS[T.ci].name)} 특징 코스</h2>
     ${changed.length ? `<p style="margin:4px 0">바꾼 부품: ${changed.join(' · ')}</p>` : ''}
     <table class="ttab"><thead><tr><th>구간</th><th>지난번</th><th>이번</th><th>차이</th></tr></thead><tbody>${rows}</tbody></table>
-    <div class="tip" style="margin-top:10px"><span class="i">🔧</span><span>${tip}</span></div>
+    <div class="tip" style="margin-top:10px"><span class="i">🔧</span><span>${tip}</span></div>${brakeHTML}
     <div class="row" style="margin-top:14px;justify-content:flex-end;gap:10px"><button id="tAgain">🔁 같은 부품으로 다시 타기</button><button class="big" id="tGarage">🔧 정비소에서 부품 바꾸기</button></div></div>`;
   $('#tAgain').onclick = startTest; $('#tGarage').onclick = openGarage;
   setState('result');
@@ -2445,7 +2506,7 @@ function renderStats(preview) {
   const cur = calcStats(G.parts, G.up, G.wear), pv = preview ? calcStats(preview.parts || preview, preview.up || G.up, G.wear) : null;
   const pp = preview ? (preview.parts || preview) : G.parts, ct = carType(pp), ss = activeSets(pp);
   if (typeof renderMapCard === 'function' && $('#mapCard')) renderMapCard(preview ? pp : null);
-  $('#stats').innerHTML = `<div class="shead"><span class="ct">${ct.ic} ${esc(ct.n)}</span>${ss.map(x => `<span class="sc" title="${esc(x.fx)}">${x.ic} ${esc(x.name)}</span>`).join('')}<button class="stBtn" data-study="sets" style="font-size:12px;padding:2px 8px;margin-left:auto">✨ 조합 도감 ${Object.keys(G.sets || {}).length}/${SETS.length}</button></div>` + STAT_VIEW.map(([n, f]) => {
+  $('#stats').innerHTML = `<div class="shead"><span class="ct">${ct.ic} ${esc(ct.n)}</span><span class="sc" title="무거우면 덜 밀리지만 가속이 느려요 (F = ma)" style="background:#eef6ff">⚖️ ${Math.round((pv || cur).mass)}kg</span>${ss.map(x => `<span class="sc" title="${esc(x.fx)}">${x.ic} ${esc(x.name)}</span>`).join('')}<button class="stBtn" data-study="sets" style="font-size:12px;padding:2px 8px;margin-left:auto">✨ 조합 도감 ${Object.keys(G.sets || {}).length}/${SETS.length}</button></div>` + STAT_VIEW.map(([n, f]) => {
     const a = clamp(f(cur), 0.04, 1); let b = pv ? clamp(f(pv), 0.04, 1) : a;
     const cls = pv && b > a + 0.005 ? 'up' : pv && b < a - 0.005 ? 'dn' : '';
     return `<span>${n}</span><div class="bar"><i class="${cls}" style="width:${(pv ? b : a) * 100}%"></i></div><span>${Math.round((pv ? b : a) * 10)}</span>`;
@@ -2489,7 +2550,7 @@ function openStudy(tab) {
 }
 function closeStudy() { $('#study').classList.remove('on'); }
 function renderStudy() {
-  const tabs = [['book', '📒 개념 도감'], ['sets', '✨ 조합 도감'], ['lights', '🚨 경고등'], ['quiz', '✏️ 연습 퀴즈'], ['dict', '📖 용어 사전']];
+  const tabs = [['book', '📒 개념 도감'], ['phys', '🧲 물리 더 알아보기'], ['sets', '✨ 조합 도감'], ['lights', '🚨 경고등'], ['quiz', '✏️ 연습 퀴즈'], ['dict', '📖 용어 사전']];
   let body = '';
   if (STUDY.tab === 'book') {
     const sl = STUDY.slot, C = CONCEPT[sl], P = PARTS[sl];
@@ -2497,6 +2558,7 @@ function renderStudy() {
       <div class="sbook"><div class="concept"><b class="ct">📒 ${P.name}${josa(P.name, '이란', '란')}?</b><div>${C.one}</div><div>🤸 ${C.like}</div><div>🔧 이런 부품이 있어요: ${C.ex}</div><div>💬 ${C.more}</div></div>${sl === 'power' ? engineAnimHTML() : ''}
       <div class="scards">${P.opts.map(o => { const U = UNLOCK[sl + '.' + o.id];
         return `<div class="scard"><b>${o.name}${o.basic ? ' <small>(기본)</small>' : ''}</b><div>${/</.test(o.d) ? o.d : gl(o.d)}</div><div class="sfx">${o.fx.map(([n, v]) => `${n} ${v.includes('+') ? '▲'.repeat(v.length) : v.includes('-') ? '▼'.repeat(v.length) : '—'}`).join(' · ')}</div>${U ? `<div class="sex">💡 ${gl(U.p.ex)}</div>` : ''}</div>`; }).join('')}</div></div>`;
+  } else if (STUDY.tab === 'phys') { body = physBookHTML();
   } else if (STUDY.tab === 'sets') { body = setsBookHTML();
   } else if (STUDY.tab === 'lights') { body = lightsBookHTML();
   } else if (STUDY.tab === 'quiz') {
@@ -2920,7 +2982,8 @@ function netJoin(code) {
     if (NET.players[NET.uid]) NET.joinedOK = true;
     syncRemotes(); netGarageUI(); if (G.state === 'garage') $('#classParts').innerHTML = classPartsBtn();
   });
-  on(room.child('pos'), 'value', s => onPos(s.val() || {}));
+  on(room.child('pos'), 'child_added', s => onPosOne(s.key, s.val()));
+  on(room.child('pos'), 'child_changed', s => onPosOne(s.key, s.val()));
   on(room.child('fx'), 'child_added', s => onFx(s.key, s.val()));
   on(room.child('fx'), 'child_changed', s => onFx(s.key, s.val()));
   on(room.child('finish'), 'value', s => { NET.finishes = s.val() || {}; applyFinishes(); });
@@ -3013,7 +3076,7 @@ function startRaceOnline() {
   const ch = CHARS[G.charIdx];
   const me = newKart({ name: G.nick, uid: NET.uid, img: ch.img, color: lookVal(G.look.color) || ch.color, look: G.look, isBot: false, parts: { ...G.parts }, up: G.up, stats: calcStats(G.parts, G.up, G.wear) });
   R.karts.push(me); R.me = me; placeKart(me, gridSlotOf(NET.uid));
-  R.stat = { dirtT: 0, dirtV: 0, hillT: 0, hillV: 0, walls: 0, grassT: 0, qOk: 0, qAll: 0, items: 0, stuns: 0, wrong: [], hits: 0, coinQ: 0, coinPick: 0, bestStreak: 0, snowT: 0, snowV: 0, wetT: 0, wetV: 0, maxV: 0, mini: 0, scUse: 0, bestLap: 0 }; R.lapT0 = null;
+  R.stat = { dirtT: 0, dirtV: 0, hillT: 0, hillV: 0, walls: 0, grassT: 0, qOk: 0, qAll: 0, items: 0, stuns: 0, wrong: [], hits: 0, coinQ: 0, coinPick: 0, bestStreak: 0, snowT: 0, snowV: 0, wetT: 0, wetV: 0, maxV: 0, mini: 0, scUse: 0, bestLap: 0 }; R.lapT0 = null; R.bumpMsgT = R.slipMsgT = R.cfMsgT = 0; R.stuckT = 0;
   R.streak = 0; placeTrackCoins(); R.wr = { brk: 0, drift: 0, boost: 0, dist: 0 }; R.q = newRaceQ(); R.camPos = null; NET.sendT = 0;
   syncRemotes();
   renderItems(); $('#partsHud').textContent = (c => c.ic + ' ' + c.n)(carType(G.parts)) + ' · ' + SLOT_ORDER.filter(s => !optOf(s, G.parts[s]).basic).map(s => optOf(s, G.parts[s]).name).join(' · ');
@@ -3029,12 +3092,18 @@ function syncRemotes() {
   for (const [uid, p] of Object.entries(NET.players)) {
     if (uid === NET.uid || p.ready !== rid || R.remote[uid]) continue;
     const ch = CHARS[p.char] || CHARS[0], look = p.look || {};
-    const k = { isRemote: true, uid, parts: p.parts || null, name: p.nick || '친구', img: ch.img, x: 0, z: 0, y: 0, h: 0, v: 0, idx: 0, c: 0, prog: -1e9, finished: false, finishT: 0, snaps: [], spinT: 0, shieldT: 0, items: [], stats: calcStats(DEF_PARTS) };
+    const k = { isRemote: true, uid, parts: p.parts || null, name: p.nick || '친구', img: ch.img, x: 0, z: 0, y: 0, h: 0, v: 0, idx: 0, c: 0, prog: -1e9, finished: false, finishT: 0, snaps: [], spinT: 0, shieldT: 0, items: [], stats: calcStats(p.parts || DEF_PARTS) };
     k.mesh = bakeKart(makeKart(lookVal(look.color) || ch.color, ch.img, k.name, look, true)); race.scene.add(k.mesh);
     placeKart(k, gridSlotOf(uid)); k.mesh.position.set(k.x, 0, k.z); k.mesh.rotation.y = k.h;
     R.remote[uid] = k; R.karts.push(k);
   }
   applyFinishes();
+}
+function onPosOne(uid, a) {
+  if (!R.online || !R.remote) return;
+  const k = R.remote[uid]; if (!k || !Array.isArray(a)) return;
+  const last = k.snaps[k.snaps.length - 1]; if (last && last.a[7] === a[7]) return;
+  k.snaps.push({ t: performance.now(), a }); if (k.snaps.length > 8) k.snaps.shift();
 }
 function onPos(all) {
   if (!R.online || !R.remote) return;
@@ -3145,7 +3214,7 @@ openTitle(); resize(); requestAnimationFrame(loop);
 <script>
 // 새 버전 알림: version.json 번호가 이 화면 번호와 다르면 새로고침 안내 (레이스 중에는 끝난 뒤에 보여요)
 (function () {
-  var KEY = 'index', V = '6b55eb1973', shown = false;
+  var KEY = 'index', V = 'd3d18db4f6', shown = false;
   function busy() { var g = window.__G; return !!(g && /^(race|paused|spectate)$/.test(g.state)); }
   function check() {
     if (shown || !/^https?:/.test(location.protocol)) return;
