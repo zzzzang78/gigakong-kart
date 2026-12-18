@@ -2270,7 +2270,7 @@ function checkChallenges(S, me, ci) {
   });
   return out;
 }
-// ---------- 🏫 반 대항 리그 (맵별 반 최고 한 바퀴, 선생님이 연 반 레이스 기록만) ----------
+// ---------- 🏫 반 대항 리그 (맵별 반 최고 4바퀴 완주 기록, 선생님이 연 4바퀴 반 레이스만) ----------
 function leagueRows(ci) {
   const m = (NET.league || {})['c' + ci] || {};
   const rows = Object.entries(m).map(([k, v]) => ({ ban: +String(k).replace('b', ''), ...(v || {}) })).filter(r => r.t).sort((a, b) => a.t - b.t);
@@ -2281,15 +2281,15 @@ function leagueHTML(ci) {
   if (!G.online || !NET.league) return '';
   const rows = leagueRows(ci).filter(r => r.t), mi = rows.findIndex(r => r.ban === G.ban);
   const top = rows.slice(0, 3).map((r, i) => `<span class="${r.ban === G.ban ? 'me' : ''}">${i + 1}위 ${r.ban}반 <i>${fmtT(r.t)}</i></span>`).join('');
-  return `<div class="lg"><b>🏫 반 대항 리그 (이 맵 반 최고 한 바퀴)</b>${rows.length ? top + (mi >= 3 ? `<span class="me">${mi + 1}위 ${G.ban}반 <i>${fmtT(rows[mi].t)}</i></span>` : mi < 0 ? `<span>우리 ${G.ban}반은 아직 기록 없음</span>` : '') : '<span>아직 어느 반도 기록이 없어요. 첫 기록을 세워 봐요!</span>'}</div>`;
+  return `<div class="lg"><b>🏫 반 대항 리그 (이 맵 4바퀴 완주 반 최고 기록)</b>${rows.length ? top + (mi >= 3 ? `<span class="me">${mi + 1}위 ${G.ban}반 <i>${fmtT(rows[mi].t)}</i></span>` : mi < 0 ? `<span>우리 ${G.ban}반은 아직 기록 없음</span>` : '') : '<span>아직 어느 반도 기록이 없어요. 첫 기록을 세워 봐요!</span>'}</div>`;
 }
 function leagueResultHTML() {
   if (!G.online) return '';
-  const ci = (NET.state && NET.state.circuit) || 0, rows = leagueRows(ci), mi = rows.findIndex(r => r.ban === G.ban && r.t), mine = R.stat && R.stat.bestLap;
+  const ci = (NET.state && NET.state.circuit) || 0, rows = leagueRows(ci), mi = rows.findIndex(r => r.ban === G.ban && r.t), lg4 = lapsNow() === LAPS, mine = lg4 && R.me && R.me.finished && R.me.finishT;
   let head = `🏫 반 대항 리그 · ${esc(CIRCUITS[ci].name)}`;
   if (mi >= 0) head += ` — 우리 ${G.ban}반 <b>${mi + 1}위</b>` + (mi > 0 ? ` (1위 ${rows[0].ban}반과 ${(rows[mi].t - rows[0].t).toFixed(1)}초 차이)` : ' 🥇');
   else head += ' — 우리 반 기록이 아직 없어요';
-  const me = mine ? `<div class="lgme">⏱ 이번 판 내 최고 한 바퀴 <b>${fmtT(mine)}</b>${mi >= 0 && mine <= rows[mi].t + 0.05 ? ' · 🎉 우리 반 신기록!' : mi >= 0 ? ` · 우리 반 기록까지 ${(mine - rows[mi].t).toFixed(1)}초` : ''}</div>` : '';
+  const me = !lg4 ? `<div class="lgme">ℹ️ 이번 판은 ${lapsNow()}바퀴라 리그 기록에 들어가지 않아요 (리그는 4바퀴 판만)</div>` : mine ? `<div class="lgme">⏱ 이번 판 내 완주 기록 <b>${fmtT(mine)}</b>${mi >= 0 && mine <= rows[mi].t + 0.05 ? ' · 🎉 우리 반 신기록!' : mi >= 0 ? ` · 우리 반 기록까지 ${(mine - rows[mi].t).toFixed(1)}초` : ''}</div>` : '';
   return `<div class="lg big"><b>${head}</b>${rows.map((r, i) => `<span class="${r.ban === G.ban ? 'me' : ''}">${r.t ? (i + 1) + '위' : '·'} ${r.ban}반 <i>${r.t ? fmtT(r.t) : '–'}</i></span>`).join('')}${me}</div>`;
 }
 // ---------- 🏆 우리 반 맵 기록판 (한 바퀴 최고 기록) ----------
@@ -3078,7 +3078,7 @@ function netJoin(code) {
   on(room.child('fx'), 'child_added', s => onFx(s.key, s.val()));
   on(room.child('fx'), 'child_changed', s => onFx(s.key, s.val()));
   on(room.child('finish'), 'value', s => { NET.finishes = s.val() || {}; applyFinishes(); });
-  on(NET.db.ref('league/cur/maps'), 'value', s => { NET.league = s.val() || {}; if (G.state === 'garage' && typeof renderMapCard === 'function') renderMapCard(); const lb = $('#lgBox'); if (lb) lb.innerHTML = leagueResultHTML(); });
+  on(NET.db.ref('league/full/maps'), 'value', s => { NET.league = s.val() || {}; if (G.state === 'garage' && typeof renderMapCard === 'function') renderMapCard(); const lb = $('#lgBox'); if (lb) lb.innerHTML = leagueResultHTML(); });
   NET.hb = setInterval(() => meRef.update({ seen: TS(), online: true }), 15000);
   NET.ui = setInterval(netGarageUI, 500);
 }
@@ -3306,7 +3306,7 @@ openTitle(); resize(); requestAnimationFrame(loop);
 <script>
 // 새 버전 알림: version.json 번호가 이 화면 번호와 다르면 새로고침 안내 (레이스 중에는 끝난 뒤에 보여요)
 (function () {
-  var KEY = 'index', V = 'f859ca0086', shown = false;
+  var KEY = 'index', V = 'be8cc97738', shown = false;
   function busy() { var g = window.__G; return !!(g && /^(race|paused|spectate)$/.test(g.state)); }
   function check() {
     if (shown || !/^https?:/.test(location.protocol)) return;
