@@ -694,6 +694,8 @@ const sfx = {
   no() { beep(220, .25, 'sawtooth', .04); },
   go() { beep(988, .35, 'square', .05); },
   tick() { beep(523, .12); },
+  cd() { beep(440, .24, 'square', .08); beep(880, .24, 'sine', .04); },
+  start() { beep(880, .85, 'square', .08); beep(1320, .85, 'sine', .04); beep(440, .85, 'triangle', .05); },
   hit() { beep(140, .3, 'sawtooth', .06); },
   item() { beep(1200, .06); setTimeout(() => beep(1500, .08), 60); },
 };
@@ -1995,8 +1997,8 @@ function updateRace(dt) {
       if (!wait && $('#study').classList.contains('on')) { closeStudy(); toast('🚦 곧 출발해요! 공부 창을 닫았어요', '#ffe08a'); } }
     const n = Math.ceil(R.countdown);
     if (n > 5) { if ($('#center').textContent) $('#center').textContent = ''; }
-    else if (n > 0 && $('#center').textContent !== String(n)) { $('#center').textContent = String(n); sfx.tick(); }
-    if (R.countdown <= 0) { $('#lineBtns').style.display = 'none'; R.started = true; R.t = 0; center('출발!', 900); sfx.go(); }
+    else if (n > 0 && $('#center').textContent !== String(n)) { $('#center').textContent = String(n); if (n <= 3) sfx.cd(); }
+    if (R.countdown <= 0) { $('#lineBtns').style.display = 'none'; R.started = true; R.t = 0; center('출발!', 900); sfx.start(); }
   }
   const ranked = rankOf(), n = R.karts.length, me = R.me;
   for (const k of R.karts) {
@@ -3239,7 +3241,7 @@ openTitle(); resize(); requestAnimationFrame(loop);
 <script>
 // 새 버전 알림: version.json 번호가 이 화면 번호와 다르면 새로고침 안내 (레이스 중에는 끝난 뒤에 보여요)
 (function () {
-  var KEY = 'index', V = 'fe1111945c', shown = false;
+  var KEY = 'index', V = 'eeba56e493', shown = false;
   function busy() { var g = window.__G; return !!(g && /^(race|paused|spectate)$/.test(g.state)); }
   function check() {
     if (shown || !/^https?:/.test(location.protocol)) return;
