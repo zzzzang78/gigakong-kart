@@ -1195,6 +1195,7 @@ function refreshGarageKart() {
 // ================= 트랙 =================
 const TRACK = { N: 900, W: 11, SH: 6 }; window.__TRACK = TRACK;
 const LAPS = 4;
+const lapsNow = () => R.laps || (R.online && NET.state && NET.state.laps) || LAPS;
 const race = { scene: new THREE.Scene(), cam: new THREE.PerspectiveCamera(70, 1, 0.5, 600) };
 const THEMES = {
   village: { sky: 0xbfe6ff, fog: [150, 480], ground: 0x8fd36a, sh: 0x9fdc7c, slope: 0x86c862, curb: [0xff5a4e, 0xffffff], wall: [0xffffff, 0xff8a7a], road: [0x6b6f78, 0x72767f], deco: 'house', hemi: 1.0, sun: 0.8 },
@@ -1666,7 +1667,7 @@ function physics(k, dt, input) {
   if (k.idx > N * 0.45 && k.idx < N * 0.55) k.half = true;
   if (prevIdx > N * 0.8 && k.idx < N * 0.2 && k.half) { k.c++; k.half = false;
     if (k === R.me && R.stat) { if (R.lapT0 != null && k.c >= 2) { const lt = R.t - R.lapT0; if (!R.stat.bestLap || lt < R.stat.bestLap) R.stat.bestLap = lt; } R.lapT0 = R.t; }
-    if (k.c >= (R.laps || LAPS) + 1 && !k.finished) finishKart(k); else if (k === R.me && k.c > 1) { toast(k.c === LAPS ? '마지막 바퀴!' : `${k.c}바퀴째!`, '#fff'); if (k.c === LAPS) sfx.lastLap(); } }
+    if (k.c >= lapsNow() + 1 && !k.finished) finishKart(k); else if (k === R.me && k.c > 1) { toast(k.c === lapsNow() ? '마지막 바퀴!' : `${k.c}바퀴째!`, '#fff'); if (k.c === lapsNow()) sfx.lastLap(); } }
   else if (prevIdx < N * 0.2 && k.idx > N * 0.8) { k.c = Math.max(0, k.c - 1); k.half = true; }
   k.prog = (k.c - 1) * TRACK.L + TRACK.C[k.idx];
   // 기록(나)
@@ -1955,13 +1956,13 @@ function wrongRace(q) {
 }
 // 문제 수는 모두 같게: 바퀴마다 정해진 지점 2곳을 지나면 문제가 나와요 (총 바퀴 수 × 2문제)
 const Q_SPOTS = [0.12, 0.6];
-const qTotal = () => LAPS * Q_SPOTS.length;
+const qTotal = () => lapsNow() * Q_SPOTS.length;
 function newRaceQ() { return { phase: 'idle', t: 0, cur: null, pend: 0, next: 0, asked: 0 }; }
 function qSpot(n) { return Math.floor(n / Q_SPOTS.length) + Q_SPOTS[n % Q_SPOTS.length]; }
 function updateRaceQ(dt) {
   const Q = R.q; if (Q.phase === 'off' || !R.started) return;
   const me = R.me, total = qTotal();
-  const prog = me.finished ? LAPS : Math.max(0, (me.c - 1) + me.idx / TRACK.N);
+  const prog = me.finished ? lapsNow() : Math.max(0, (me.c - 1) + me.idx / TRACK.N);
   while (Q.next < total && prog >= qSpot(Q.next)) { Q.pend++; Q.next++; }
   Q.t -= dt;
   if (Q.phase === 'idle') {
@@ -2116,7 +2117,7 @@ function updateRace(dt) {
   R.prevRank = me.rank;
   hudSet('rank', `${me.rank}<small>/${n}</small>`);
   if ((R.lbT = (R.lbT || 0) - dt) <= 0) { R.lbT = 0.3; renderLB(ranked, me); }
-  hudSet('lap', me.finished ? '골인!' : `바퀴 ${clamp(me.c, 1, R.laps || LAPS)}/${R.laps || LAPS}`);
+  hudSet('lap', me.finished ? '골인!' : `바퀴 ${clamp(me.c, 1, lapsNow())}/${lapsNow()}`);
   if ((R.spdT = (R.spdT || 0) - dt) <= 0) { R.spdT = 0.1; hudSet('spd', `${Math.round(Math.abs(me.v) * 4)}<small> km/h</small>`); hudSet('gearHud', gearHUD(me)); }
   hudStyle('#gauge i', 'width', Math.round(me.driftG * 50) * 2 + '%');
   hudStyle('#gauge', 'borderColor', me.drifting ? ((me.dT || 0) > 1.3 ? '#ff3b2f' : (me.dT || 0) > 0.6 ? '#ff9a1f' : '#3d8bff') : '');
@@ -3289,7 +3290,7 @@ function updateSpectate(dt) {
   if (!R.camPos) R.camPos = want.clone(); R.camPos.lerp(want, Math.min(1, dt * 3));
   race.cam.position.copy(R.camPos); race.cam.lookAt(lead.x + fx * 6, lead.y + 1.5, lead.z + fz * 6);
   specUI -= dt; if (specUI > 0) return; specUI = 0.5;
-  $('#specRank').innerHTML = '<b class="jua" style="font-size:18px">실시간 순위</b>' + ranked.map((k, i) => `<div><span>${i + 1}. ${esc(k.name)}</span><span>${k.finished ? '🏁' : `${clamp(k.c, 1, LAPS)}바퀴`}</span></div>`).join('');
+  $('#specRank').innerHTML = '<b class="jua" style="font-size:18px">실시간 순위</b>' + ranked.map((k, i) => `<div><span>${i + 1}. ${esc(k.name)}</span><span>${k.finished ? '🏁' : `${clamp(k.c, 1, lapsNow())}바퀴`}</span></div>`).join('');
   drawMini();
 }
 
@@ -3305,7 +3306,7 @@ openTitle(); resize(); requestAnimationFrame(loop);
 <script>
 // 새 버전 알림: version.json 번호가 이 화면 번호와 다르면 새로고침 안내 (레이스 중에는 끝난 뒤에 보여요)
 (function () {
-  var KEY = 'index', V = 'd32e156642', shown = false;
+  var KEY = 'index', V = 'f859ca0086', shown = false;
   function busy() { var g = window.__G; return !!(g && /^(race|paused|spectate)$/.test(g.state)); }
   function check() {
     if (shown || !/^https?:/.test(location.protocol)) return;

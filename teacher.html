@@ -86,6 +86,8 @@ main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px}
           <div class="small" style="font-weight:900">🗺️ 이번 판 서킷</div>
           <div class="row" id="circBtns" style="margin:6px 0 4px"></div>
           <div class="small" id="circTip" style="margin-bottom:10px"></div>
+          <div class="small" style="font-weight:900">🔁 바퀴 수</div>
+          <div class="row" id="lapBtns" style="margin:6px 0 10px"></div>
           <div class="small" style="font-weight:900">레이스 시작까지 준비 시간</div>
           <div class="row" id="cdBtns" style="margin:6px 0 10px"></div>
           <div class="small" style="font-weight:900">레이스 중 문제</div>
@@ -235,6 +237,7 @@ $('#logout').onclick = async () => { try { await firebase.auth().signOut(); } ca
 function enter() {
   $('#login').classList.add('hide'); $('#app').classList.remove('hide');
   $('#newBan').innerHTML = Array.from({ length: 8 }, (_, i) => `<option value="${i + 1}">${i + 1}반</option>`).join('');
+  $('#lapBtns').innerHTML = [1, 2, 3, 4, 5, 6].map(n => `<button data-l="${n}" class="${n === (st.laps || 4) ? 'on' : ''}">${n}바퀴${n === 4 ? ' (기본)' : ''}</button>`).join('') + `<span class="small" style="align-self:center">한 바퀴에 약 1분 · 문제는 바퀴마다 나와요</span>`;
   $('#cdBtns').innerHTML = [30, 60, 120, 180].map(s => `<button data-s="${s}" class="${s === st.cd ? 'on' : ''}">${s < 60 ? s + '초' : s / 60 + '분'}</button>`).join('');
   renderCircBtns();
   renderRooms();
@@ -255,6 +258,7 @@ function renderCircBtns() {
 }
 $('#circBtns').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.circ = b.dataset.c === 'r' ? Math.floor(Math.random() * CIRCUITS.length) : +b.dataset.c; renderCircBtns(); if (st.state.phase === 'lobby') { setTR(st.circ); drawMap(); } };
 $('#qSameBtns').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.qSame = b.dataset.q === '1'; [...$('#qSameBtns').children].forEach(x => x.classList.toggle('on', x === b)); };
+$('#lapBtns').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.laps = +b.dataset.l; [...$('#lapBtns').querySelectorAll('button')].forEach(x => x.classList.toggle('on', x === b)); };
 $('#cdBtns').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.cd = +b.dataset.s; $('#cdCustom').value = ''; [...$('#cdBtns').children].forEach(x => x.classList.toggle('on', x === b)); };
 
 // ---------- 방 ----------
@@ -293,7 +297,7 @@ const setState = v => st.room.child('state').set(v).catch(e => say('저장 실�
 $('#startBtn').onclick = () => {
   const sec = +$('#cdCustom').value || st.cd;
   if (sec < 5 || sec > 900) return say('준비 시간은 5초~15분 사이로 정해 주세요.');
-  setState({ phase: 'countdown', startAt: now() + sec * 1000, raceId: 'r' + Date.now().toString(36), circuit: st.circ, qSame: st.qSame !== false });
+  setState({ phase: 'countdown', startAt: now() + sec * 1000, raceId: 'r' + Date.now().toString(36), circuit: st.circ, qSame: st.qSame !== false, laps: st.laps || 4 });
 };
 $('#goNow').onclick = () => setState({ ...st.state, startAt: now() + 5000 });
 $('#plus30').onclick = () => setState({ ...st.state, startAt: Math.max(st.state.startAt, now()) + 30000 });
@@ -394,7 +398,7 @@ function renderRank() {
   if (ph === 'lobby' || ph === 'countdown') { $('#rankTitle').textContent = '🏆 순위'; if (ph === 'lobby') $('#rank').innerHTML = '<p class="small">레이스가 시작되면 실시간 순위가 보여요.</p>'; return; }
   const list = standings();
   $('#rankTitle').textContent = (ph === 'done' ? '🏆 최종 순위' : '🏁 실시간 순위') + ' · ' + CIRCUITS[st.state.circuit || 0].name;
-  $('#rank').innerHTML = list.map((r, i) => `<div class="r ${i < 3 ? 'top' + (i + 1) : ''}"><b>${i + 1}</b><span>${CHAR_IC[r.p.char] || ''} ${esc(r.p.nick)}</span><span class="small">${r.f ? `정답 ${r.f.qOk}/${r.f.qAll}` : ''}</span><span>${r.f ? `🏁 ${r.f.t.toFixed(1)}초` : r.a ? `${Math.min(3, Math.max(1, r.a[4]))}바퀴` : '…'}</span></div>`).join('') || '<p class="small">참가한 학생이 없어요.</p>';
+  $('#rank').innerHTML = list.map((r, i) => `<div class="r ${i < 3 ? 'top' + (i + 1) : ''}"><b>${i + 1}</b><span>${CHAR_IC[r.p.char] || ''} ${esc(r.p.nick)}</span><span class="small">${r.f ? `정답 ${r.f.qOk}/${r.f.qAll}` : ''}</span><span>${r.f ? `🏁 ${r.f.t.toFixed(1)}초` : r.a ? `${Math.min(st.state.laps || 4, Math.max(1, r.a[4]))}바퀴` : '…'}</span></div>`).join('') || '<p class="small">참가한 학생이 없어요.</p>';
 }
 
 // ---------- 시간 흐름 (교사 브라우저가 진행) ----------
@@ -440,7 +444,7 @@ if (typeof firebase !== 'undefined') { fbInit(); const un = firebase.auth().onAu
 <script>
 // 새 버전 알림: version.json 번호가 이 화면 번호와 다르면 새로고침 안내 (레이스 중에는 끝난 뒤에 보여요)
 (function () {
-  var KEY = 'teacher', V = 'c770cf21ac', shown = false;
+  var KEY = 'teacher', V = 'c7509524fa', shown = false;
   function busy() { var g = window.__G; return !!(g && /^(race|paused|spectate)$/.test(g.state)); }
   function check() {
     if (shown || !/^https?:/.test(location.protocol)) return;
