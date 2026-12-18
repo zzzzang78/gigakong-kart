@@ -230,6 +230,7 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
 #qbox .choices button .n{width:24px;height:24px;font-size:15px}
 #qtime{height:8px;border-radius:99px;background:#eadfcd;margin-top:9px;overflow:hidden}#qtime i{display:block;height:100%;background:var(--grn)}
 #qlock{position:absolute;left:50%;top:14px;transform:translateX(-50%);font:900 15px "Noto Sans KR";background:rgba(255,250,240,.9);border:3px solid var(--line);border-radius:99px;padding:4px 14px;display:none}
+#startLights{position:absolute;left:50%;top:13%;transform:translateX(-50%);display:none;gap:14px;padding:12px 18px;background:#2b2b33;border:4px solid var(--line);border-radius:24px;box-shadow:0 6px 0 var(--line)}#startLights.on{display:flex}#startLights i{display:block;width:56px;height:56px;border-radius:50%;background:#4a3030;border:3px solid #15151a;transition:background .08s,box-shadow .08s}#startLights i.r{background:#ff3b30;box-shadow:0 0 24px #ff3b30,inset 0 -6px 0 rgba(0,0,0,.2)}#startLights i.g{background:#2fe36d;box-shadow:0 0 30px #2fe36d,inset 0 -6px 0 rgba(0,0,0,.2)}
 #center{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-family:Jua;font-size:110px;color:#fff;text-shadow:0 6px 0 var(--line),0 0 12px var(--line);text-align:center;white-space:nowrap}
 #toast{position:absolute;left:50%;top:74%;transform:translateX(-50%);font:900 22px "Noto Sans KR";padding:8px 20px;border-radius:99px;border:3px solid var(--line);background:#fff;display:none;white-space:nowrap}
 #wrongWay{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);display:none;text-align:center;font:400 64px Jua,sans-serif;color:#fff;background:rgba(210,58,46,.88);border:5px solid var(--line);border-radius:22px;padding:10px 34px 12px;box-shadow:0 7px 0 var(--line);animation:blink .4s infinite alternate;pointer-events:none;z-index:5}
@@ -251,7 +252,7 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
   <canvas id="mini" width="190" height="190"></canvas>
   <div class="br"><div id="lights"></div><div id="gearHud"></div><div id="spd">0<small> km/h</small></div><div id="partsHud"></div></div>
   <div id="testBar"><span id="testInfo"></span><button id="testQuit">✕ 그만 타기</button></div>
-  <div id="center"></div><div id="lineBtns" style="position:absolute;left:50%;top:64%;transform:translateX(-50%);pointer-events:auto;display:none;gap:10px;white-space:nowrap"><button id="lineStudy" class="stBtn" style="font:400 22px Jua,sans-serif;padding:10px 22px">📒 출발 기다리는 동안 개념 공부</button><button id="lineBack" style="font:400 22px Jua,sans-serif;padding:10px 22px">🔧 정비소로 돌아가기</button></div><div id="toast"></div><div id="warn"></div><div id="wrongWay">⛔ 역주행!<small>반대로 달리고 있어요 · 돌아서 가세요</small></div>
+  <div id="center"></div><div id="startLights" aria-hidden="true"><i></i><i></i><i></i></div><div id="lineBtns" style="position:absolute;left:50%;top:64%;transform:translateX(-50%);pointer-events:auto;display:none;gap:10px;white-space:nowrap"><button id="lineStudy" class="stBtn" style="font:400 22px Jua,sans-serif;padding:10px 22px">📒 출발 기다리는 동안 개념 공부</button><button id="lineBack" style="font:400 22px Jua,sans-serif;padding:10px 22px">🔧 정비소로 돌아가기</button></div><div id="toast"></div><div id="warn"></div><div id="wrongWay">⛔ 역주행!<small>반대로 달리고 있어요 · 돌아서 가세요</small></div>
 </section>
 
 <!-- ===== 온라인 상태 띠 / 관전 ===== -->
@@ -1989,6 +1990,17 @@ function drawMini() {
 }
 
 // ---------- 레이스 업데이트 ----------
+// 🚦 출발 신호등: 3·2·1 빨강 불이 하나씩 → 출발 때 모두 초록
+let lightsT = 0;
+function setLights(n) {
+  const el = $('#startLights'); if (!el) return;
+  const want = n === 'go' ? 'go' : n ? 'r' + n : '';
+  if (el.dataset.s === want) return; el.dataset.s = want; clearTimeout(lightsT);
+  if (!want) { el.classList.remove('on'); return; }
+  el.classList.add('on');
+  [...el.children].forEach((b, i) => { b.className = n === 'go' ? 'g' : i < 4 - n ? 'r' : ''; });
+  if (n === 'go') lightsT = setTimeout(() => { el.classList.remove('on'); el.dataset.s = ''; }, 1300);
+}
 function updateRace(dt) {
   R.t += dt;
   if (!R.started) {
@@ -1998,7 +2010,8 @@ function updateRace(dt) {
     const n = Math.ceil(R.countdown);
     if (n > 5) { if ($('#center').textContent) $('#center').textContent = ''; }
     else if (n > 0 && $('#center').textContent !== String(n)) { $('#center').textContent = String(n); if (n <= 3) sfx.cd(); }
-    if (R.countdown <= 0) { $('#lineBtns').style.display = 'none'; R.started = true; R.t = 0; center('출발!', 900); sfx.start(); }
+    setLights(n > 0 && n <= 3 ? n : 0);
+    if (R.countdown <= 0) { $('#lineBtns').style.display = 'none'; R.started = true; R.t = 0; center('출발!', 900); sfx.start(); setLights('go'); }
   }
   const ranked = rankOf(), n = R.karts.length, me = R.me;
   for (const k of R.karts) {
@@ -3241,7 +3254,7 @@ openTitle(); resize(); requestAnimationFrame(loop);
 <script>
 // 새 버전 알림: version.json 번호가 이 화면 번호와 다르면 새로고침 안내 (레이스 중에는 끝난 뒤에 보여요)
 (function () {
-  var KEY = 'index', V = 'eeba56e493', shown = false;
+  var KEY = 'index', V = '4fc406cfec', shown = false;
   function busy() { var g = window.__G; return !!(g && /^(race|paused|spectate)$/.test(g.state)); }
   function check() {
     if (shown || !/^https?:/.test(location.protocol)) return;
