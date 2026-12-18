@@ -93,6 +93,7 @@ kbd{display:inline-block;border:2px solid var(--line);border-bottom-width:4px;bo
 .feat{display:flex;flex-wrap:wrap;gap:4px}.feat span{background:#fff7d6;border:2px solid #e0c48a;border-radius:99px;padding:0 8px;font-size:12px;font-weight:700}
 #mapCard .est small{color:#7a5a45}#mapCard .pv{color:#2a7ad6}
 #mapCard .chal{display:flex;flex-wrap:wrap;gap:3px 8px;font-size:12px}#mapCard .chal b{width:100%}#mapCard .chal .ok{color:#1f9a55;font-weight:700}
+.wpop{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:8px 12px;border:3px solid var(--line);border-radius:14px;background:#fff4f2}.wpop .wic{font-size:30px;text-align:center}.wpop small{display:block;color:#a8321f;font-weight:700}.wbar{display:block;height:10px;border:2px solid var(--line);border-radius:99px;background:#fff;overflow:hidden;margin:3px 0}.wbar i{display:block;height:100%;background:#ff5a4e}
 .lg{font-size:12px;display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:4px;padding-top:4px;border-top:2px dashed #e3d3bd}.lg b{width:100%}.lg i{font-style:normal;font-weight:700}.lg .me{background:#c8f2d8;border-radius:6px;padding:0 4px}.lg.big{font-size:14px;border:3px solid var(--line);border-radius:14px;background:#f1fbff;padding:8px 12px;margin:0 0 10px}.lg.big b{font-family:Jua;font-weight:400;font-size:17px}.lg.big b b{font-size:inherit}.lgme{width:100%;margin-top:4px;font-weight:700}
 .brd{font-size:12px;display:flex;flex-wrap:wrap;gap:2px 10px}.brd b{width:100%}.brd i{font-style:normal;font-weight:700}.brd .me{background:#fff0a8;border-radius:6px;padding:0 4px}.brd em{font-style:normal}
 .setFound{background:linear-gradient(135deg,#fff6c4,#ffe08a);border:3px solid var(--line);border-radius:14px;padding:8px 12px;margin:6px 0;animation:pop .4s}
@@ -2538,6 +2539,22 @@ function showTestResult() {
 function openGarage() {
   if (R.test) { R.test = null; R.laps = 0; }
   G.tried = {}; refreshGarageKart(); renderGarage(); setState('garage');
+  setTimeout(wearPopup, 700);
+}
+// 🚨 내구성이 떨어진 부품 교체 알림 (레이스가 끝나고 정비소에 올 때 한 번)
+const WEAR_EFFECT = { brake: '멈추는 거리가 길어져요', susp: '덜컹거리고 착지 충격이 커져요', trans: '오르막에서 힘을 못 써요', steer: '차가 한쪽으로 쏠리고 커브가 어려워요', power: '출발하는 힘과 최고 속도가 떨어져요', tire: '젖은 길·커브에서 잘 미끄러져요' };
+function wearPopup() {
+  if (G.state !== 'garage' || G.wearPopN === G.raceN) return;
+  if (G.online && NET.state && (NET.state.phase === 'countdown' || (NET.state.phase === 'race' && netCountdown() > 0))) return;
+  const bad = WEAR_SLOTS.filter(sl => condOf(sl) <= 30).sort((a, b) => condOf(a) - condOf(b));
+  if (!bad.length) return;
+  G.wearPopN = G.raceN; sfx.warn();
+  openModal(`<h3>🚨 교체가 필요한 부품이 있어요!</h3>
+    <p style="margin:4px 0 10px">부품도 쓸수록 닳아요(내구성). 너무 닳은 채로 달리면 성능이 떨어지고 위험해요. 정비소에서 <b>증상을 보고 진단</b>하면 무료로, 코인을 내면 바로 교체할 수 있어요.</p>
+    <div style="display:grid;gap:8px">${bad.map(sl => { const c = condOf(sl); return `<div class="wpop"><span class="wic">${PARTS[sl].ic}</span><span><b>${DEV_NAME[sl]}</b> · 상태 <b style="color:#d23a2e">${c}%</b><span class="wbar"><i style="width:${Math.max(4, c)}%"></i></span><small>⚠ ${WEAR_EFFECT[sl] || '성능이 떨어져요'}</small></span><button class="big" data-rp="${sl}" style="font-size:18px;padding:8px 14px">🔧 점검·교체</button></div>`; }).join('')}</div>
+    <div class="mfoot"><button id="wpLater">나중에 할게요</button></div>`);
+  $('#mbox').querySelectorAll('[data-rp]').forEach(b => b.onclick = () => openRepair(b.dataset.rp));
+  $('#wpLater').onclick = closeModal;
 }
 function bossSay(html) { $('#bossSay').innerHTML = html; requestAnimationFrame(fitLeftCol); }
 function fitLeftCol() { const t = $('#garage .top'), lc = $('#leftCol'); if (!t || !lc || !t.offsetHeight) return; lc.style.top = Math.round(t.getBoundingClientRect().bottom + 8) + 'px'; }
@@ -3287,7 +3304,7 @@ openTitle(); resize(); requestAnimationFrame(loop);
 <script>
 // 새 버전 알림: version.json 번호가 이 화면 번호와 다르면 새로고침 안내 (레이스 중에는 끝난 뒤에 보여요)
 (function () {
-  var KEY = 'index', V = '75f70fbd9e', shown = false;
+  var KEY = 'index', V = 'd1e55da87f', shown = false;
   function busy() { var g = window.__G; return !!(g && /^(race|paused|spectate)$/.test(g.state)); }
   function check() {
     if (shown || !/^https?:/.test(location.protocol)) return;
