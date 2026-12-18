@@ -104,6 +104,11 @@ main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px}
           <canvas id="map" width="520" height="400"></canvas>
         </div>
       </div>
+      <div class="card panel">
+        <div class="row" style="justify-content:space-between"><h2 style="font-size:24px">🏫 반 대항 리그</h2><span class="row"><select id="lgMap"></select><button id="lgReset">🔄 새 시즌 시작</button></span></div>
+        <p class="small" style="margin:4px 0 8px">맵마다 반 최고 한 바퀴 기록이에요. 선생님이 연 반 레이스 기록만 들어가고, 학생 정비소·결과 화면에도 보여요. <span id="lgSeason"></span></p>
+        <div id="lgTable" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px"></div>
+      </div>
     </div>
     <div class="card panel">
       <div class="row" style="justify-content:space-between"><h2 style="font-size:24px">🚪 대기실</h2><span class="small">🟢 접속 중 · ✅ 이번 판 준비 완료</span></div>
@@ -275,12 +280,12 @@ function openRoom(code) {
   st.code = code; st.room = st.db.ref('rooms/' + code); renderRooms();
   $('#codeBig').textContent = code;
   const on = (r, ev, fn) => { r.on(ev, fn); st.refs.push([r, ev, fn]); };
-  on(st.room.child('info'), 'value', s => { const v = s.val() || {}; $('#roomInfo').textContent = v.ban ? `${v.ban}반 방 · 학생 주소: ${location.href.replace(/teacher\.html.*$/, '')}` : ''; });
+  on(st.room.child('info'), 'value', s => { const v = s.val() || {}; st.ban = v.ban || 0; $('#roomInfo').textContent = v.ban ? `${v.ban}반 방 · 학생 주소: ${location.href.replace(/teacher\.html.*$/, '')}` : ''; });
   on(st.room.child('owner'), 'value', s => { if (s.val() && s.val() !== st.uid) say('이 방은 예전 방식으로 만든 방이라 조작할 수 없어요. 새 방을 만들어 주세요.'); });
   on(st.room.child('state'), 'value', s => { st.state = s.val() || { phase: 'lobby' }; render(); });
   on(st.room.child('players'), 'value', s => { st.players = s.val() || {}; render(); });
   on(st.room.child('pos'), 'value', s => { st.pos = s.val() || {}; });
-  on(st.room.child('finish'), 'value', s => { st.fin = s.val() || {}; render(); });
+  on(st.room.child('finish'), 'value', s => { st.fin = s.val() || {}; render(); pushLeague(); });
 }
 
 // ---------- 조작 ----------
@@ -329,7 +334,44 @@ function standings() {
   out.sort((x, y) => (!!y.f - !!x.f) || (x.f ? x.f.t - y.f.t : y.prog - x.prog));
   return out;
 }
+// ---------- 🏫 반 대항 리그 ----------
+let lgData = {}, lgMeta = {}, lgPend = false, lgOn = false;
+function leagueListen() {
+  if (lgOn || !firebase.auth().currentUser) return; lgOn = true;
+  firebase.database().ref('league/cur/maps').on('value', s => { lgData = s.val() || {}; renderLeague(); });
+  firebase.database().ref('league/cur/meta').on('value', s => { lgMeta = s.val() || {}; renderLeague(); });
+}
+function renderLeague() {
+  const sel = $('#lgMap'); if (!sel) return;
+  if (!sel.options.length) { sel.innerHTML = CIRCUITS.map((c, i) => `<option value="${i}">${i + 1}. ${esc(c.name)}</option>`).join(''); sel.onchange = renderLeague; }
+  const ci = +sel.value || 0, m = lgData['c' + ci] || {};
+  const rows = Object.entries(m).map(([k, v]) => ({ ban: +String(k).replace('b', ''), ...(v || {}) })).filter(r => r.t).sort((a, b) => a.t - b.t);
+  for (let b = 1; b <= 8; b++) if (!rows.some(r => r.ban === b)) rows.push({ ban: b });
+  $('#lgTable').innerHTML = rows.map((r, i) => `<div class="pl" style="grid-template-columns:auto 1fr;${r.ban === st.ban ? 'background:#c8f2d8' : ''}"><b class="jua" style="font-size:20px">${r.t ? i + 1 : '·'}</b><span><b>${r.ban}반</b> ${r.t ? `${r.t.toFixed(1)}초<br><span class="small">${esc(r.nick || '')}</span>` : '<span class="small">기록 없음</span>'}</span></div>`).join('');
+  $('#lgSeason').textContent = lgMeta.start ? `(이번 시즌 시작: ${new Date(lgMeta.start).toLocaleDateString('ko-KR')})` : '';
+}
+function pushLeague() {
+  const S = st.state, ban = st.ban; if (!S || !S.raceId || !ban) return;
+  const ci = S.circuit || 0; let best = null;
+  for (const f of Object.values(st.fin || {})) if (f && f.r === S.raceId && f.bl > 5 && (!best || f.bl < best.bl)) best = f;
+  if (!best) return;
+  const key = S.raceId + ':' + best.bl; if (pushLeague.last === key) return; pushLeague.last = key;
+  firebase.database().ref(`league/cur/maps/c${ci}/b${ban}`).transaction(cur => (!cur || !cur.t || best.bl < cur.t) ? { t: best.bl, nick: best.nick || '', char: best.char || 0, race: S.raceId, at: Date.now() } : undefined)
+    .then(r => { if (r.committed) say(`🏫 ${ban}반 「${CIRCUITS[ci].name}」 반 신기록! ${best.bl.toFixed(1)}초 (${best.nick})`, 1); }).catch(e => say('리그 기록 저장 실패: ' + e.message));
+}
+$('#lgReset').onclick = async () => {
+  const b = $('#lgReset');
+  if (!lgPend) { lgPend = true; b.textContent = '한 번 더 누르면 초기화'; b.classList.add('pend'); setTimeout(() => { lgPend = false; b.textContent = '🔄 새 시즌 시작'; b.classList.remove('pend'); }, 3000); return; }
+  lgPend = false; b.textContent = '🔄 새 시즌 시작'; b.classList.remove('pend');
+  try {
+    const db = firebase.database(), cur = (await db.ref('league/cur').get()).val();
+    if (cur && cur.maps) await db.ref('league/hof/' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '_' + Date.now().toString(36)).set(cur);
+    await db.ref('league/cur').set({ meta: { start: firebase.database.ServerValue.TIMESTAMP } });
+    say('새 시즌을 시작했어요. 지난 기록은 명예의 전당에 보관했어요.', 1);
+  } catch (e) { say('초기화 실패: ' + e.message); }
+};
 function render() {
+  leagueListen();
   if (!st.room) return;
   setTR(st.state.phase === 'lobby' ? st.circ : (st.state.circuit || 0)); drawMap();
   const S = st.state, ph = S.phase || 'lobby', ps = Object.entries(st.players);
@@ -398,7 +440,7 @@ if (typeof firebase !== 'undefined') { fbInit(); const un = firebase.auth().onAu
 <script>
 // 새 버전 알림: version.json 번호가 이 화면 번호와 다르면 새로고침 안내 (레이스 중에는 끝난 뒤에 보여요)
 (function () {
-  var KEY = 'teacher', V = '8f631b621c', shown = false;
+  var KEY = 'teacher', V = 'c770cf21ac', shown = false;
   function busy() { var g = window.__G; return !!(g && /^(race|paused|spectate)$/.test(g.state)); }
   function check() {
     if (shown || !/^https?:/.test(location.protocol)) return;
